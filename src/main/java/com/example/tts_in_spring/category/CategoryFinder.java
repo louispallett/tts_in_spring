@@ -26,4 +26,21 @@ public class CategoryFinder {
             );
         }
     }
+
+    private boolean isPlayer(Category category, Long userId) {
+        return category.getPlayers().stream()
+                .anyMatch(player -> player.getUser().getId().equals(userId));
+    }
+
+    private boolean isObserver(Category category, Long userId) {
+        return category.getTournament().getObservers().stream()
+                .anyMatch(observer -> (
+                        observer.getUser().getId().equals(userId)
+                                && observer.getTournament().equals(category.getTournament())
+                ));
+    }
+
+    public boolean isAuthorized(Category category, Long userId) {
+        return isPlayer(category, userId) || isObserver(category, userId);
+    }
 }

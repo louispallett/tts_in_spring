@@ -39,16 +39,9 @@ public class CategoryService {
 
         if (userId.equals(category.getTournament().getHost().getId())) return categoryMapper.toResponse(category);
 
-        boolean isPlayer = category.getPlayers().stream()
-                .anyMatch(player -> player.getUser().getId().equals(userId));
-
-        boolean isObserver = category.getTournament().getObservers().stream()
-                .anyMatch(observer -> (
-                        observer.getUser().getId().equals(userId)
-                                && observer.getTournament().equals(category.getTournament())
-                ));
-
-        if (isPlayer || isObserver) return categoryMapper.toResponse(category);
+        if (categoryFinder.isAuthorized(category, userId)) {
+            return categoryMapper.toResponse(category);
+        }
 
         throw new ForbiddenException();
     }

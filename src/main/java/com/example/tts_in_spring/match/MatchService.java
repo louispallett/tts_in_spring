@@ -52,6 +52,15 @@ public class MatchService {
         throw new ForbiddenException("Not host of tournament or participant in match");
     }
 
+    public List<MatchResponse> getMatchesByCategory(Long categoryId, Long userId) {
+        Category category = categoryFinder.getCategoryOrThrow(categoryId);
+        if (categoryFinder.isAuthorized(category, userId)) {
+            return category.getMatches().stream().map(matchMapper::toResponse).toList();
+        }
+
+        throw new ForbiddenException();
+    }
+
     public List<MatchResponse> getUserMatchesByCategory(Long tournamentId, Long userId) {
         User user = userFinder.getUserOrThrow(userId);
         List<Player> players = user.getPlayers().stream().filter(p -> p.getCategory().getTournament().getId().equals(tournamentId)).toList();
