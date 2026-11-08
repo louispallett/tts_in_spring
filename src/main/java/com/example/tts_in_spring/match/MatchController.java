@@ -33,7 +33,7 @@ public class MatchController {
         return ResponseEntity.ok(matchService.getMatchById(id, user.userId()));
     }
 
-    @GetMapping("/{categoryId/")
+    @GetMapping("/{categoryId}/")
     public ResponseEntity<List<MatchResponse>> getMatchesByCategory(
             @PathVariable Long categoryId,
             @AuthenticationPrincipal UserPrincipal user
