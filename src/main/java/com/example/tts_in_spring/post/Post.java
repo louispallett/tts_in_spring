@@ -1,5 +1,6 @@
 package com.example.tts_in_spring.post;
 
+import com.example.tts_in_spring.banner.Banner;
 import com.example.tts_in_spring.base.Base;
 import com.example.tts_in_spring.tournament.Tournament;
 import jakarta.persistence.*;
@@ -13,14 +14,17 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class Post extends Base {
-    @Column(name = "title", nullable = false)
+    @Column(nullable = false)
     private String title;
 
-    @Column(name = "banner_url")
+    @Column
     private String bannerUrl;
 
     @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
+
+    @OneToOne(mappedBy = "post")
+    private Banner banner;
 
     @ManyToOne
     @JoinColumn(name = "tournament_id", nullable = false)
