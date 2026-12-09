@@ -6,10 +6,12 @@ import com.example.tts_in_spring.config.CompromisedPasswordService;
 import com.example.tts_in_spring.emailer.EmailerService;
 import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.exception.InvalidTokenException;
+import com.example.tts_in_spring.exception.TooManyRequestsException;
 import com.example.tts_in_spring.notification.NotificationService;
 import com.example.tts_in_spring.password_reset_token.PasswordResetToken;
 import com.example.tts_in_spring.password_reset_token.PasswordResetTokenRepository;
 import com.example.tts_in_spring.password_reset_token.PasswordResetTokenService;
+import com.example.tts_in_spring.security.JwtUtil;
 import com.example.tts_in_spring.user.User;
 import com.example.tts_in_spring.user.UserFinder;
 import com.example.tts_in_spring.user.UserRepository;
@@ -18,12 +20,15 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 import java.util.Optional;
 
 @Slf4j
@@ -39,19 +44,49 @@ public class AuthService {
     private final UserFinder userFinder;
     private final NotificationService notificationService;
     private final CompromisedPasswordService compromisedPasswordService;
+    private final JwtUtil jwtUtil;
     @Value("${cookie.secure}")
     private boolean secureCookie;
+    private final AttemptLimiter loginLimiter = new AttemptLimiter(10, Duration.ofMinutes(15));
+    private final AttemptLimiter resetEmailLimiter = new AttemptLimiter(3, Duration.ofMinutes(30));
 
     @Transactional(readOnly = true)
-    public Long login(LoginRequest loginRequest) {
-        User user = userFinder.getUserByEmailWithPasswordOrThrow(loginRequest.email(), loginRequest.password());
+    public String login(LoginRequest loginRequest) {
+        String email = loginRequest.email().toLowerCase(Locale.ROOT);
+        if (!loginLimiter.tryAttempt(email)) {
+            throw new TooManyRequestsException("Too many sign-in attempts. Please try again in 15 minutes, or reset your password.");
+        }
 
-        return user.getId();
+        User user = userFinder.getUserByEmailWithPasswordOrThrow(email, loginRequest.password());
+        loginLimiter.reset(email);
+
+        return jwtUtil.generateToken(user.getId(), user.getTokenVersion());
+    }
+
+    @Transactional(readOnly = true)
+    public String issueToken(Long userId) {
+        User user = userFinder.getUserOrThrow(userId);
+        return jwtUtil.generateToken(user.getId(), user.getTokenVersion());
+    }
+
+    public ResponseCookie createSessionCookie(String token) {
+        return ResponseCookie.from("jwt", token)
+                .httpOnly(true)
+                .secure(secureCookie)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(Duration.ofMillis(jwtUtil.getExpiration()))
+                .build();
     }
 
     @Transactional
     public void requestPasswordReset(String email) {
-        Optional<User> userOpt = userRepository.findByEmailAndDeletedFalse(email);
+        String normalisedEmail = email.toLowerCase(Locale.ROOT);
+        if (!resetEmailLimiter.tryAttempt(normalisedEmail)) {
+            throw new TooManyRequestsException("Too many password reset requests. Please use the latest email we sent you, or try again in 30 minutes.");
+        }
+
+        Optional<User> userOpt = userRepository.findByEmailAndDeletedFalse(normalisedEmail);
 
         if (userOpt.isEmpty())
             return;
@@ -79,7 +114,7 @@ public class AuthService {
 
         emailerService.sendEmail(
                 email,
-                "Password Reset Request",
+                "Bootham Politics Site: Password Reset Request",
                 html
         );
     }
@@ -100,7 +135,9 @@ public class AuthService {
 
         User user = token.getUser();
         user.setPassword(passwordEncoder.encode(newPassword));
+        user.invalidateSessions();
         userRepository.save(user);
+        loginLimiter.reset(user.getEmail());
 
         token.setUsed(true);
         passwordResetTokenRepository.save(token);
@@ -112,8 +149,8 @@ public class AuthService {
         Cookie cookie = new Cookie("jwt", null);
         cookie.setMaxAge(0);
         cookie.setPath("/");
-        cookie.setHttpOnly(secureCookie);
-        cookie.setSecure(true);
+        cookie.setHttpOnly(true);
+        cookie.setSecure(secureCookie);
         responses.addCookie(cookie);
     }
 }

@@ -1,5 +1,6 @@
 package com.example.tts_in_spring.user;
 
+import com.example.tts_in_spring.auth.AuthService;
 import com.example.tts_in_spring.security.UserPrincipal;
 import com.example.tts_in_spring.user.dto.*;
 import jakarta.validation.Valid;
@@ -9,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpHeaders;
 
 import java.util.List;
 
@@ -17,6 +19,7 @@ import java.util.List;
 @RequestMapping("/api/user")
 public class UserController {
     private final UserService userService;
+    private final AuthService authService;
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
@@ -26,7 +29,6 @@ public class UserController {
 
     @GetMapping("/me")
     public ResponseEntity<UserResponse> getCurrentUser(@AuthenticationPrincipal UserPrincipal principal) {
-
         return ResponseEntity.ok(userService.getUserById(principal.userId()));
     }
 
@@ -56,7 +58,11 @@ public class UserController {
             @Valid @RequestBody UserUpdatePasswordRequest request,
             @AuthenticationPrincipal UserPrincipal principal
     ) {
-        return ResponseEntity.ok(userService.updatePassword(principal.userId(), request));
+        UserResponseLite updatedUser = userService.updatePassword(principal.userId(), request);
+        String token = authService.issueToken(principal.userId());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, authService.createSessionCookie(token).toString())
+                .body(updatedUser);
     }
 
     @DeleteMapping

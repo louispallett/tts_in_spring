@@ -41,7 +41,8 @@ public class PostRepositoryTest {
                 List.of(),
                 List.of(),
                 List.of(),
-                List.of()
+                List.of(),
+                0
         );
         userRepository.save(host);
 

@@ -15,7 +15,8 @@ public class BuildUser {
                 List.of(),
                 List.of(),
                 List.of(),
-                List.of()
+                List.of(),
+                0
         );
     }
 }

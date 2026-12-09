@@ -11,6 +11,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -57,7 +58,15 @@ public class User extends Base {
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<Observer> observers = new ArrayList<>();
 
+    @Column(nullable = false)
+    @ColumnDefault("0")
+    private int tokenVersion;
+
     public String getFullName() {
         return firstName + " " + lastName;
+    }
+
+    public void invalidateSessions() {
+        tokenVersion++;
     }
 }

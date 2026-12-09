@@ -29,7 +29,8 @@ class UserTest {
                 List.of(),
                 List.of(),
                 List.of(),
-                List.of()
+                List.of(),
+                0
         );
 
         assertThat(user.getFirstName()).isEqualTo("John");

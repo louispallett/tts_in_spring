@@ -103,7 +103,12 @@ public class UserService {
             throw new GenericBadRequestException("Current password incorrect");
         }
 
+        if (compromisedPasswordService.isCompromised(request.newPassword())) {
+            throw new GenericBadRequestException("The provided password has appeared in a data breach. We ran your password against a well-known list of exposed passwords, which cyber criminals will often use when attempting to gain access to accounts, and the password you provided showed up. Please choose a different password.");
+        }
+
         existingUser.setPassword(passwordEncoder.encode(request.newPassword()));
+        existingUser.invalidateSessions();
 
         User savedUser = userRepository.save(existingUser);
         return userMapper.toResponseLite(savedUser);
@@ -123,6 +128,7 @@ public class UserService {
         user.setEmail(UUID.randomUUID() + "@deleted.local");
         user.setPassword("");
         user.setActive(false);
+        user.invalidateSessions();
 
         userRepository.save(user);
     }

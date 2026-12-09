@@ -6,13 +6,14 @@
  * -------------------------------------------------------------------------
  * */
 package com.example.tts_in_spring.config;
-
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
+@Profile("dev")
 @Component
 public class RequestLoggingFilter implements Filter {
     @Override
