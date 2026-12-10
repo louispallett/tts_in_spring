@@ -1,5 +1,8 @@
 package com.example.tts_in_spring.exception;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Path;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -29,6 +32,18 @@ public class GlobalExceptionHandler {
         ex.getBindingResult()
                 .getFieldErrors()
                 .forEach(error -> fieldErrors.put(error.getField(), error.getDefaultMessage()));
+
+        return buildError(HttpStatus.BAD_REQUEST, "Validation failed", fieldErrors);
+    }
+
+    // 400 - bad data caught by service-level (@Validated) method validation. Same response shape as above so the
+    // frontend handles both alike.
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleConstraintViolation(ConstraintViolationException ex) {
+        Map<String, String> fieldErrors = new HashMap<>();
+
+        ex.getConstraintViolations()
+                .forEach(violation -> fieldErrors.put(fieldName(violation), violation.getMessage()));
 
         return buildError(HttpStatus.BAD_REQUEST, "Validation failed", fieldErrors);
     }
@@ -110,5 +125,15 @@ public class GlobalExceptionHandler {
             body.put("errors", details);
         }
         return ResponseEntity.status(status).body(body);
+    }
+
+    // Method validation reports paths like "create.request.mobile"; keep only the last node ("mobile") so the field
+    // names match those from MethodArgumentNotValidException.
+    private static String fieldName(ConstraintViolation<?> violation) {
+        String name = null;
+        for (Path.Node node : violation.getPropertyPath()) {
+            name = node.getName();
+        }
+        return name == null ? violation.getPropertyPath().toString() : name;
     }
 }
