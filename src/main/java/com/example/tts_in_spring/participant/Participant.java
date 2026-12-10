@@ -23,10 +23,6 @@ public class Participant extends Base {
     @Column(name = "winner", nullable = false)
     private boolean winner;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Status status = Status.TBD;
-
     @ManyToOne
     @JoinColumn(name = "team_id")
     private Team team;

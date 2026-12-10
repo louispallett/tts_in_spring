@@ -148,19 +148,6 @@ public class ParticipantService {
         return participantMapper.toResponseLite(participant);
     }
 
-    @Transactional
-    public ParticipantResponseLite updateStatus(
-            Long id,
-            ParticipantUpdateStatusRequest request,
-            Long userId
-    ) {
-        Participant participant = participantFinder.getParticipantOrThrow(id);
-        participantFinder.assertHost(participant, userId);
-
-        participantMapper.updateStatus(request, participant);
-        return participantMapper.toResponseLite(participant);
-    }
-
     // FIXME: Not working currently - look into again. We also only really need the participant Id here. Participant Entity contains all the information we need
     @Transactional
     public ParticipantResponseLite changeParticipantMatch(Long id, ParticipantChangeMatchRequest request, Long userId) {

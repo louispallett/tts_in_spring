@@ -10,7 +10,6 @@ public record ParticipantResponse (
         String name,
         String resultText,
         @JsonProperty("winner") boolean winner,
-        String status,
         TeamResponseLite team,
         PlayerResponseLite player,
         MatchResponseLite match

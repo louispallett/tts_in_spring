@@ -38,7 +38,4 @@ public interface ParticipantMapper {
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateWinner(ParticipantUpdateWinnerRequest request, @MappingTarget Participant participant);
-
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    void updateStatus(ParticipantUpdateStatusRequest request, @MappingTarget Participant participant);
 }

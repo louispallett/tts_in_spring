@@ -60,7 +60,6 @@ public class MatchScoreSubmissionServiceTest {
                 id,
                 resultText,
                 winner,
-                "PLAYED",
                 name
         );
     }

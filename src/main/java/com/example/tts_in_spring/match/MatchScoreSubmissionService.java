@@ -9,7 +9,6 @@ import com.example.tts_in_spring.notification.NotificationService;
 import com.example.tts_in_spring.participant.Participant;
 import com.example.tts_in_spring.participant.ParticipantFinder;
 import com.example.tts_in_spring.participant.ParticipantService;
-import com.example.tts_in_spring.participant.Status;
 import com.example.tts_in_spring.participant.dto.*;
 import com.example.tts_in_spring.score.ScoreService;
 import com.example.tts_in_spring.tournament.Stage;
@@ -44,12 +43,6 @@ public class MatchScoreSubmissionService {
             participantService.updateWinner(
                     participant.id(),
                     new ParticipantUpdateWinnerRequest(participant.winner()),
-                    match.getCategory().getTournament().getHost().getId()
-            );
-
-            participantService.updateStatus(
-                    participant.id(),
-                    new ParticipantUpdateStatusRequest(Status.PLAYED),
                     match.getCategory().getTournament().getHost().getId()
             );
 

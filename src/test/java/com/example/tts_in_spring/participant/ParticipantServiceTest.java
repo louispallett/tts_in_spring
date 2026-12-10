@@ -53,7 +53,6 @@ public class ParticipantServiceTest {
                 "Participant",
                 "",
                 false,
-                null,
                 team,
                 player,
                 new MatchResponseLite(100000L, "1", State.SCHEDULED, Instant.now(), false)
@@ -65,7 +64,6 @@ public class ParticipantServiceTest {
                 1000000L,
                 resultText,
                 winner,
-                null,
                 name
         );
     }
@@ -192,7 +190,6 @@ public class ParticipantServiceTest {
         Player player = PlayerTestBuilder.aPlayer().build();
         Participant participant = ParticipantTestBuilder.aParticipant().withPlayer(player).build();
         participant.setWinner(true);
-        participant.setStatus(Status.PLAYED);
         participant.setResultText("2-6");
 
         UpdateResultTextRequest request = new UpdateResultTextRequest("6-2");
@@ -201,7 +198,6 @@ public class ParticipantServiceTest {
                 1000000L,
                 "6-2",
                 true,
-                "PLAYED",
                 participant.getPlayer().getUser().getFirstName() + " " + participant.getPlayer().getUser().getLastName()
         );
 
@@ -223,7 +219,6 @@ public class ParticipantServiceTest {
         Player player = PlayerTestBuilder.aPlayer().build();
         Participant participant = ParticipantTestBuilder.aParticipant().withPlayer(player).build();
         participant.setWinner(false);
-        participant.setStatus(Status.PLAYED);
         participant.setResultText("6-2");
 
         ParticipantUpdateWinnerRequest request = new ParticipantUpdateWinnerRequest(true);
@@ -232,7 +227,6 @@ public class ParticipantServiceTest {
                 1000000L,
                 "6-2",
                 true,
-                "PLAYED",
                 participant.getPlayer().getUser().getFirstName() + " " + participant.getPlayer().getUser().getLastName()
         );
 
@@ -247,36 +241,5 @@ public class ParticipantServiceTest {
 
         assertThat(result).isEqualTo(lite);
         verify(participantMapper).updateWinner(request, participant);
-    }
-
-    @Test
-    void updateStatus_savesAndReturnsMappedLite() {
-        Player player = PlayerTestBuilder.aPlayer().build();
-        Participant participant = ParticipantTestBuilder.aParticipant().withPlayer(player).build();
-        participant.setWinner(false);
-        participant.setStatus(Status.PLAYED);
-        participant.setResultText("6-2");
-
-        ParticipantUpdateStatusRequest request = new ParticipantUpdateStatusRequest(Status.PLAYED);
-
-        ParticipantResponseLite lite = new ParticipantResponseLite(
-                1000000L,
-                "6-2",
-                true,
-                "PLAYED",
-                participant.getPlayer().getUser().getFirstName() + " " + participant.getPlayer().getUser().getLastName()
-        );
-
-        when(participantFinder.getParticipantOrThrow(participant.getId())).thenReturn(participant);
-        when(participantMapper.toResponseLite(participant)).thenReturn(lite);
-
-        ParticipantResponseLite result = participantService.updateStatus(
-                participant.getId(),
-                request,
-                participant.getMatch().getCategory().getTournament().getHost().getId()
-        );
-
-        assertThat(result).isEqualTo(lite);
-        verify(participantMapper).updateStatus(request, participant);
     }
 }

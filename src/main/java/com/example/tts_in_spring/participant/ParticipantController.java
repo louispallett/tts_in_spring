@@ -49,15 +49,6 @@ public class ParticipantController {
         return ResponseEntity.ok(participantService.updateWinner(id, request, user.userId()));
     }
 
-    @PatchMapping("/{id}/update-status")
-    public ResponseEntity<ParticipantResponseLite> updateStatus(
-            @PathVariable Long id,
-            @Valid @RequestBody ParticipantUpdateStatusRequest request,
-            @AuthenticationPrincipal UserPrincipal user
-    ) {
-        return ResponseEntity.ok(participantService.updateStatus(id, request, user.userId()));
-    }
-
     @PostMapping("/{id}/replace")
     public ResponseEntity<ParticipantResponseLite> replace(
             @PathVariable Long id,
