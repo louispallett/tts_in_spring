@@ -95,15 +95,6 @@ public class TournamentController {
         return ResponseEntity.ok(tournamentStageService.previousStage(id, principal.userId()));
     }
 
-    @PatchMapping("/{id}/update-showMobile")
-    public ResponseEntity<TournamentResponseLite> updateShowMobile(
-            @PathVariable Long id,
-            @Valid @RequestBody TournamentShowMobileUpdateRequest request,
-            @AuthenticationPrincipal UserPrincipal principal
-    ) {
-        return ResponseEntity.ok(tournamentService.updateShowMobile(id, request, principal.userId()));
-    }
-
     @PostMapping("/check-code")
     public ResponseEntity<TournamentResponseLite> checkCode(
             @Valid @RequestBody TournamentCheckCodeRequest request

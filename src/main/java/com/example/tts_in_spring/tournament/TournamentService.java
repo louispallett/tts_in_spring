@@ -163,17 +163,6 @@ public class TournamentService {
         return tournamentMapper.toResponseLite(savedTournament);
     }
 
-    @Transactional
-    public TournamentResponseLite updateShowMobile(Long id, TournamentShowMobileUpdateRequest request, Long userId) {
-        Tournament existingTournament = tournamentFinder.getTournamentOrThrow(id);
-        tournamentFinder.assertHost(existingTournament, userId);
-
-        tournamentMapper.updateShowMobileEntity(request, existingTournament);
-
-        Tournament savedTournament = tournamentRepository.save(existingTournament);
-        return tournamentMapper.toResponseLite(savedTournament);
-    }
-
     public TournamentResponseLite checkCode(TournamentCheckCodeRequest request) {
         Tournament tournament = tournamentFinder.getTournamentByCodeOrThrow(request.code());
 

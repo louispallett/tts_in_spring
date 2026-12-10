@@ -67,15 +67,4 @@ public class TournamentMapperTest {
         assertThat(tournament.getName()).isEqualTo("New Tournament Name");
         assertThat(tournament.getHost().getId()).isNotNull().isEqualTo(1L);
     }
-
-    @Test
-    void updateShowMobileEntity_mapsFields() {
-        Tournament tournament = TournamentTestBuilder.aTournament().build();
-
-        TournamentShowMobileUpdateRequest request = new TournamentShowMobileUpdateRequest(true);
-
-        tournamentMapper.updateShowMobileEntity(request, tournament);
-
-        assertThat(tournament.isShowMobile()).isTrue();
-    }
 }

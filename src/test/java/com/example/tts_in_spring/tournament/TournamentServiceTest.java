@@ -190,36 +190,4 @@ public class TournamentServiceTest {
          verify(tournamentRepository).save(tournament);
          verify(tournamentMapper).toResponseLite(updatedTournament);
      }
-
-     @Test
-     void updateTournamentShowMobile_whenHost_returnsMappedLite() {
-         Tournament tournament = TournamentTestBuilder.aTournament().build();
-
-         TournamentShowMobileUpdateRequest request = new TournamentShowMobileUpdateRequest(true);
-
-         Tournament updatedTournament = TournamentTestBuilder.aTournament().build();
-         updatedTournament.setShowMobile(true);
-         TournamentResponseLite lite = new TournamentResponseLite(
-                 10L,
-                 "Test Tournament",
-                 "SIGN_UP",
-                 true,
-                 Instant.now()
-         );
-
-         when(tournamentFinder.getTournamentOrThrow(tournament.getId())).thenReturn(tournament);
-         when(tournamentRepository.save(any(Tournament.class))).thenReturn(updatedTournament);
-         when(tournamentMapper.toResponseLite(updatedTournament)).thenReturn(lite);
-
-         TournamentResponseLite result = tournamentService.updateShowMobile(
-                 tournament.getId(),
-                 request,
-                 tournament.getHost().getId()
-         );
-         assertThat(result).isEqualTo(lite);
-
-         verify(tournamentMapper).updateShowMobileEntity(request, tournament);
-         verify(tournamentRepository).save(tournament);
-         verify(tournamentMapper).toResponseLite(updatedTournament);
-     }
 }

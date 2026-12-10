@@ -17,6 +17,4 @@ public interface TournamentMapper {
     Tournament toEntity(TournamentRequest tournamentRequest);
 
     void updateNameEntity(TournamentNameUpdateRequest request, @MappingTarget Tournament tournament);
-
-    void updateShowMobileEntity(TournamentShowMobileUpdateRequest request, @MappingTarget Tournament tournament);
 }
