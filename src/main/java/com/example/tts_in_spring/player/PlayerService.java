@@ -14,6 +14,9 @@ import com.example.tts_in_spring.player.dto.*;
 import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.tournament.TournamentFinder;
+import com.example.tts_in_spring.tournament_contact.TournamentContact;
+import com.example.tts_in_spring.tournament_contact.TournamentContactService;
+import com.example.tts_in_spring.tournament_contact.dto.TournamentContactRequest;
 import com.example.tts_in_spring.user.User;
 import com.example.tts_in_spring.user.UserFinder;
 import jakarta.validation.Valid;
@@ -36,6 +39,7 @@ public class PlayerService {
     private final NotificationService notificationService;
     private final TournamentFinder tournamentFinder;
     private final EmailerService emailerService;
+    private final TournamentContactService tournamentContactService;
 
 
     @Transactional(readOnly = true)
@@ -82,29 +86,12 @@ public class PlayerService {
     }
 
     @Transactional
-    public List<Player> joinTournament(@Valid JoinTournamentWithMobileRequest request, Long userId) {
+    public List<Player> joinTournament(@Valid JoinTournamentRequest request, Long userId) {
         List<Player> players = new ArrayList<>();
         for (Long categoryId : request.categories()) {
             PlayerRequest playerRequest = new PlayerRequest(
                     request.male(),
-                    request.mobCode(),
-                    request.mobile(),
-                    categoryId
-            );
-            players.add(createPlayer(playerRequest, userId));
-        }
-
-        return players;
-    }
-
-    @Transactional
-    public List<Player> joinTournament(@Valid JoinTournamentWithoutMobileRequest request, Long userId) {
-        List<Player> players = new ArrayList<>();
-        for (Long categoryId : request.categories()) {
-            PlayerRequest playerRequest = new PlayerRequest(
-                    request.male(),
-                    " ",
-                    " ",
+                    request.tournamentContact(),
                     categoryId
             );
             players.add(createPlayer(playerRequest, userId));
@@ -123,7 +110,6 @@ public class PlayerService {
             throw new ConflictException("You are already an observer in this tournament");
         }
 
-
         for (Long categoryId : request.categories()) {
             if (tournament.getCategories().stream().noneMatch(c -> c.getId().equals(categoryId)))
                 throw new GenericBadRequestException("CategoryId is not part of tournament");
@@ -137,13 +123,23 @@ public class PlayerService {
             }
         }
 
-        List<Player> players = tournament.isShowMobile()
-                ? joinTournament(new JoinTournamentWithMobileRequest(
-                request.tournamentCode(), request.male(), request.mobCode(), request.mobile(), request.categories()),
-                userId)
-                : joinTournament(new JoinTournamentWithoutMobileRequest(
-                request.tournamentCode(), request.male(), request.categories()),
-                userId);
+        TournamentContact tournamentContact =
+                tournament.isShowMobile()
+                        ? tournamentContactService.create(new TournamentContactRequest(
+                        tournament,
+                        userFinder.getUserOrThrow(userId),
+                        request.mobCode().trim(),
+                        request.mobile().trim()
+                    )
+                ) : null;
+
+        List<Player> players = joinTournament(new JoinTournamentRequest(
+                request.tournamentCode().trim(),
+                request.male(),
+                tournamentContact,
+                request.categories()),
+                userId
+        );
 
         notificationService.handleJoinTournamentNotification(players);
 
@@ -166,25 +162,6 @@ public class PlayerService {
                 user.getEmail(),
                 tournament.getHost().getFullName()
         ), request);
-    }
-
-    @Transactional
-    public List<PlayerResponse> updateMobile(
-            Long tournamentId,
-            PlayerUpdateMobileRequest request,
-            Long userId
-    ) {
-        User user = userFinder.getUserOrThrow(userId);
-
-        List<Player> players = user.getPlayers().stream().filter(
-                p -> p.getCategory().getTournament().getId().equals(tournamentId)
-        ).toList();
-
-        for (Player player : players) {
-            playerMapper.updateMobileEntity(request, player);
-        }
-
-        return players.stream().map(playerMapper::toResponse).toList();
     }
 
     @Transactional
@@ -214,16 +191,6 @@ public class PlayerService {
         Player player = playerFinder.getPlayerOrThrow(id);
 
         playerMapper.updateTeamEntity(request, player);
-    }
-
-    @Transactional
-    public void wipeMobiles(List<Category> categories) {
-        PlayerUpdateMobileRequest request = new PlayerUpdateMobileRequest("", "");
-        for (Category category : categories) {
-            for (Player player : category.getPlayers()) {
-                playerMapper.updateMobileEntity(request, player);
-            }
-        }
     }
 
     @Transactional

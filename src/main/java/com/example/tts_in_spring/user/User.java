@@ -5,6 +5,7 @@ import com.example.tts_in_spring.notification.Notification;
 import com.example.tts_in_spring.observer.Observer;
 import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.tournament.Tournament;
+import com.example.tts_in_spring.tournament_contact.TournamentContact;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -57,6 +58,9 @@ public class User extends Base {
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<Observer> observers = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private List<TournamentContact> tournamentContacts = new ArrayList<>();
 
     @Column(nullable = false)
     @ColumnDefault("0")

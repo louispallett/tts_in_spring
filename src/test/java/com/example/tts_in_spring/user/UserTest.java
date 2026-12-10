@@ -30,6 +30,7 @@ class UserTest {
                 List.of(),
                 List.of(),
                 List.of(),
+                List.of(),
                 0
         );
 

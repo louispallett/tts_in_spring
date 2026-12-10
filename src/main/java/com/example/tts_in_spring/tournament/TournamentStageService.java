@@ -7,9 +7,9 @@ import com.example.tts_in_spring.match.Match;
 import com.example.tts_in_spring.match.State;
 import com.example.tts_in_spring.notification.NotificationService;
 import com.example.tts_in_spring.player.Player;
-import com.example.tts_in_spring.player.PlayerService;
 import com.example.tts_in_spring.tournament.dto.TournamentResponseLite;
 import com.example.tts_in_spring.tournament.dto.ValidateResponse;
+import com.example.tts_in_spring.tournament_contact.TournamentContactService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,8 +22,8 @@ public class TournamentStageService {
     private final TournamentRepository tournamentRepository;
     private final TournamentMapper tournamentMapper;
     private final TournamentFinder tournamentFinder;
-    private final PlayerService playerService;
     private final NotificationService notificationService;
+    private final TournamentContactService tournamentContactService;
 
     public ValidateResponse validate(Long id, Long userId) {
         Tournament tournament = tournamentFinder.getTournamentOrThrow(id);
@@ -130,13 +130,14 @@ public class TournamentStageService {
 
         validateNextTransition(tournament);
 
-        if (next == Stage.FINISHED) {
-            playerService.wipeMobiles(tournament.getCategories());
-        }
-
         tournament.setStage(next);
 
         notificationService.handleNotificationForStage(tournament);
+
+        // Deletes all TournamentContacts associated with this tournament to stop the need to save mobiles perpetually.
+        if (next == Stage.FINISHED) {
+            tournamentContactService.deleteAllByTournament(tournament.getId());
+        }
 
         return tournamentMapper.toResponseLite(tournamentRepository.save(tournament));
     }

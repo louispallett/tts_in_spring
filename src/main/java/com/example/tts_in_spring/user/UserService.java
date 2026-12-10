@@ -4,6 +4,7 @@ import com.example.tts_in_spring.config.CompromisedPasswordService;
 import com.example.tts_in_spring.exception.ConflictException;
 import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.notification.NotificationService;
+import com.example.tts_in_spring.tournament_contact.TournamentContactService;
 import com.example.tts_in_spring.user.dto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,7 @@ public class UserService {
     private final UserFinder userFinder;
     private final NotificationService notificationService;
     private final CompromisedPasswordService compromisedPasswordService;
+    private final TournamentContactService tournamentContactService;
 
     @Transactional(readOnly = true)
     public List<UserResponse> getAllUsers() {
@@ -119,6 +121,7 @@ public class UserService {
     @Transactional
     public void delete(DeleteRequest request, Long id) {
         User user = userFinder.getUserByIdWithPasswordOrThrow(id, request.password());
+        tournamentContactService.deleteAllByUser(id);
 
         user.setDeleted(true);
         user.setDeletedAt(Instant.now());
@@ -127,7 +130,6 @@ public class UserService {
         user.setLastName("User");
         user.setEmail(UUID.randomUUID() + "@deleted.local");
         user.setPassword("");
-        user.setActive(false);
         user.invalidateSessions();
 
         userRepository.save(user);

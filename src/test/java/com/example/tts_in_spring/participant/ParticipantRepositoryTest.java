@@ -85,8 +85,6 @@ class ParticipantRepositoryTest {
         player.setMale(true);
         player.setSeeded(false);
         player.setRank(3);
-        player.setMobCode("+44");
-        player.setMobile("1234567890");
         player.setUser(user);
         player.setCategory(category);
         player.setTeam(team);

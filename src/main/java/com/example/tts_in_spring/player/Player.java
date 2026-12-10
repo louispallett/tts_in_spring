@@ -28,12 +28,6 @@ public class Player extends Base {
     @Column(nullable = false)
     private int rank;
 
-    @Column(nullable = false)
-    private String mobCode;
-
-    @Column(nullable = false)
-    private String mobile;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PlayerStatus status = PlayerStatus.ACTIVE;
@@ -52,8 +46,4 @@ public class Player extends Base {
 
     @OneToMany(mappedBy = "player", fetch = FetchType.LAZY)
     private List<Participant> participants = new ArrayList<>();
-
-    public String getMobileNumber() {
-        return mobCode + " " + mobile;
-    }
 }

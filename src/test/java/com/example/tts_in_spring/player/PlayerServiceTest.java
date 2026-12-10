@@ -4,6 +4,7 @@ import com.example.tts_in_spring.category.CategoryFinder;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.player.dto.*;
+import com.example.tts_in_spring.tournament_contact.TournamentContactTestBuilder;
 import com.example.tts_in_spring.user.UserFinder;
 import com.example.tts_in_spring.user.dto.UserResponseLite;
 import com.example.tts_in_spring.category.Category;
@@ -46,8 +47,6 @@ public class PlayerServiceTest {
                 false,
                 false,
                 0,
-                "+44",
-                "1234567890",
                 new UserResponseLite(2L, "John", "Doe"),
                 null,
                 new CategoryResponseLite(100L, "Mens Singles", false),
@@ -58,8 +57,7 @@ public class PlayerServiceTest {
     private PlayerRequest buildPlayerRequest(Category category) {
         return new PlayerRequest(
             true,
-            "+44",
-            "1234567890",
+            TournamentContactTestBuilder.aTournamentContact().build(),
             category.getId()
         );
     }
