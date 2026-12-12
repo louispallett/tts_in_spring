@@ -123,7 +123,6 @@ public class UserService {
         User user = userFinder.getUserByIdWithPasswordOrThrow(id, request.password());
         tournamentContactService.deleteAllByUser(id);
 
-        user.setDeleted(true);
         user.setDeletedAt(Instant.now());
 
         user.setFirstName("Deleted");
@@ -131,6 +130,7 @@ public class UserService {
         user.setEmail(UUID.randomUUID() + "@deleted.local");
         user.setPassword("");
         user.invalidateSessions();
+        passwordResetTokenRepository.invalidateAllForUser(user.getId());
 
         userRepository.save(user);
     }

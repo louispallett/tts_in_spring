@@ -86,7 +86,7 @@ public class AuthService {
             throw new TooManyRequestsException("Too many password reset requests. Please use the latest email we sent you, or try again in 30 minutes.");
         }
 
-        Optional<User> userOpt = userRepository.findByEmailAndDeletedFalse(normalisedEmail);
+        Optional<User> userOpt = userRepository.findByEmailAndDeletedAtIsNull(normalisedEmail);
 
         if (userOpt.isEmpty())
             return;

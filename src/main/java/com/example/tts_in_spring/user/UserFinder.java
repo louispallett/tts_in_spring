@@ -1,8 +1,9 @@
 package com.example.tts_in_spring.user;
 
+import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.exception.ResourceNotFoundException;
-import com.example.tts_in_spring.exception.UnauthorizedException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -17,15 +18,17 @@ public class UserFinder {
                 .orElseThrow(() -> new ResourceNotFoundException("User " + id + " not found"));
     }
 
+    // For confirming the password of a user who is already logged in (e.g. deleting their account).
+    // Throws 400, not 401: a 401 would make the frontend treat the session as expired and log the user out.
     public User getUserByIdWithPasswordOrThrow(Long id, String password) {
         return userRepository.findById(id)
                 .filter(u -> passwordEncoder.matches(password, u.getPassword()))
-                .orElseThrow(() -> new UnauthorizedException("Invalid Password"));
+                .orElseThrow(() -> new GenericBadRequestException("Incorrect password"));
     }
 
     public User getUserByEmailWithPasswordOrThrow(String email, String password) {
         return userRepository.findByEmail(email.toLowerCase())
                 .filter(u -> passwordEncoder.matches(password, u.getPassword()))
-                .orElseThrow(() -> new UnauthorizedException("Invalid Credentials"));
+                .orElseThrow(() -> new BadCredentialsException("Invalid Credentials"));
     }
 }
