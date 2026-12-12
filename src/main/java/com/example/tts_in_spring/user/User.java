@@ -39,8 +39,11 @@ public class User extends Base {
     @Column(nullable = false)
     private boolean receivesEmails = true;
 
-    @Column(nullable = false)
-    private Boolean deleted = false;
+    // Never set from a request. Grant ADMIN directly in the database.
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @ColumnDefault("'USER'")
+    private Role role = Role.USER;
 
     @Column
     private Instant deletedAt;

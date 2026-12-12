@@ -4,6 +4,7 @@ import com.example.tts_in_spring.config.CompromisedPasswordService;
 import com.example.tts_in_spring.exception.ConflictException;
 import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.notification.NotificationService;
+import com.example.tts_in_spring.password_reset_token.PasswordResetTokenRepository;
 import com.example.tts_in_spring.tournament_contact.TournamentContactService;
 import com.example.tts_in_spring.user.dto.*;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ public class UserService {
     private final NotificationService notificationService;
     private final CompromisedPasswordService compromisedPasswordService;
     private final TournamentContactService tournamentContactService;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
 
     @Transactional(readOnly = true)
     public List<UserResponse> getAllUsers() {
@@ -42,24 +44,31 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponseLite createUser(UserRequest userRequest) {
-        String firstName = userRequest.firstName().trim();
-        String lastName = userRequest.lastName().trim();
-        String email = userRequest.email().trim().toLowerCase(Locale.ROOT);
+    public UserResponseLite createUser(UserRequest request) {
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
 
         if (userRepository.findByEmail(email).isPresent()) {
             throw new ConflictException("Email " + email + " is already registered");
         }
 
-        if (compromisedPasswordService.isCompromised(userRequest.password())) {
-            throw new GenericBadRequestException("The provided password has appeared in a data breach. We ran your password against a well-known list of exposed passwords, which cyber criminals will often use when attempting to gain access to accounts, and the password you provided showed up. Please choose a different password.");
+        if (compromisedPasswordService.isCompromised(request.password())) {
+            throw new GenericBadRequestException(
+                    "The provided password has appeared in a data breach. We ran your password against a well-known list of exposed " +
+                            "passwords, which cyber criminals will often use when attempting to gain access to accounts, and the password " +
+                            "you provided showed up. Please choose a different password."
+            );
         }
 
-        User newUser = userMapper.toEntity(userRequest);
-        newUser.setFirstName(firstName);
-        newUser.setLastName(lastName);
+        String hashedPassword = passwordEncoder.encode(request.password());
+        User newUser = userMapper.toEntity(new UserRequest(
+                request.firstName().trim(),
+                request.lastName().trim(),
+                email,
+                hashedPassword
+        ));
+        // The mapper ignores email and password, so they must be set explicitly
         newUser.setEmail(email);
-        newUser.setPassword(passwordEncoder.encode(userRequest.password()));
+        newUser.setPassword(hashedPassword);
 
         User savedUser = userRepository.save(newUser);
         notificationService.handleWelcomeNotification(savedUser);
@@ -70,7 +79,7 @@ public class UserService {
     public UserResponseLite updateDetails(Long id, UserUpdateRequest request) {
         User existingUser = userFinder.getUserOrThrow(id);
 
-        String email = request.email().toLowerCase();
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
         if (
                 !email.equals(existingUser.getEmail()) &&
                 userRepository.findByEmail(email).isPresent()
@@ -78,7 +87,11 @@ public class UserService {
             throw new ConflictException("Email " + email + " is already registered");
         }
 
-        userMapper.updateEntity(request, existingUser);
+        userMapper.updateEntity(new UserUpdateRequest(
+                request.firstName().trim(),
+                request.lastName().trim(),
+                email
+        ), existingUser);
         existingUser.setEmail(email);
 
         User savedUser = userRepository.save(existingUser);
