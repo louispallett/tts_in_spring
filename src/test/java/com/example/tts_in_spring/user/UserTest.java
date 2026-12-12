@@ -2,7 +2,6 @@ package com.example.tts_in_spring.user;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class UserTest {
@@ -17,27 +16,13 @@ class UserTest {
     }
 
     @Test
-    void allArgsConstructor_setsFields() {
-        User user = new User(
-                "John",
-                "Doe",
-                "john@example.com",
-                "secret",
-                false,
-                null,
-                null,
-                List.of(),
-                List.of(),
-                List.of(),
-                List.of(),
-                List.of(),
-                0
-        );
+    void defaultConstructor_setsSafeDefaults() {
+        User user = new User();
 
-        assertThat(user.getFirstName()).isEqualTo("John");
-        assertThat(user.getLastName()).isEqualTo("Doe");
-        assertThat(user.getEmail()).isEqualTo("john@example.com");
-        assertThat(user.getPassword()).isEqualTo("secret");
+        assertThat(user.getRole()).isEqualTo(Role.USER);
+        assertThat(user.isReceivesEmails()).isTrue();
+        assertThat(user.getTokenVersion()).isZero();
+        assertThat(user.getDeletedAt()).isNull();
     }
 
     @Test

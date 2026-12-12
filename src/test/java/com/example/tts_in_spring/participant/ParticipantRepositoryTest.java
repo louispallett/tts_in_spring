@@ -59,7 +59,6 @@ class ParticipantRepositoryTest {
         user.setFirstName("Simon");
         user.setLastName("Smith");
         user.setEmail("simon.smith@example.com");
-        user.setDeleted(false);
         userRepository.save(host);
         userRepository.save(user);
 

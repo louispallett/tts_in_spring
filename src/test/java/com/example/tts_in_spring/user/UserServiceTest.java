@@ -52,6 +52,7 @@ public class UserServiceTest {
                 "Doe",
                 "john.doe@example.com",
                 true,
+                Role.USER,
                 null,
                 null,
                 null,
@@ -110,7 +111,9 @@ public class UserServiceTest {
         when(passwordEncoder.encode(saved.getPassword())).thenReturn("hashed_password");
         when(userRepository.save(any(User.class))).thenReturn(saved);
         when(userMapper.toResponseLite(saved)).thenReturn(lite);
-        when(userMapper.toEntity(request)).thenReturn(mappedUser);
+        // The service trims names, normalises the email and hashes the password before mapping
+        when(userMapper.toEntity(new UserRequest("John", "Doe", "john.doe@example.com", "hashed_password")))
+                .thenReturn(mappedUser);
 
 
         assertThat(userService.createUser(request)).isEqualTo(lite);
@@ -163,7 +166,11 @@ public class UserServiceTest {
 
         assertThat(result).isEqualTo(lite);
 
-        verify(userMapper).updateEntity(request, user);
+        // The service passes a trimmed copy with a lower-cased email to the mapper
+        verify(userMapper).updateEntity(
+                new UserUpdateRequest("Simon", "Smith", "simon.smith@example.com"),
+                user
+        );
         verify(userRepository).save(user);
         verify(userRepository).findByEmail("simon.smith@example.com");
         verify(userMapper).toResponseLite(updatedUser);

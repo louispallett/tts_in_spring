@@ -1,8 +1,9 @@
 package com.example.tts_in_spring.user;
 
 import com.example.tts_in_spring.auth.dto.LoginRequest;
+import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.exception.ResourceNotFoundException;
-import com.example.tts_in_spring.exception.UnauthorizedException;
+import org.springframework.security.authentication.BadCredentialsException;
 import com.example.tts_in_spring.user.dto.DeleteRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -65,7 +66,7 @@ public class UserFinderTest {
     }
 
     @Test
-    void getUserByEmailWithPasswordOrThrow_whenIncorrectPassword_throws403() {
+    void getUserByEmailWithPasswordOrThrow_whenIncorrectPassword_throws401() {
         LoginRequest request = new LoginRequest(
                 "john.doe@example.com",
                 "Hello123!"
@@ -80,7 +81,7 @@ public class UserFinderTest {
         when(passwordEncoder.matches(request.password(), user.getPassword())).thenReturn(false);
 
         assertThatThrownBy(() -> userFinder.getUserByEmailWithPasswordOrThrow(request.email(), request.password()))
-                .isInstanceOf(UnauthorizedException.class);
+                .isInstanceOf(BadCredentialsException.class);
     }
 
     @Test
@@ -101,7 +102,7 @@ public class UserFinderTest {
     }
 
     @Test
-    void getUserByIdWithPasswordOrThrow_whenIncorrectPassword_throws403() {
+    void getUserByIdWithPasswordOrThrow_whenIncorrectPassword_throws400() {
         DeleteRequest request = new DeleteRequest(
                 "Incorrect_password!"
         );
@@ -115,6 +116,6 @@ public class UserFinderTest {
         when(passwordEncoder.matches(request.password(), user.getPassword())).thenReturn(false);
 
         assertThatThrownBy(() -> userFinder.getUserByIdWithPasswordOrThrow(user.getId(), request.password()))
-                .isInstanceOf(UnauthorizedException.class);
+                .isInstanceOf(GenericBadRequestException.class);
     }
 }

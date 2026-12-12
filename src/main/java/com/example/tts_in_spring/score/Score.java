@@ -4,7 +4,6 @@ import com.example.tts_in_spring.base.Base;
 import com.example.tts_in_spring.match.Match;
 import com.example.tts_in_spring.user.User;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
@@ -14,7 +13,6 @@ import org.hibernate.annotations.Immutable;
 @Table(name = "score", schema = "public")
 @Getter
 @NoArgsConstructor
-@AllArgsConstructor
 public class Score extends Base {
     @OneToOne
     @JoinColumn(name = "match_id", nullable = false, unique = true)
@@ -23,4 +21,10 @@ public class Score extends Base {
     @ManyToOne
     @JoinColumn(name = "submitted_by", nullable = false)
     User submittedBy;
+
+    // Score is immutable (no setters), so this is the only way to create one
+    public Score(Match match, User submittedBy) {
+        this.match = match;
+        this.submittedBy = submittedBy;
+    }
 }

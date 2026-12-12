@@ -3,6 +3,7 @@ package com.example.tts_in_spring.post;
 import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.tournament.TournamentRepository;
+import com.example.tts_in_spring.user.BuildUser;
 import com.example.tts_in_spring.user.User;
 import com.example.tts_in_spring.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,21 +31,7 @@ public class PostRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        User host = new User(
-                "John",
-                "Doe",
-                "john.doe@example.com",
-                "secret",
-                false,
-                false,
-                null,
-                List.of(),
-                List.of(),
-                List.of(),
-                List.of(),
-                List.of(),
-                0
-        );
+        User host = BuildUser.buildUser();
         userRepository.save(host);
 
         tournament = new Tournament();

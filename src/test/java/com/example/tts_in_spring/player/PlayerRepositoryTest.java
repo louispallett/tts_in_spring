@@ -43,7 +43,6 @@ class PlayerRepositoryTest {
         user.setFirstName("Simon");
         user.setLastName("Smith");
         user.setEmail("simon.smith@example.com");
-        user.setDeleted(false);
         userRepository.save(host);
 
         Tournament tournament = new Tournament();

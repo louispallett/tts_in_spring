@@ -8,7 +8,6 @@ import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.tournament_contact.TournamentContact;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -23,7 +22,6 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class User extends Base {
     @Column(nullable = false)
     private String firstName;
