@@ -12,6 +12,7 @@ import java.util.Base64;
 @Service
 @RequiredArgsConstructor
 public class PasswordResetTokenService {
+
     public String generateRawToken() {
         byte[] bytes = new byte[32];
         new SecureRandom().nextBytes(bytes);
