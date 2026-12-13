@@ -3,7 +3,21 @@ package com.example.tts_in_spring.user;
 import com.example.tts_in_spring.config.CompromisedPasswordService;
 import com.example.tts_in_spring.exception.ConflictException;
 import com.example.tts_in_spring.exception.GenericBadRequestException;
+import com.example.tts_in_spring.exception.HostingActiveTournamentsException;
 import com.example.tts_in_spring.notification.NotificationService;
+import com.example.tts_in_spring.observer.Observer;
+import com.example.tts_in_spring.observer.ObserverRepository;
+import com.example.tts_in_spring.password_reset_token.PasswordResetTokenRepository;
+import com.example.tts_in_spring.player.Player;
+import com.example.tts_in_spring.player.PlayerRepository;
+import com.example.tts_in_spring.player.PlayerTestBuilder;
+import com.example.tts_in_spring.tournament.Stage;
+import com.example.tts_in_spring.tournament.Tournament;
+import com.example.tts_in_spring.tournament.TournamentMapper;
+import com.example.tts_in_spring.tournament.TournamentRepository;
+import com.example.tts_in_spring.tournament.TournamentTestBuilder;
+import com.example.tts_in_spring.tournament.dto.TournamentResponseLite;
+import com.example.tts_in_spring.tournament_contact.TournamentContactService;
 import com.example.tts_in_spring.user.dto.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,6 +29,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,6 +56,24 @@ public class UserServiceTest {
 
     @Mock
     private CompromisedPasswordService compromisedPasswordService;
+
+    @Mock
+    private TournamentContactService tournamentContactService;
+
+    @Mock
+    private PasswordResetTokenRepository passwordResetTokenRepository;
+
+    @Mock
+    private TournamentRepository tournamentRepository;
+
+    @Mock
+    private TournamentMapper tournamentMapper;
+
+    @Mock
+    private PlayerRepository playerRepository;
+
+    @Mock
+    private ObserverRepository observerRepository;
 
     @InjectMocks
     private UserService userService;
@@ -233,4 +266,28 @@ public class UserServiceTest {
 
         verify(userRepository, never()).save(any());
     }
+
+    @Test
+    void delete_whenHostingUnfinishedTournaments_throws409WithListAndDeletesNothing() {
+        User user = UserTestBuilder.aUser().build();
+        DeleteRequest request = new DeleteRequest("Hello123!");
+        Tournament active = TournamentTestBuilder.aTournament().withHost(user).build();
+        TournamentResponseLite activeLite =
+                new TournamentResponseLite(10L, "Test Tournament", "PLAY", false, false, Instant.now());
+
+        when(userFinder.getUserByIdWithPasswordOrThrow(user.getId(), request.password())).thenReturn(user);
+        when(tournamentRepository.findByHostIdAndStageNot(user.getId(), Stage.FINISHED)).thenReturn(List.of(active));
+        when(tournamentMapper.toResponseLite(active)).thenReturn(activeLite);
+
+        assertThatThrownBy(() -> userService.delete(request, user.getId()))
+                .isInstanceOf(HostingActiveTournamentsException.class)
+                .satisfies(ex -> assertThat(((HostingActiveTournamentsException) ex).getTournaments())
+                        .containsExactly(activeLite));
+
+        assertThat(user.getDeletedAt()).isNull();
+        assertThat(user.getFirstName()).isEqualTo("John");
+        verifyNoInteractions(playerRepository, observerRepository, tournamentContactService);
+        verify(userRepository, never()).save(any());
+    }
+
 }

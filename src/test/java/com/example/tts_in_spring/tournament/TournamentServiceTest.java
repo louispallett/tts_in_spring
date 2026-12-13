@@ -58,6 +58,7 @@ public class TournamentServiceTest {
                 10L,
                 "Test Tournament",
                 Stage.REGISTRATION,
+                false,
                 "1234567",
                 false,
                 Instant.now(),
@@ -147,6 +148,7 @@ public class TournamentServiceTest {
                "Test Tournament",
                 "SIGN_UP",
                 false,
+                false,
                 Instant.now()
         );
 
@@ -171,6 +173,7 @@ public class TournamentServiceTest {
                  10L,
                  "New Tournament Name",
                  "SIGN_UP",
+                 false,
                  false,
                  Instant.now()
          );
