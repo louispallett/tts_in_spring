@@ -6,6 +6,7 @@ import com.example.tts_in_spring.player.PlayerTestBuilder;
 import com.example.tts_in_spring.post.dto.PostRequest;
 import com.example.tts_in_spring.post.dto.PostResponse;
 import com.example.tts_in_spring.post.dto.PostResponseLite;
+import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.tournament.TournamentFinder;
 import com.example.tts_in_spring.tournament.TournamentTestBuilder;
@@ -52,7 +53,7 @@ public class PostServiceTest {
                 new TournamentResponseLite(
                         10L,
                         "Test Tournament",
-                        "REGISTRATION",
+                        Stage.REGISTRATION,
                         false,
                         false,
                         Instant.now()

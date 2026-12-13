@@ -6,6 +6,7 @@ import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.player.PlayerTestBuilder;
+import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.TournamentFinder;
 import com.example.tts_in_spring.tournament.TournamentTestBuilder;
 import com.example.tts_in_spring.user.UserTestBuilder;
@@ -47,7 +48,7 @@ public class CategoryServiceTest {
                 100L,
                 "Mens Singles",
                 false,
-                new TournamentResponseLite(10L, "Test Tournament", "SIGN_UP", false, false, Instant.now()),
+                new TournamentResponseLite(10L, "Test Tournament", Stage.REGISTRATION, false, false, Instant.now()),
                 null,
                 null,
                 null

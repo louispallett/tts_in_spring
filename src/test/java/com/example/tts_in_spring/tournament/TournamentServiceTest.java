@@ -146,7 +146,7 @@ public class TournamentServiceTest {
         TournamentResponseLite lite = new TournamentResponseLite(
                10L,
                "Test Tournament",
-                "SIGN_UP",
+                Stage.REGISTRATION,
                 false,
                 false,
                 Instant.now()
@@ -172,7 +172,7 @@ public class TournamentServiceTest {
          TournamentResponseLite lite = new TournamentResponseLite(
                  10L,
                  "New Tournament Name",
-                 "SIGN_UP",
+                 Stage.REGISTRATION,
                  false,
                  false,
                  Instant.now()
