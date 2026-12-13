@@ -12,6 +12,7 @@ public record TournamentResponse (
     Long id,
     String name,
     Stage stage,
+    boolean finishedEarly,
     String code,
     boolean showMobile,
     Instant dateCreated,

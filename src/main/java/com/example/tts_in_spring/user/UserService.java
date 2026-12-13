@@ -3,8 +3,15 @@ package com.example.tts_in_spring.user;
 import com.example.tts_in_spring.config.CompromisedPasswordService;
 import com.example.tts_in_spring.exception.ConflictException;
 import com.example.tts_in_spring.exception.GenericBadRequestException;
+import com.example.tts_in_spring.exception.HostingActiveTournamentsException;
 import com.example.tts_in_spring.notification.NotificationService;
+import com.example.tts_in_spring.observer.ObserverRepository;
 import com.example.tts_in_spring.password_reset_token.PasswordResetTokenRepository;
+import com.example.tts_in_spring.player.PlayerRepository;
+import com.example.tts_in_spring.tournament.Stage;
+import com.example.tts_in_spring.tournament.Tournament;
+import com.example.tts_in_spring.tournament.TournamentMapper;
+import com.example.tts_in_spring.tournament.TournamentRepository;
 import com.example.tts_in_spring.tournament_contact.TournamentContactService;
 import com.example.tts_in_spring.user.dto.*;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +35,10 @@ public class UserService {
     private final CompromisedPasswordService compromisedPasswordService;
     private final TournamentContactService tournamentContactService;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final TournamentRepository tournamentRepository;
+    private final TournamentMapper tournamentMapper;
+    private final PlayerRepository playerRepository;
+    private final ObserverRepository observerRepository;
 
     @Transactional(readOnly = true)
     public List<UserResponse> getAllUsers() {
@@ -134,6 +145,14 @@ public class UserService {
     @Transactional
     public void delete(DeleteRequest request, Long id) {
         User user = userFinder.getUserByIdWithPasswordOrThrow(id, request.password());
+
+        List<Tournament> activeHosted = tournamentRepository.findByHostIdAndStageNot(id, Stage.FINISHED);
+        if (!activeHosted.isEmpty()) {
+            throw new HostingActiveTournamentsException(
+                    activeHosted.stream().map(tournamentMapper::toResponseLite).toList()
+            );
+        }
+
         tournamentContactService.deleteAllByUser(id);
 
         user.setDeletedAt(Instant.now());

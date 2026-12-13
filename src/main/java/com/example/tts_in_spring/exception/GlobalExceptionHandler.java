@@ -107,6 +107,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
     }
 
+    // 409 - account deletion blocked; the body lists the tournaments to resolve first
+    @ExceptionHandler(HostingActiveTournamentsException.class)
+    public ResponseEntity<Map<String, Object>> handleHostingActiveTournaments(HostingActiveTournamentsException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("code", HostingActiveTournamentsException.CODE);
+        body.put("message", ex.getMessage());
+        body.put("tournaments", ex.getTournaments());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
     @ExceptionHandler(EmailServiceException.class)
     public ResponseEntity<String> handleEmailServiceException(EmailServiceException ex) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ex.getMessage());

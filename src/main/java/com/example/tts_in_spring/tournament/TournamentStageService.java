@@ -131,16 +131,45 @@ public class TournamentStageService {
 
         validateNextTransition(tournament);
 
-        tournament.setStage(next);
-
-        notificationService.handleNotificationForStage(tournament);
-
-        // Deletes all TournamentContacts associated with this tournament to stop the need to save mobiles perpetually.
         if (next == Stage.FINISHED) {
-            tournamentContactService.deleteAllByTournament(tournament.getId());
+            finish(tournament, false);
+        } else {
+            tournament.setStage(next);
+            notificationService.handleNotificationForStage(tournament);
         }
 
         return tournamentMapper.toResponseLite(tournamentRepository.save(tournament));
+    }
+
+    // Ends the tournament now, whatever its stage, skipping the usual transition checks.
+    // Unplayed matches are left as they are; finishedEarly tells the frontend why.
+    @Transactional
+    public TournamentResponseLite forceFinish(Long id, Long userId) {
+        Tournament tournament = tournamentFinder.getTournamentOrThrow(id);
+        tournamentFinder.assertHost(tournament, userId);
+
+        if (tournament.getStage() == Stage.FINISHED) {
+            throw new IllegalStageException("Tournament is already finished");
+        }
+
+        finish(tournament, true);
+
+        return tournamentMapper.toResponseLite(tournamentRepository.save(tournament));
+    }
+
+    private void finish(Tournament tournament, boolean early) {
+        tournament.setStage(Stage.FINISHED);
+        tournament.setFinishedEarly(early);
+
+        if (early) {
+            notificationService.handleTournamentFinishedEarlyNotification(tournament);
+        } else {
+            notificationService.handleNotificationForStage(tournament);
+        }
+
+        // Deletes all TournamentContacts associated with this tournament to stop the need to save mobiles perpetually.
+        // Keep this last: the bulk delete flushes pending changes and then clears the persistence context.
+        tournamentContactService.deleteAllByTournament(tournament.getId());
     }
 
     @Transactional

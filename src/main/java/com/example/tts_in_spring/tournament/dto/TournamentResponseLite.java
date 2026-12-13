@@ -6,6 +6,7 @@ public record TournamentResponseLite (
         Long id,
         String name,
         String stage,
+        boolean finishedEarly,
         boolean showMobile,
         Instant dateCreated
 ) {}

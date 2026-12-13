@@ -87,6 +87,14 @@ public class TournamentController {
         return ResponseEntity.ok(tournamentStageService.nextStage(id, principal.userId()));
     }
 
+    @PatchMapping("/{id}/force-finish")
+    public ResponseEntity<TournamentResponseLite> forceFinish(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(tournamentStageService.forceFinish(id, principal.userId()));
+    }
+
     @PatchMapping("/{id}/previous-stage")
     public ResponseEntity<TournamentResponseLite> previousStage(
             @PathVariable Long id,
