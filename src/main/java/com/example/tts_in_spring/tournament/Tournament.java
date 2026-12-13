@@ -26,7 +26,7 @@ public class Tournament extends Base {
     @Column(nullable = false)
     private Stage stage = Stage.REGISTRATION;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "host_id", nullable = false)
     private User host;
 

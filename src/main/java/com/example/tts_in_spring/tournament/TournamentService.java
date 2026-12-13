@@ -163,6 +163,7 @@ public class TournamentService {
         return tournamentMapper.toResponseLite(savedTournament);
     }
 
+    @Transactional(readOnly = true)
     public TournamentResponseLite checkCode(TournamentCheckCodeRequest request) {
         Tournament tournament = tournamentFinder.getTournamentByCodeOrThrow(request.code());
 

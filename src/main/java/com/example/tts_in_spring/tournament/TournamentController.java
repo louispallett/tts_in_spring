@@ -63,7 +63,7 @@ public class TournamentController {
     }
 
     @PostMapping
-    public ResponseEntity<?> createTournament(
+    public ResponseEntity<TournamentResponseLite> createTournament(
             @RequestBody TournamentRequest tournamentRequest,
             @AuthenticationPrincipal UserPrincipal user
     ) {
