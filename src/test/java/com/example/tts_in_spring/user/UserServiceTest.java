@@ -290,4 +290,28 @@ public class UserServiceTest {
         verify(userRepository, never()).save(any());
     }
 
+    @Test
+    void delete_whenNoUnfinishedTournaments_withdrawsFromRegistrationAndAnonymises() {
+        User user = UserTestBuilder.aUser().build();
+        DeleteRequest request = new DeleteRequest("Hello123!");
+        List<Player> registrationPlayers = List.of(PlayerTestBuilder.aPlayer().build());
+        List<Observer> observers = List.of(new Observer());
+
+        when(userFinder.getUserByIdWithPasswordOrThrow(user.getId(), request.password())).thenReturn(user);
+        when(tournamentRepository.findByHostIdAndStageNot(user.getId(), Stage.FINISHED)).thenReturn(List.of());
+        when(playerRepository.findByUserIdAndCategory_Tournament_Stage(user.getId(), Stage.REGISTRATION))
+                .thenReturn(registrationPlayers);
+        when(observerRepository.findByUserId(user.getId())).thenReturn(observers);
+
+        userService.delete(request, user.getId());
+
+        verify(playerRepository).deleteAll(registrationPlayers);
+        verify(observerRepository).deleteAll(observers);
+        verify(tournamentContactService).deleteAllByUser(user.getId());
+        verify(passwordResetTokenRepository).invalidateAllForUser(user.getId());
+        verify(userRepository).save(user);
+        assertThat(user.getDeletedAt()).isNotNull();
+        assertThat(user.getFirstName()).isEqualTo("Deleted");
+        assertThat(user.getEmail()).endsWith("@deleted.local");
+    }
 }
