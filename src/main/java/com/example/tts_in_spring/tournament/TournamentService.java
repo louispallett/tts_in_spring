@@ -124,6 +124,7 @@ public class TournamentService {
         User user = userFinder.getUserOrThrow(userId);
 
         Tournament newTournament = tournamentMapper.toEntity(request);
+        newTournament.setName(request.name().trim());
         newTournament.setHost(user);
         newTournament.setCode(generateCode(newTournament.getName()));
 

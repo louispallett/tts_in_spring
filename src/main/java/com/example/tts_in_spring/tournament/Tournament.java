@@ -4,6 +4,7 @@ import com.example.tts_in_spring.category.Category;
 import com.example.tts_in_spring.base.Base;
 import com.example.tts_in_spring.observer.Observer;
 import com.example.tts_in_spring.post.Post;
+import com.example.tts_in_spring.tournament_contact.TournamentContact;
 import com.example.tts_in_spring.user.User;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -44,4 +45,7 @@ public class Tournament extends Base {
 
     @OneToMany(mappedBy = "tournament", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Observer> observers = new ArrayList<>();
+
+    @OneToMany(mappedBy = "tournament", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<TournamentContact> contacts = new ArrayList<>();
 }

@@ -64,7 +64,7 @@ public class TournamentController {
 
     @PostMapping
     public ResponseEntity<TournamentResponseLite> createTournament(
-            @RequestBody TournamentRequest tournamentRequest,
+            @Valid @RequestBody TournamentRequest tournamentRequest,
             @AuthenticationPrincipal UserPrincipal user
     ) {
         return ResponseEntity.status(HttpStatus.CREATED).body(tournamentService.createTournament(tournamentRequest, user.userId()));
