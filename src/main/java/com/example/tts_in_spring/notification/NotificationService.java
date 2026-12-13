@@ -164,7 +164,23 @@ public class NotificationService {
     public void handleNotificationForStage(Tournament tournament) {
         NotificationRequest request = new NotificationRequest(
                 tournament.getHost().getFullName() + " updated the stage of "
-                        + tournament.getName() + " to " + " " + tournament.getStage(),
+                        + tournament.getName() + " to " + tournament.getStage(),
+                NotificationType.TOURNAMENT_STAGE,
+                tournament.getId(),
+                null,
+                null
+        );
+
+        for (User user : extractUsersFromTournament(tournament)) {
+            create(request, user);
+        }
+    }
+
+    @Transactional
+    public void handleTournamentFinishedEarlyNotification(Tournament tournament) {
+        NotificationRequest request = new NotificationRequest(
+                tournament.getHost().getFullName() + " ended " + tournament.getName()
+                        + " early. Any matches without a score will not be played.",
                 NotificationType.TOURNAMENT_STAGE,
                 tournament.getId(),
                 null,
