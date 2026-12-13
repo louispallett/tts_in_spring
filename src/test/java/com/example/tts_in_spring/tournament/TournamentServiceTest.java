@@ -57,7 +57,7 @@ public class TournamentServiceTest {
         return new TournamentResponse(
                 10L,
                 "Test Tournament",
-                "SIGN_UP",
+                Stage.REGISTRATION,
                 "1234567",
                 false,
                 Instant.now(),
