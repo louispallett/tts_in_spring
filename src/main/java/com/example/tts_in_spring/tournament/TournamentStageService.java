@@ -25,6 +25,7 @@ public class TournamentStageService {
     private final NotificationService notificationService;
     private final TournamentContactService tournamentContactService;
 
+    @Transactional(readOnly = true)
     public ValidateResponse validate(Long id, Long userId) {
         Tournament tournament = tournamentFinder.getTournamentOrThrow(id);
         tournamentFinder.assertHost(tournament, userId);
@@ -86,7 +87,7 @@ public class TournamentStageService {
                 for (Category category : tournament.getCategories()) {
                     List<Match> unfinishedMatches = category.getMatches().stream().filter(m -> !m.getState().equals(State.SCORE_DONE)).toList();
                     if (!unfinishedMatches.isEmpty()) {
-                        throw new IllegalStageException("Tournament invalid for stage FINISHED");
+                        throw new IllegalStageException("This tournament still has unfinished matches. Submit scores for all matches to finish tournament");
                     }
                 }
             }
@@ -153,7 +154,7 @@ public class TournamentStageService {
             case REGISTRATION -> throw new IllegalStageException("Tournament already at first stage");
             case DRAW -> Stage.REGISTRATION;
             case PLAY -> Stage.DRAW;
-            case FINISHED -> Stage.PLAY;
+            case FINISHED -> throw new IllegalStageException("Tournament finished - cannot move back to PLAY stage");
         };
 
         validatePreviousTransition(tournament);
