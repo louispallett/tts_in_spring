@@ -10,6 +10,7 @@ import java.util.Optional;
 
 public interface ObserverRepository extends JpaRepository<Observer, Long> {
     Optional<Observer> findByUserIdAndTournamentId(Long userId, Long tournamentId);
+    List<Observer> findByUserId(Long userId);
     @Query("""
         select distinct t
             from Observer o
