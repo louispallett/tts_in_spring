@@ -71,7 +71,8 @@ public class TournamentService {
     public TournamentResponse getTournamentById(Long id, Long userId) {
         Tournament tournament = tournamentFinder.getTournamentOrThrow(id);
 
-        if (userId.equals(tournament.getHost().getId())) return tournamentMapper.toResponse(tournament);
+        // Only the host gets the join code
+        if (userId.equals(tournament.getHost().getId())) return tournamentMapper.toHostResponse(tournament);
 
         boolean isPlayer = tournament.getCategories().stream()
                 .flatMap(category -> category.getPlayers().stream())
