@@ -165,6 +165,17 @@ public class TournamentService {
         return tournamentMapper.toResponseLite(savedTournament);
     }
 
+    @Transactional
+    public TournamentCodeResponse regenerateCode(Long id, Long userId) {
+        Tournament tournament = tournamentFinder.getTournamentOrThrow(id);
+        tournamentFinder.assertHost(tournament, userId);
+
+        tournament.setCode(generateUniqueCode(tournament.getName()));
+
+        Tournament savedTournament = tournamentRepository.save(tournament);
+        return new TournamentCodeResponse(savedTournament.getCode());
+    }
+
     @Transactional(readOnly = true)
     public TournamentResponseLite checkCode(TournamentCheckCodeRequest request) {
         Tournament tournament = tournamentFinder.getTournamentByCodeOrThrow(request.code());

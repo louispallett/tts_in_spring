@@ -87,6 +87,14 @@ public class TournamentController {
         return ResponseEntity.ok(tournamentStageService.nextStage(id, principal.userId()));
     }
 
+    @PatchMapping("/{id}/regenerate-code")
+    public ResponseEntity<TournamentCodeResponse> regenerateCode(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(tournamentService.regenerateCode(id, principal.userId()));
+    }
+
     @PatchMapping("/{id}/force-finish")
     public ResponseEntity<TournamentResponseLite> forceFinish(
             @PathVariable Long id,
