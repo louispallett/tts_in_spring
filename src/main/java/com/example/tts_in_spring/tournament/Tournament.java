@@ -28,12 +28,6 @@ public class Tournament extends Base {
     @Column(nullable = false)
     private Stage stage = Stage.REGISTRATION;
 
-    // True if the host ended the tournament before all matches had scores (see force-finish).
-    // Only meaningful when stage is FINISHED.
-    @Column(nullable = false)
-    @ColumnDefault("false")
-    private boolean finishedEarly = false;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "host_id", nullable = false)
     private User host;

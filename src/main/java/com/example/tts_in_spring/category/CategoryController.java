@@ -22,24 +22,24 @@ public class CategoryController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<CategoryResponse>> getAllCategories() {
-        return ResponseEntity.ok(categoryService.getAllCategories());
+    public ResponseEntity<List<CategoryResponse>> getAll() {
+        return ResponseEntity.ok(categoryService.getAll());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CategoryResponse> getCategory(
+    public ResponseEntity<CategoryResponse> getById(
             @PathVariable Long id,
             @AuthenticationPrincipal UserPrincipal user
     ) {
-        return ResponseEntity.ok(categoryService.getCategoryById(id, user.userId()));
+        return ResponseEntity.ok(categoryService.getById(id, user.userId()));
     }
 
     @PostMapping
-    public ResponseEntity<?> createCategory(
+    public ResponseEntity<?> create(
             @RequestBody CategoryRequest categoryRequest,
             @AuthenticationPrincipal UserPrincipal user
     ) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(categoryService.createCategory(categoryRequest, user.userId()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(categoryService.create(categoryRequest, user.userId()));
     }
 
     @PatchMapping("/{id}/update-locked")

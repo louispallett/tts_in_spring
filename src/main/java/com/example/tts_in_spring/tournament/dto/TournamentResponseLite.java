@@ -8,7 +8,6 @@ public record TournamentResponseLite (
         Long id,
         String name,
         Stage stage,
-        boolean finishedEarly,
         boolean showMobile,
         Instant dateCreated
 ) {}

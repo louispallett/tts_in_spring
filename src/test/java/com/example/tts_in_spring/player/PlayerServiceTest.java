@@ -63,14 +63,14 @@ public class PlayerServiceTest {
     }
 
     @Test
-    void getAllPlayers_returnsMappedList() {
+    void getAll_returnsMappedList() {
         Player player = PlayerTestBuilder.aPlayer().build();
         PlayerResponse response = buildPlayerResponse();
 
         when(playerRepository.findAll()).thenReturn(List.of(player));
         when(playerMapper.toResponse(player)).thenReturn(response);
 
-        List<PlayerResponse> result = playerService.getAllPlayers();
+        List<PlayerResponse> result = playerService.getAll();
 
         assertThat(result).containsExactly(response);
     }
@@ -79,38 +79,38 @@ public class PlayerServiceTest {
     void getAllPlayers_whenEmpty_returnsEmptyList() {
         when(playerRepository.findAll()).thenReturn(List.of());
 
-        assertThat(playerService.getAllPlayers()).isEmpty();
+        assertThat(playerService.getAll()).isEmpty();
     }
 
     @Test
-    void getPlayerById_withPlayer_returnsMappedResponse() {
+    void getById_withPlayer_returnsMappedResponse() {
         Player player = PlayerTestBuilder.aPlayer().build();
         PlayerResponse response = buildPlayerResponse();
 
         when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
         when(playerMapper.toResponse(player)).thenReturn(response);
 
-        assertThat(playerService.getPlayerById(player.getId(), player.getUser().getId())).isEqualTo(response);
+        assertThat(playerService.getById(player.getId(), player.getUser().getId())).isEqualTo(response);
     }
 
     @Test
-    void getPlayerById_withHost_returnsMappedResponse() {
+    void getById_withHost_returnsMappedResponse() {
         Player player = PlayerTestBuilder.aPlayer().build();
         PlayerResponse response = buildPlayerResponse();
 
         when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
         when(playerMapper.toResponse(player)).thenReturn(response);
 
-        assertThat(playerService.getPlayerById(player.getId(), player.getCategory().getTournament().getHost().getId())).isEqualTo(response);
+        assertThat(playerService.getById(player.getId(), player.getCategory().getTournament().getHost().getId())).isEqualTo(response);
     }
 
     @Test
-    void getPlayerById_whenNotAuthorised_throws403() {
+    void getById_whenNotAuthorised_throws403() {
         Player player = PlayerTestBuilder.aPlayer().build();
 
         when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
 
-        assertThatThrownBy(() -> playerService.getPlayerById(player.getId(), 3L))
+        assertThatThrownBy(() -> playerService.getById(player.getId(), 3L))
                 .isInstanceOf(ForbiddenException.class);
     }
 
@@ -171,7 +171,7 @@ public class PlayerServiceTest {
     }
 
     @Test
-    void deletePlayer_whenHost_deletesPlayer() {
+    void delete_whenHost_deletesPlayer() {
         Player player = PlayerTestBuilder.aPlayer().build();
 
         when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);

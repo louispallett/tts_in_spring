@@ -103,38 +103,38 @@ public class UserServiceTest {
     }
 
     @Test
-    void getAllUsers_returnsMappedList() {
+    void getAll_returnsMappedList() {
         User user = UserTestBuilder.aUser().build();
         UserResponse response = buildUserResponse();
 
         when(userRepository.findAll()).thenReturn(List.of(user));
         when(userMapper.toResponse(user)).thenReturn(response);
 
-        List<UserResponse> result = userService.getAllUsers();
+        List<UserResponse> result = userService.getAll();
 
         assertThat(result).containsExactly(response);
     }
 
     @Test
-    void getAllUsers_whenEmpty_returnsEmptyList() {
+    void getAll_whenEmpty_returnsEmptyList() {
         when(userRepository.findAll()).thenReturn(List.of());
 
-        assertThat(userService.getAllUsers()).isEmpty();
+        assertThat(userService.getAll()).isEmpty();
     }
 
     @Test
-    void getUserById_whenFound_returnsMappedResponse() {
+    void getById_whenFound_returnsMappedResponse() {
         User user = UserTestBuilder.aUser().build();
         UserResponse response = buildUserResponse();
 
         when(userFinder.getUserOrThrow(user.getId())).thenReturn(user);
         when(userMapper.toResponse(user)).thenReturn(response);
 
-        assertThat(userService.getUserById(1L)).isEqualTo(response);
+        assertThat(userService.getById(1L)).isEqualTo(response);
     }
 
     @Test
-    void createUser_whenEmailFree_savesAndReturnsMappedLite() {
+    void create_whenEmailFree_savesAndReturnsMappedLite() {
         UserRequest request = buildUserRequest();
         User saved = UserTestBuilder.aUser().build();
         UserResponseLite lite = new UserResponseLite(1L, "John", "Doe");
@@ -149,7 +149,7 @@ public class UserServiceTest {
                 .thenReturn(mappedUser);
 
 
-        assertThat(userService.createUser(request)).isEqualTo(lite);
+        assertThat(userService.create(request)).isEqualTo(lite);
 
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());
@@ -159,11 +159,11 @@ public class UserServiceTest {
     }
 
     @Test
-    void createUser_whenEmailTaken_throws409() {
+    void create_whenEmailTaken_throws409() {
         UserRequest request = buildUserRequest();
         when(userRepository.findByEmail("john.doe@example.com")).thenReturn(Optional.of(new User()));
 
-        assertThatThrownBy(() -> userService.createUser(request))
+        assertThatThrownBy(() -> userService.create(request))
                 .isInstanceOf(ConflictException.class);
 
         verify(userRepository, never()).save(any());
@@ -273,7 +273,7 @@ public class UserServiceTest {
         DeleteRequest request = new DeleteRequest("Hello123!");
         Tournament active = TournamentTestBuilder.aTournament().withHost(user).build();
         TournamentResponseLite activeLite =
-                new TournamentResponseLite(10L, "Test Tournament", Stage.PLAY, false, false, Instant.now());
+                new TournamentResponseLite(10L, "Test Tournament", Stage.PLAY, false, Instant.now());
 
         when(userFinder.getUserByIdWithPasswordOrThrow(user.getId(), request.password())).thenReturn(user);
         when(tournamentRepository.findByHostIdAndStageNot(user.getId(), Stage.FINISHED)).thenReturn(List.of(active));

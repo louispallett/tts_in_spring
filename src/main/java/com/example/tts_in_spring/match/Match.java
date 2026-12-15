@@ -32,11 +32,11 @@ public class Match extends Base {
     @Column(name = "qualifying_match", nullable = false)
     private boolean qualifyingMatch;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "next_match_id")
     private Match nextMatch;
 
@@ -46,6 +46,6 @@ public class Match extends Base {
     @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Participant> participants = new ArrayList<>();
 
-    @OneToOne(mappedBy = "match", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne(mappedBy = "match", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Score score;
 }

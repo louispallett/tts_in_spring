@@ -23,18 +23,18 @@ public class UserController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<UserResponse>> getAllUsers() {
-        return ResponseEntity.ok(userService.getAllUsers());
+    public ResponseEntity<List<UserResponse>> getAll() {
+        return ResponseEntity.ok(userService.getAll());
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UserResponse> getCurrentUser(@AuthenticationPrincipal UserPrincipal principal) {
-        return ResponseEntity.ok(userService.getUserById(principal.userId()));
+    public ResponseEntity<UserResponse> get(@AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(userService.getById(principal.userId()));
     }
 
     @PostMapping
-    public ResponseEntity<?> createUser(@Valid @RequestBody UserRequest userRequest) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(userService.createUser(userRequest));
+    public ResponseEntity<?> create(@Valid @RequestBody UserRequest userRequest) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.create(userRequest));
     }
 
     @PutMapping("/update-details")
@@ -66,7 +66,7 @@ public class UserController {
     }
 
     @DeleteMapping
-    public ResponseEntity<Void> deleteUser(
+    public ResponseEntity<Void> delete(
             @Valid @RequestBody DeleteRequest request,
             @AuthenticationPrincipal UserPrincipal principal
     ) {

@@ -43,7 +43,7 @@ public class PlayerService {
 
 
     @Transactional(readOnly = true)
-    public List<PlayerResponse> getAllPlayers() {
+    public List<PlayerResponse> getAll() {
         return playerRepository.findAll()
                 .stream()
                 .map(playerMapper::toResponse)
@@ -51,7 +51,7 @@ public class PlayerService {
     }
 
     @Transactional(readOnly = true)
-    public PlayerResponse getPlayerById(Long id, Long userId) {
+    public PlayerResponse getById(Long id, Long userId) {
         Player player = playerFinder.getPlayerOrThrow(id);
 
         if (
@@ -65,7 +65,7 @@ public class PlayerService {
     }
 
     @Transactional
-    public Player createPlayer(PlayerRequest playerRequest, Long userId) {
+    public Player create(PlayerRequest playerRequest, Long userId) {
         User user = userFinder.getUserOrThrow(userId);
         Category category = categoryFinder.getCategoryOrThrow(playerRequest.categoryId());
 
@@ -94,7 +94,7 @@ public class PlayerService {
                     request.tournamentContact(),
                     categoryId
             );
-            players.add(createPlayer(playerRequest, userId));
+            players.add(create(playerRequest, userId));
         }
 
         return players;

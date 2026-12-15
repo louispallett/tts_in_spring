@@ -142,7 +142,6 @@ public class TournamentStageService {
     }
 
     // Ends the tournament now, whatever its stage, skipping the usual transition checks.
-    // Unplayed matches are left as they are; finishedEarly tells the frontend why.
     @Transactional
     public TournamentResponseLite forceFinish(Long id, Long userId) {
         Tournament tournament = tournamentFinder.getTournamentOrThrow(id);
@@ -159,7 +158,6 @@ public class TournamentStageService {
 
     private void finish(Tournament tournament, boolean early) {
         tournament.setStage(Stage.FINISHED);
-        tournament.setFinishedEarly(early);
 
         if (early) {
             notificationService.handleTournamentFinishedEarlyNotification(tournament);

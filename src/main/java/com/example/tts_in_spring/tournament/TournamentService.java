@@ -60,7 +60,7 @@ public class TournamentService {
     }
 
     @Transactional(readOnly = true)
-    public List<TournamentResponse> getAllTournaments() {
+    public List<TournamentResponse> getAll() {
         return tournamentRepository.findAll()
                 .stream()
                 .map(tournamentMapper::toResponse)
@@ -68,7 +68,7 @@ public class TournamentService {
     }
 
     @Transactional(readOnly = true)
-    public TournamentResponse getTournamentById(Long id, Long userId) {
+    public TournamentResponse getById(Long id, Long userId) {
         Tournament tournament = tournamentFinder.getTournamentOrThrow(id);
 
         // Only the host gets the join code
@@ -89,7 +89,7 @@ public class TournamentService {
     }
 
     @Transactional(readOnly = true)
-    public List<TournamentResponseLite> getHostingTournaments(Long userId) {
+    public List<TournamentResponseLite> getHosting(Long userId) {
         User user = userFinder.getUserOrThrow(userId);
         return user.getTournaments()
                 .stream()
@@ -99,7 +99,7 @@ public class TournamentService {
     }
 
     @Transactional(readOnly = true)
-    public List<TournamentResponseLite> getPlayingTournaments(Long userId) {
+    public List<TournamentResponseLite> getPlaying(Long userId) {
         userFinder.getUserOrThrow(userId);
 
         return playerFinder.getPlayingTournaments(userId)
@@ -110,7 +110,7 @@ public class TournamentService {
     }
 
     @Transactional(readOnly = true)
-    public List<TournamentResponseLite> getObservingTournaments(Long userId) {
+    public List<TournamentResponseLite> getObserving(Long userId) {
         userFinder.getUserOrThrow(userId);
 
         return observerFinder.getObservingTournaments(userId)
@@ -121,7 +121,7 @@ public class TournamentService {
     }
 
     @Transactional
-    public TournamentResponseLite createTournament(TournamentRequest request, Long userId) {
+    public TournamentResponseLite create(TournamentRequest request, Long userId) {
         User user = userFinder.getUserOrThrow(userId);
 
         Tournament newTournament = tournamentMapper.toEntity(request);
@@ -131,23 +131,23 @@ public class TournamentService {
 
         Tournament savedTournament = tournamentRepository.save(newTournament);
 
-        if (request.men_singles()) categoryService.createCategory(
+        if (request.men_singles()) categoryService.create(
                 new CategoryRequest(Type.MEN_SINGLES, savedTournament.getId()), userId
         );
 
-        if (request.men_doubles()) categoryService.createCategory(
+        if (request.men_doubles()) categoryService.create(
                 new CategoryRequest(Type.MEN_DOUBLES, savedTournament.getId()), userId
         );
 
-        if (request.women_singles()) categoryService.createCategory(
+        if (request.women_singles()) categoryService.create(
                 new CategoryRequest(Type.WOMEN_SINGLES, savedTournament.getId()), userId
         );
 
-        if (request.women_doubles()) categoryService.createCategory(
+        if (request.women_doubles()) categoryService.create(
                 new CategoryRequest(Type.WOMEN_DOUBLES, savedTournament.getId()), userId
         );
 
-        if (request.mix_doubles()) categoryService.createCategory(
+        if (request.mix_doubles()) categoryService.create(
                 new CategoryRequest(Type.MIXED_DOUBLES, savedTournament.getId()), userId
         );
 

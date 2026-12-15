@@ -73,31 +73,31 @@ public class TeamServiceTest {
         when(teamRepository.findAll()).thenReturn(List.of(team));
         when(teamMapper.toResponse(team)).thenReturn(response);
 
-        List<TeamResponse> result = teamService.getAllTeams();
+        List<TeamResponse> result = teamService.getAll();
 
         assertThat(result).containsExactly(response);
     }
 
     @Test
-    void getAllTeams_whenEmpty_returnsEmptyList() {
+    void getAll_whenEmpty_returnsEmptyList() {
         when(teamRepository.findAll()).thenReturn(List.of());
 
-        assertThat(teamService.getAllTeams()).isEmpty();
+        assertThat(teamService.getAll()).isEmpty();
     }
 
     @Test
-    void getTeamById_withHost_returnsMappedResponse() {
+    void getById_withHost_returnsMappedResponse() {
         Team team = TeamTestBuilder.aTeam().build();
         TeamResponse response = buildTeamResponse();
 
         when(teamFinder.getTeamOrThrow(team.getId())).thenReturn(team);
         when(teamMapper.toResponse(team)).thenReturn(response);
 
-        assertThat(teamService.getTeamById(team.getId(), team.getCategory().getTournament().getHost().getId())).isEqualTo(response);
+        assertThat(teamService.getById(team.getId(), team.getCategory().getTournament().getHost().getId())).isEqualTo(response);
     }
 
     @Test
-    void getTeamById_whenPlayer_returnsMappedResponse() {
+    void getById_whenPlayer_returnsMappedResponse() {
         Team team = TeamTestBuilder.aTeam().build();
         User user = UserTestBuilder.aUser().withId(2L).build();
         Player player = PlayerTestBuilder.aPlayer().withUser(user).build();
@@ -108,21 +108,21 @@ public class TeamServiceTest {
         when(teamFinder.getTeamOrThrow(team.getId())).thenReturn(team);
         when(teamMapper.toResponse(team)).thenReturn(response);
 
-        assertThat(teamService.getTeamById(team.getId(), 2L)).isEqualTo(response);
+        assertThat(teamService.getById(team.getId(), 2L)).isEqualTo(response);
     }
 
     @Test
-    void getTeamById_whenNotAuthorized_returns403() {
+    void getById_whenNotAuthorized_returns403() {
         Team team = TeamTestBuilder.aTeam().build();
 
         when(teamFinder.getTeamOrThrow(team.getId())).thenReturn(team);
 
-        assertThatThrownBy(() -> teamService.getTeamById(team.getId(), 3L))
+        assertThatThrownBy(() -> teamService.getById(team.getId(), 3L))
                 .isInstanceOf(ForbiddenException.class);
     }
 
     @Test
-    void createTeam_whenHost_savesAndReturnsMappedLite() {
+    void create_whenHost_savesAndReturnsMappedLite() {
         TeamRequest request = buildTeamRequest();
 
         Team saved = TeamTestBuilder.aTeam().build();
@@ -133,18 +133,18 @@ public class TeamServiceTest {
         when(teamRepository.save(any(Team.class))).thenReturn(saved);
         when(teamMapper.toResponseLite(saved)).thenReturn(lite);
 
-        assertThat(teamService.createTeam(request, saved.getCategory().getTournament().getHost().getId())).isEqualTo(lite);
+        assertThat(teamService.create(request, saved.getCategory().getTournament().getHost().getId())).isEqualTo(lite);
     }
 
     @Test
-    void createTeam_whenNotHost_throws403() {
+    void create_whenNotHost_throws403() {
         TeamRequest request = buildTeamRequest();
 
         Team team = TeamTestBuilder.aTeam().build();
 
         when(categoryFinder.getCategoryOrThrow(request.categoryId())).thenReturn(team.getCategory());
 
-        assertThatThrownBy(() -> teamService.createTeam(request, 3L))
+        assertThatThrownBy(() -> teamService.create(request, 3L))
                 .isInstanceOf(ForbiddenException.class);
 
         verify(teamRepository, never()).save(any());
@@ -178,7 +178,7 @@ public class TeamServiceTest {
     }
 
     @Test
-    void generateTeams_forDoubles_returnsExpected() {
+    void generate_forDoubles_returnsExpected() {
         Category category = CategoryTestBuilder.aCategory().build();
         category.setDoubles(true);
 
@@ -195,7 +195,7 @@ public class TeamServiceTest {
         when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
         playerResponseInvocation();
 
-        List<List<PlayerResponse>> teams = teamService.generateTeams(
+        List<List<PlayerResponse>> teams = teamService.generate(
                 category.getId(),
                 category.getTournament().getHost().getId()
         );
@@ -211,7 +211,7 @@ public class TeamServiceTest {
     }
 
     @Test
-    void generateTeams_forMixed_returnsExpected() {
+    void generate_forMixed_returnsExpected() {
         Category category = CategoryTestBuilder.aCategory().build();
         category.setName(Type.MIXED_DOUBLES);
         category.setDoubles(true);
@@ -240,7 +240,7 @@ public class TeamServiceTest {
         when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
         playerResponseInvocation();
 
-        List<List<PlayerResponse>> teams = teamService.generateTeams(
+        List<List<PlayerResponse>> teams = teamService.generate(
                 category.getId(),
                 category.getTournament().getHost().getId()
         );

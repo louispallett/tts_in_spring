@@ -39,7 +39,7 @@ public class TeamService {
     private final UserFinder userFinder;
 
     @Transactional(readOnly = true)
-    public List<TeamResponse> getAllTeams() {
+    public List<TeamResponse> getAll() {
         return teamRepository.findAll()
                 .stream()
                 .map(teamMapper::toResponse)
@@ -47,7 +47,7 @@ public class TeamService {
     }
 
     @Transactional(readOnly = true)
-    public TeamResponse getTeamById(Long id, Long userId) {
+    public TeamResponse getById(Long id, Long userId) {
         Team team = teamFinder.getTeamOrThrow(id);
 
         boolean isHost = team.getCategory()
@@ -153,7 +153,7 @@ public class TeamService {
         return teams;
     }
 
-    public List<List<PlayerResponse>> generateTeams(Long categoryId, Long userId) {
+    public List<List<PlayerResponse>> generate(Long categoryId, Long userId) {
         Category category = categoryFinder.getCategoryOrThrow(categoryId);
         categoryFinder.assertHost(category, userId);
         tournamentFinder.assertStage(category.getTournament().getStage(), Stage.DRAW);
@@ -176,7 +176,7 @@ public class TeamService {
     }
 
     @Transactional
-    public List<TeamResponse> saveTeams(Long categoryId, TeamsRequest request, Long userId) {
+    public List<TeamResponse> save(Long categoryId, TeamsRequest request, Long userId) {
         Category category = categoryFinder.getCategoryOrThrow(categoryId);
         categoryFinder.assertHost(category, userId);
         tournamentFinder.assertStage(category.getTournament().getStage(), Stage.DRAW);
@@ -213,7 +213,7 @@ public class TeamService {
     }
 
     @Transactional
-    public TeamResponseLite createTeam(TeamRequest teamRequest, Long userId) {
+    public TeamResponseLite create(TeamRequest teamRequest, Long userId) {
         Category category = categoryFinder.getCategoryOrThrow(teamRequest.categoryId());
 
         if (category.getTournament().getHost().getId().equals(userId)) {

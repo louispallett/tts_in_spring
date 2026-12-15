@@ -31,7 +31,7 @@ public class MatchService {
     private final UserFinder userFinder;
 
     @Transactional(readOnly = true)
-    public List<MatchResponse> getAllMatches() {
+    public List<MatchResponse> getAll() {
         return matchRepository.findAll()
                 .stream()
                 .map(matchMapper::toResponse)
@@ -39,7 +39,7 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
-    public MatchResponse getMatchById(Long id, Long userId) {
+    public MatchResponse getById(Long id, Long userId) {
         Match match = matchFinder.getMatchOrThrow(id);
         if (matchFinder.isHost(match, userId)) {
             return matchMapper.toResponse(match);
@@ -52,7 +52,7 @@ public class MatchService {
         throw new ForbiddenException("Not host of tournament or participant in match");
     }
 
-    public List<MatchResponse> getMatchesByCategory(Long categoryId, Long userId) {
+    public List<MatchResponse> getByCategory(Long categoryId, Long userId) {
         Category category = categoryFinder.getCategoryOrThrow(categoryId);
         if (categoryFinder.isAuthorized(category, userId)) {
             return category.getMatches().stream().map(matchMapper::toResponse).toList();

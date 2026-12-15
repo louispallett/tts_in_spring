@@ -55,7 +55,6 @@ public class PostServiceTest {
                         "Test Tournament",
                         Stage.REGISTRATION,
                         false,
-                        false,
                         Instant.now()
                 )
         );
