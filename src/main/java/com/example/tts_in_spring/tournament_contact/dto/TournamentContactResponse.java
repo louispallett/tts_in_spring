@@ -6,5 +6,5 @@ public record TournamentContactResponse(
         Long id,
         String mobCode,
         String mobile,
-        UserResponseLite userResponseLite
+        UserResponseLite user
 ) {}
