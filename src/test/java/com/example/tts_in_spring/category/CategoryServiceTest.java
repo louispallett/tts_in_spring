@@ -48,7 +48,7 @@ public class CategoryServiceTest {
                 100L,
                 "Mens Singles",
                 false,
-                new TournamentResponseLite(10L, "Test Tournament", Stage.REGISTRATION, false, false, Instant.now()),
+                new TournamentResponseLite(10L, "Test Tournament", Stage.REGISTRATION, false, Instant.now()),
                 null,
                 null,
                 null

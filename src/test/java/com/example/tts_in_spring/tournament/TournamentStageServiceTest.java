@@ -134,7 +134,6 @@ public class TournamentStageServiceTest {
         tournamentStageService.nextStage(tournament.getId(), hostId);
 
         assertThat(tournament.getStage()).isEqualTo(Stage.FINISHED);
-        assertThat(tournament.isFinishedEarly()).isFalse();
         verify(notificationService).handleNotificationForStage(tournament);
         verify(notificationService, never()).handleTournamentFinishedEarlyNotification(any());
         verify(tournamentContactService).deleteAllByTournament(tournament.getId());
@@ -167,7 +166,6 @@ public class TournamentStageServiceTest {
         tournamentStageService.forceFinish(tournament.getId(), hostId);
 
         assertThat(tournament.getStage()).isEqualTo(Stage.FINISHED);
-        assertThat(tournament.isFinishedEarly()).isTrue();
         verify(tournamentFinder).assertHost(tournament, hostId);
         verify(notificationService).handleTournamentFinishedEarlyNotification(tournament);
         verify(notificationService, never()).handleNotificationForStage(any());
@@ -185,7 +183,6 @@ public class TournamentStageServiceTest {
         assertThatThrownBy(() -> tournamentStageService.forceFinish(tournament.getId(), hostId))
                 .isInstanceOf(IllegalStageException.class);
 
-        assertThat(tournament.isFinishedEarly()).isFalse();
         verifyNoInteractions(notificationService, tournamentContactService, tournamentRepository);
     }
 

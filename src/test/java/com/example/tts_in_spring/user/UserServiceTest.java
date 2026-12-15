@@ -273,7 +273,7 @@ public class UserServiceTest {
         DeleteRequest request = new DeleteRequest("Hello123!");
         Tournament active = TournamentTestBuilder.aTournament().withHost(user).build();
         TournamentResponseLite activeLite =
-                new TournamentResponseLite(10L, "Test Tournament", Stage.PLAY, false, false, Instant.now());
+                new TournamentResponseLite(10L, "Test Tournament", Stage.PLAY, false, Instant.now());
 
         when(userFinder.getUserByIdWithPasswordOrThrow(user.getId(), request.password())).thenReturn(user);
         when(tournamentRepository.findByHostIdAndStageNot(user.getId(), Stage.FINISHED)).thenReturn(List.of(active));
