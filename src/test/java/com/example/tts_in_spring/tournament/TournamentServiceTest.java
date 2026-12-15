@@ -107,6 +107,9 @@ public class TournamentServiceTest {
         when(tournamentMapper.toResponse(tournament)).thenReturn(response);
 
         assertThat(tournamentService.getById(tournament.getId(), currentUser.getId())).isEqualTo(response);
+        assertThat(tournamentService.getById(tournament.getId(), currentUser.getId())).isEqualTo(response);
+        // Players get the response without the join code
+        verify(tournamentMapper, never()).toHostResponse(any());
     }
 
     @Test
@@ -117,9 +120,11 @@ public class TournamentServiceTest {
         TournamentResponse response = buildTournamentResponse();
 
         when(tournamentFinder.getTournamentOrThrow(tournament.getId())).thenReturn(tournament);
-        when(tournamentMapper.toResponse(tournament)).thenReturn(response);
+        when(tournamentMapper.toHostResponse(tournament)).thenReturn(response);
 
         assertThat(tournamentService.getById(tournament.getId(), host.getId())).isEqualTo(response);
+        assertThat(tournamentService.getById(tournament.getId(), host.getId())).isEqualTo(response);
+        verify(tournamentMapper, never()).toResponse(any());
     }
 
     @Test
@@ -190,4 +195,66 @@ public class TournamentServiceTest {
          verify(tournamentRepository).save(tournament);
          verify(tournamentMapper).toResponseLite(updatedTournament);
      }
+
+    @Test
+    void codePrefix_cleansFirstWordOfName() {
+        assertThat(TournamentService.codePrefix("Brooklyn Club 2025")).isEqualTo("brooklyn");
+        assertThat(TournamentService.codePrefix("St.John's Open")).isEqualTo("stjohns");
+        assertThat(TournamentService.codePrefix("  Café Open")).isEqualTo("cafe");
+        assertThat(TournamentService.codePrefix("Wimbledonshire Cup")).isEqualTo("wimbledo");
+        assertThat(TournamentService.codePrefix("!!! Open")).isEmpty();
+        assertThat(TournamentService.codePrefix(null)).isEmpty();
+    }
+
+    @Test
+    void generateCode_isLowercasePrefixPlusRandomPart() {
+        assertThat(tournamentService.generateCode("Brooklyn Club")).matches("brooklyn_[a-z0-9]{12}");
+        assertThat(tournamentService.generateCode("!!! Open")).matches("[a-z0-9]{12}");
+    }
+
+    @Test
+    void regenerateCode_whenHost_replacesCode() {
+        Tournament tournament = TournamentTestBuilder.aTournament().build();
+        Long hostId = tournament.getHost().getId();
+        String oldCode = tournament.getCode();
+
+        when(tournamentFinder.getTournamentOrThrow(tournament.getId())).thenReturn(tournament);
+        when(tournamentRepository.save(tournament)).thenReturn(tournament);
+
+        TournamentCodeResponse response = tournamentService.regenerateCode(tournament.getId(), hostId);
+
+        verify(tournamentFinder).assertHost(tournament, hostId);
+        assertThat(response.code()).isNotEqualTo(oldCode).matches("test_[a-z0-9]{12}");
+        assertThat(tournament.getCode()).isEqualTo(response.code());
+    }
+
+    @Test
+    void regenerateCode_whenCodeAlreadyTaken_triesAgain() {
+        Tournament tournament = TournamentTestBuilder.aTournament().build();
+        Long hostId = tournament.getHost().getId();
+
+        when(tournamentFinder.getTournamentOrThrow(tournament.getId())).thenReturn(tournament);
+        when(tournamentRepository.existsByCode(any())).thenReturn(true, false);
+        when(tournamentRepository.save(tournament)).thenReturn(tournament);
+
+        tournamentService.regenerateCode(tournament.getId(), hostId);
+
+        verify(tournamentRepository, times(2)).existsByCode(any());
+    }
+
+    @Test
+    void regenerateCode_whenNotHost_throwsAndKeepsCode() {
+        Tournament tournament = TournamentTestBuilder.aTournament().build();
+        String oldCode = tournament.getCode();
+        Long otherUserId = 3L;
+
+        when(tournamentFinder.getTournamentOrThrow(tournament.getId())).thenReturn(tournament);
+        doThrow(new ForbiddenException()).when(tournamentFinder).assertHost(tournament, otherUserId);
+
+        assertThatThrownBy(() -> tournamentService.regenerateCode(tournament.getId(), otherUserId))
+                .isInstanceOf(ForbiddenException.class);
+
+        assertThat(tournament.getCode()).isEqualTo(oldCode);
+        verify(tournamentRepository, never()).save(any());
+    }
 }

@@ -41,6 +41,7 @@ public class TournamentMappingIntegrationTest {
         assertThat(response.host().lastName()).isEqualTo("Doe");
         assertThat(response.stage()).isEqualTo(Stage.REGISTRATION);
         assertThat(response.showMobile()).isFalse();
+        assertThat(response.code()).isNull();
     }
 
     @Test

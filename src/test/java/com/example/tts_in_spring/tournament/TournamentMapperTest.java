@@ -24,6 +24,15 @@ public class TournamentMapperTest {
         assertThat(response.host().id()).isEqualTo(1L);
         assertThat(response.host().firstName()).isEqualTo("John");
         assertThat(response.host().lastName()).isEqualTo("Doe");
+        assertThat(response.code()).isNull();
+    }
+
+    @Test
+    void toHostResponse_includesCode() {
+        TournamentResponse response = tournamentMapper.toHostResponse(TournamentTestBuilder.aTournament().build());
+
+        assertThat(response.id()).isEqualTo(10L);
+        assertThat(response.code()).isEqualTo("1234567");
     }
 
     @Test

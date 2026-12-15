@@ -71,4 +71,14 @@ public class TournamentFinderTest {
         assertThatThrownBy(() -> tournamentFinder.getTournamentByCodeOrThrow(fakeCode))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
+
+    @Test
+    void getTournamentByCodeOrThrow_trimsAndLowercasesInput() {
+        Tournament tournament = TournamentTestBuilder.aTournament().build();
+        tournament.setCode("brooklyn_k3x9a0q2m7pz");
+
+        when(tournamentRepository.findByCode("brooklyn_k3x9a0q2m7pz")).thenReturn(Optional.of(tournament));
+
+        assertThat(tournamentFinder.getTournamentByCodeOrThrow("  Brooklyn_K3X9A0Q2M7PZ ")).isEqualTo(tournament);
+    }
 }
