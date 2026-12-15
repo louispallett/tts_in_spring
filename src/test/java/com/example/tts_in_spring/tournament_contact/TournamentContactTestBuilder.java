@@ -9,11 +9,21 @@ public class TournamentContactTestBuilder {
     private Long id = 50L;
     private final String mobCode = "+44";
     private final String mobile = "1234567890";
-    private final Tournament tournament = TournamentTestBuilder.aTournament().build();
-    private final User user = UserTestBuilder.aUser().build();
+    private Tournament tournament = TournamentTestBuilder.aTournament().build();
+    private User user = UserTestBuilder.aUser().build();
 
     public static TournamentContactTestBuilder aTournamentContact() {
         return new TournamentContactTestBuilder();
+    }
+
+    public TournamentContactTestBuilder withUser(User user) {
+	    this.user = user;
+	    return this;
+    }
+
+    public TournamentContactTestBuilder withTournament(Tournament tournament) {
+	    this.tournament = tournament;
+	    return this;
     }
 
     public TournamentContact build() {
