@@ -7,6 +7,7 @@ import java.util.Optional;
 
 public interface TournamentRepository extends JpaRepository<Tournament, Long> {
     Optional<Tournament> findByCode(String code);
+    boolean existsByCode(String code);
 
     List<Tournament> findByHostIdAndStageNot(Long hostId, Stage stage);
 }

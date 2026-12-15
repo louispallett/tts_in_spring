@@ -14,8 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
+import java.text.Normalizer;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -43,19 +45,32 @@ public class TournamentService {
         return sb.toString();
     }
 
+    private static final int PREFIX_MAX_LENGTH = 8;
+
+    // Format: "<prefix>_<12 random chars>", e.g. "brooklyn_k3x9a0q2m7pz", all lowercase.
     public String generateCode(String name) {
+        String prefix = codePrefix(name);
+        String random = generateRandomString();
+        return prefix.isEmpty() ? random : prefix + "_" + random;
+    }
+
+    static String codePrefix(String name) {
+        if (name == null) return "";
+
+        String firstWord = name.trim().split("\\s+")[0];
+        String plain = Normalizer.normalize(firstWord, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]", "");
+
+        return plain.length() > PREFIX_MAX_LENGTH ? plain.substring(0, PREFIX_MAX_LENGTH) : plain;
+    }
+
+    private String generateUniqueCode(String name) {
         String code;
-        String[] words = name.split("\\s+");
-
-        String firstWord = words[0];
-
-        if (firstWord.length() < 8) {
-            code = firstWord + "_" + generateRandomString();
-        } else {
-            String truncatedWord = firstWord.substring(0, 8);
-            code = truncatedWord + "_" + generateRandomString();
-        }
-
+        do {
+            code = generateCode(name);
+        } while (tournamentRepository.existsByCode(code));
         return code;
     }
 
@@ -127,7 +142,7 @@ public class TournamentService {
         Tournament newTournament = tournamentMapper.toEntity(request);
         newTournament.setName(request.name().trim());
         newTournament.setHost(user);
-        newTournament.setCode(generateCode(newTournament.getName()));
+        newTournament.setCode(generateUniqueCode(newTournament.getName()));
 
         Tournament savedTournament = tournamentRepository.save(newTournament);
 

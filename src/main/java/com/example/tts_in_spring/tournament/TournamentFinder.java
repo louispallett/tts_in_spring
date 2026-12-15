@@ -6,6 +6,8 @@ import com.example.tts_in_spring.exception.ForbiddenException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Locale;
+
 @Service
 @RequiredArgsConstructor
 public class TournamentFinder {
@@ -17,7 +19,8 @@ public class TournamentFinder {
     }
 
     public Tournament getTournamentByCodeOrThrow(String code) {
-        return tournamentRepository.findByCode(code)
+        String normalised = code == null ? "" : code.trim().toLowerCase(Locale.ROOT);
+        return tournamentRepository.findByCode(normalised)
                 .orElseThrow(() -> new ResourceNotFoundException("Invalid Tournament Code"));
     }
 
