@@ -28,5 +28,4 @@ public class TournamentContactFinderTest {
         assertThat(tournamentContactFinder.getByIdOrThrow(tournamentContact.getId())).isEqualTo(tournamentContact);
     }
 
-
 }
