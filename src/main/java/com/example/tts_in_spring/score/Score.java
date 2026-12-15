@@ -22,7 +22,6 @@ public class Score extends Base {
     @JoinColumn(name = "submitted_by", nullable = false)
     User submittedBy;
 
-    // Score is immutable (no setters), so this is the only way to create one
     public Score(Match match, User submittedBy) {
         this.match = match;
         this.submittedBy = submittedBy;
