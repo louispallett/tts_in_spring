@@ -62,27 +62,27 @@ public class MatchServiceTest {
     }
 
     @Test
-    void getAllMatches_returnsMappedResponse() {
+    void getAll_returnsMappedResponse() {
         Match match = MatchTestBuilder.aMatch().build();
         MatchResponse response = buildMatchResponse();
 
         when(matchRepository.findAll()).thenReturn(List.of(match));
         when(matchMapper.toResponse(match)).thenReturn(response);
 
-        List<MatchResponse> result = matchService.getAllMatches();
+        List<MatchResponse> result = matchService.getAll();
 
         assertThat(result).containsExactly(response);
     }
 
     @Test
-    void getAllMatches_whenEmpty_returnsEmptyList() {
+    void getAll_whenEmpty_returnsEmptyList() {
         when(matchRepository.findAll()).thenReturn(List.of());
 
-        assertThat(matchService.getAllMatches()).isEmpty();
+        assertThat(matchService.getAll()).isEmpty();
     }
 
     @Test 
-    void getMatchById_whenHost_returnsMappedResponse() {
+    void getById_whenHost_returnsMappedResponse() {
         Match match = MatchTestBuilder.aMatch().build();
         MatchResponse response = buildMatchResponse();
         Long hostId = match.getCategory().getTournament().getHost().getId();
@@ -91,12 +91,12 @@ public class MatchServiceTest {
         when(matchFinder.isHost(match, hostId)).thenReturn(true);
         when(matchMapper.toResponse(match)).thenReturn(response);
 
-        assertThat(matchService.getMatchById(match.getId(), hostId)).isEqualTo(response);
+        assertThat(matchService.getById(match.getId(), hostId)).isEqualTo(response);
     }
 
 
     @Test
-    void getMatchById_whenParticipant_returnsMappedResponse() {
+    void getById_whenParticipant_returnsMappedResponse() {
         Match match = MatchTestBuilder.aMatch().build();
         MatchResponse response = buildMatchResponse();
         Player player = PlayerTestBuilder.aPlayer().build();
@@ -107,16 +107,16 @@ public class MatchServiceTest {
         when(matchFinder.isParticipant(match, player.getUser().getId())).thenReturn(true);
         when(matchMapper.toResponse(match)).thenReturn(response);
 
-        assertThat(matchService.getMatchById(match.getId(), player.getUser().getId())).isEqualTo(response);
+        assertThat(matchService.getById(match.getId(), player.getUser().getId())).isEqualTo(response);
     }
 
     @Test
-    void getMatchById_whenNotAuthorized_returns403() {
+    void getById_whenNotAuthorized_returns403() {
         Match match = MatchTestBuilder.aMatch().build();
 
         when(matchFinder.getMatchOrThrow(match.getId())).thenReturn(match);
 
-        assertThatThrownBy(() -> matchService.getMatchById(match.getId(), 3L))
+        assertThatThrownBy(() -> matchService.getById(match.getId(), 3L))
                 .isInstanceOf(ForbiddenException.class);
     }
 

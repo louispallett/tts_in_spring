@@ -76,27 +76,27 @@ public class TournamentServiceTest {
     }
 
     @Test
-    void getAllTournaments_returnsMappedList() {
+    void getAll_returnsMappedList() {
         Tournament tournament = TournamentTestBuilder.aTournament().build();
         TournamentResponse response = buildTournamentResponse();
 
         when(tournamentRepository.findAll()).thenReturn(List.of(tournament));
         when(tournamentMapper.toResponse(tournament)).thenReturn(response);
 
-        List<TournamentResponse> result = tournamentService.getAllTournaments();
+        List<TournamentResponse> result = tournamentService.getAll();
 
         assertThat(result).containsExactly(response);
     }
 
     @Test
-    void getAllTournaments_whenEmpty_returnsEmptyList() {
+    void getAll_whenEmpty_returnsEmptyList() {
         when(tournamentRepository.findAll()).thenReturn(List.of());
 
-        assertThat(tournamentService.getAllTournaments()).isEmpty();
+        assertThat(tournamentService.getAll()).isEmpty();
     }
 
     @Test
-    void getTournamentById_whenPlayer_returnsMappedResponse() {
+    void getById_whenPlayer_returnsMappedResponse() {
         User host = UserTestBuilder.aUser().build();
         User currentUser = UserTestBuilder.aUser().withId(2L).build();
 
@@ -106,11 +106,11 @@ public class TournamentServiceTest {
         when(tournamentFinder.getTournamentOrThrow(tournament.getId())).thenReturn(tournament);
         when(tournamentMapper.toResponse(tournament)).thenReturn(response);
 
-        assertThat(tournamentService.getTournamentById(tournament.getId(), currentUser.getId())).isEqualTo(response);
+        assertThat(tournamentService.getById(tournament.getId(), currentUser.getId())).isEqualTo(response);
     }
 
     @Test
-    void getTournamentById_whenHost_returnsMappedResponse() {
+    void getById_whenHost_returnsMappedResponse() {
         User host = UserTestBuilder.aUser().build();
 
         Tournament tournament = TournamentTestBuilder.aTournament().withHost(host).build();
@@ -119,11 +119,11 @@ public class TournamentServiceTest {
         when(tournamentFinder.getTournamentOrThrow(tournament.getId())).thenReturn(tournament);
         when(tournamentMapper.toResponse(tournament)).thenReturn(response);
 
-        assertThat(tournamentService.getTournamentById(tournament.getId(), host.getId())).isEqualTo(response);
+        assertThat(tournamentService.getById(tournament.getId(), host.getId())).isEqualTo(response);
     }
 
     @Test
-    void getTournamentById_whenNotAuthorised_throws403() {
+    void getById_whenNotAuthorised_throws403() {
         User host = UserTestBuilder.aUser().build();
         User outsider = UserTestBuilder.aUser().withId(3L).build();
 
@@ -131,13 +131,13 @@ public class TournamentServiceTest {
 
         when(tournamentFinder.getTournamentOrThrow(tournament.getId())).thenReturn(tournament);
 
-        assertThatThrownBy(() -> tournamentService.getTournamentById(10L, outsider.getId()))
+        assertThatThrownBy(() -> tournamentService.getById(10L, outsider.getId()))
                 .isInstanceOf(ForbiddenException.class)
                 .hasMessage("You are not a host or player of this tournament");
     }
 
     @Test
-    void createTournament_savesAndReturnsMappedLite() {
+    void create_savesAndReturnsMappedLite() {
         TournamentRequest request = buildTournamentRequest();
         User currentUser = UserTestBuilder.aUser().build();
 
@@ -155,8 +155,8 @@ public class TournamentServiceTest {
         when(tournamentRepository.save(any(Tournament.class))).thenReturn(saved);
         when(tournamentMapper.toResponseLite(saved)).thenReturn(lite);
 
-        assertThat(tournamentService.createTournament(request, currentUser.getId())).isEqualTo(lite);
-        verify(categoryService).createCategory(any(CategoryRequest.class), eq(currentUser.getId()));
+        assertThat(tournamentService.create(request, currentUser.getId())).isEqualTo(lite);
+        verify(categoryService).create(any(CategoryRequest.class), eq(currentUser.getId()));
     }
 
      @Test

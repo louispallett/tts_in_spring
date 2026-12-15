@@ -69,27 +69,27 @@ public class CategoryServiceTest {
     }
 
     @Test
-    void getAllCategories_returnsMappedList() {
+    void getAll_returnsMappedList() {
         Category category = CategoryTestBuilder.aCategory().build();
         CategoryResponse response = buildCategoryResponse();
 
         when(categoryRepository.findAll()).thenReturn(List.of(category));
         when(categoryMapper.toResponse(category)).thenReturn(response);
 
-        List<CategoryResponse> result = categoryService.getAllCategories();
+        List<CategoryResponse> result = categoryService.getAll();
 
         assertThat(result).containsExactly(response);
     }
 
     @Test
-    void getAllCategories_whenEmpty_returnsEmptyList() {
+    void getAll_whenEmpty_returnsEmptyList() {
         when(categoryRepository.findAll()).thenReturn(List.of());
 
-        assertThat(categoryService.getAllCategories()).isEmpty();
+        assertThat(categoryService.getAll()).isEmpty();
     }
 
     @Test
-    void getCategoryById_withPlayer_returnsMappedResponse() {
+    void getById_withPlayer_returnsMappedResponse() {
         User currentUser = UserTestBuilder.aUser().build();
 
         Tournament tournament = TournamentTestBuilder.aTournament().build();
@@ -99,22 +99,22 @@ public class CategoryServiceTest {
         when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
         when(categoryMapper.toResponse(category)).thenReturn(response);
 
-        assertThat(categoryService.getCategoryById(category.getId(), currentUser.getId())).isEqualTo(response);
+        assertThat(categoryService.getById(category.getId(), currentUser.getId())).isEqualTo(response);
     }
 
     @Test
-    void getCategoryById_withHost_returnsMappedResponse() {
+    void getById_withHost_returnsMappedResponse() {
         Category category = CategoryTestBuilder.aCategory().build();
         CategoryResponse response = buildCategoryResponse();
 
         when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
         when(categoryMapper.toResponse(category)).thenReturn(response);
 
-        assertThat(categoryService.getCategoryById(category.getId(), category.getTournament().getHost().getId())).isEqualTo(response);
+        assertThat(categoryService.getById(category.getId(), category.getTournament().getHost().getId())).isEqualTo(response);
     }
 
     @Test
-    void createCategory_savesAndReturnsMappedLite() {
+    void creat_savesAndReturnsMappedLite() {
         CategoryRequest request = buildCategoryRequest();
 
         Category saved = CategoryTestBuilder.aCategory().build();
@@ -129,7 +129,7 @@ public class CategoryServiceTest {
         when(categoryRepository.save(any(Category.class))).thenReturn(saved);
         when(categoryMapper.toResponseLite(saved)).thenReturn(lite);
 
-        assertThat(categoryService.createCategory(request, saved.getTournament().getHost().getId())).isEqualTo(lite);
+        assertThat(categoryService.create(request, saved.getTournament().getHost().getId())).isEqualTo(lite);
     }
 
     @Test
