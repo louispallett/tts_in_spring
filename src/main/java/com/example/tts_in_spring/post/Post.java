@@ -23,10 +23,10 @@ public class Post extends Base {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
 
-    @OneToOne(mappedBy = "post")
+    @OneToOne(mappedBy = "post", fetch = FetchType.LAZY)
     private Banner banner;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tournament_id", nullable = false)
     private Tournament tournament;
 }

@@ -14,11 +14,11 @@ import org.hibernate.annotations.Immutable;
 @Getter
 @NoArgsConstructor
 public class Score extends Base {
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "match_id", nullable = false, unique = true)
     Match match;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "submitted_by", nullable = false)
     User submittedBy;
 

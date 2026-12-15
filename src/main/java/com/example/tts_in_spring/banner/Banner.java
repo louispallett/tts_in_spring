@@ -25,7 +25,7 @@ public class Banner extends Base {
     @Column
     private String alternativeText;
 
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "post_id", nullable = false)
     private Post post;
 }

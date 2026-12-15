@@ -3,10 +3,7 @@ package com.example.tts_in_spring.observer;
 import com.example.tts_in_spring.base.Base;
 import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.user.User;
-import jakarta.persistence.Entity;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -17,7 +14,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class Observer extends Base {
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 

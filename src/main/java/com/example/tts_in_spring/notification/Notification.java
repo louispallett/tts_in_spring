@@ -32,7 +32,7 @@ public class Notification extends Base {
     @Column
     private Long targetId;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 }
