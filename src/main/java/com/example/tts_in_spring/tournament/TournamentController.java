@@ -21,16 +21,16 @@ public class TournamentController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<TournamentResponse>> getAllTournaments() {
-        return ResponseEntity.ok(tournamentService.getAllTournaments());
+    public ResponseEntity<List<TournamentResponse>> getAll() {
+        return ResponseEntity.ok(tournamentService.getAll());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TournamentResponse> getTournament(
+    public ResponseEntity<TournamentResponse> getById(
             @PathVariable Long id,
             @AuthenticationPrincipal UserPrincipal user
     ) {
-        return ResponseEntity.ok(tournamentService.getTournamentById(id, user.userId()));
+        return ResponseEntity.ok(tournamentService.getById(id, user.userId()));
     }
 
     @GetMapping("/{id}/validate")
@@ -42,32 +42,32 @@ public class TournamentController {
     }
 
     @GetMapping("/hosting/me")
-    public ResponseEntity<List<TournamentResponseLite>> getHostingTournaments(
+    public ResponseEntity<List<TournamentResponseLite>> getHosting(
             @AuthenticationPrincipal UserPrincipal user
     ) {
-        return ResponseEntity.ok(tournamentService.getHostingTournaments(user.userId()));
+        return ResponseEntity.ok(tournamentService.getHosting(user.userId()));
     }
 
     @GetMapping("/playing/me")
-    public ResponseEntity<List<TournamentResponseLite>> getPlayingTournaments(
+    public ResponseEntity<List<TournamentResponseLite>> getPlaying(
             @AuthenticationPrincipal UserPrincipal user
     ) {
-        return ResponseEntity.ok(tournamentService.getPlayingTournaments(user.userId()));
+        return ResponseEntity.ok(tournamentService.getPlaying(user.userId()));
     }
 
     @GetMapping("/observing/me")
-    public ResponseEntity<List<TournamentResponseLite>> getObservingTournaments(
+    public ResponseEntity<List<TournamentResponseLite>> getObserving(
             @AuthenticationPrincipal UserPrincipal user
     ) {
-        return ResponseEntity.ok(tournamentService.getObservingTournaments(user.userId()));
+        return ResponseEntity.ok(tournamentService.getObserving(user.userId()));
     }
 
     @PostMapping
-    public ResponseEntity<TournamentResponseLite> createTournament(
-            @Valid @RequestBody TournamentRequest tournamentRequest,
+    public ResponseEntity<TournamentResponseLite> create(
+            @Valid @RequestBody TournamentRequest request,
             @AuthenticationPrincipal UserPrincipal user
     ) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(tournamentService.createTournament(tournamentRequest, user.userId()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(tournamentService.create(request, user.userId()));
     }
 
     @PatchMapping("/{id}/update-name")

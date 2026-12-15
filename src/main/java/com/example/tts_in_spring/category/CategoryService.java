@@ -26,7 +26,7 @@ public class CategoryService {
 
 
     @Transactional(readOnly = true)
-    public List<CategoryResponse> getAllCategories() {
+    public List<CategoryResponse> getAll() {
         return categoryRepository.findAll()
                 .stream()
                 .map(categoryMapper::toResponse)
@@ -34,7 +34,7 @@ public class CategoryService {
     }
 
     @Transactional(readOnly = true)
-    public CategoryResponse getCategoryById(Long id, Long userId) {
+    public CategoryResponse getById(Long id, Long userId) {
         Category category = categoryFinder.getCategoryOrThrow(id);
 
         if (userId.equals(category.getTournament().getHost().getId())) return categoryMapper.toResponse(category);
@@ -47,7 +47,7 @@ public class CategoryService {
     }
 
     @Transactional
-    public CategoryResponseLite createCategory(CategoryRequest categoryRequest, Long userId) {
+    public CategoryResponseLite create(CategoryRequest categoryRequest, Long userId) {
         Tournament tournament = tournamentFinder.getTournamentOrThrow(categoryRequest.tournamentId());
         tournamentFinder.assertHost(tournament, userId);
 

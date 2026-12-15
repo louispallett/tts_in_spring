@@ -21,8 +21,8 @@ public class PlayerController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<PlayerResponse>> getAllPlayers() {
-        return ResponseEntity.ok(playerService.getAllPlayers());
+    public ResponseEntity<List<PlayerResponse>> getAll() {
+        return ResponseEntity.ok(playerService.getAll());
     }
 
     @GetMapping("/{id}")
@@ -30,7 +30,7 @@ public class PlayerController {
             @PathVariable Long id,
             @AuthenticationPrincipal UserPrincipal user
     ) {
-        return ResponseEntity.ok(playerService.getPlayerById(id, user.userId()));
+        return ResponseEntity.ok(playerService.getById(id, user.userId()));
     }
 
     @PostMapping("/join-tournament")

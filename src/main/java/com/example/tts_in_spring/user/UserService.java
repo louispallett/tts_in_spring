@@ -41,7 +41,7 @@ public class UserService {
     private final ObserverRepository observerRepository;
 
     @Transactional(readOnly = true)
-    public List<UserResponse> getAllUsers() {
+    public List<UserResponse> getAll() {
         return userRepository.findAll()
                 .stream()
                 .map(userMapper::toResponse)
@@ -49,13 +49,13 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public UserResponse getUserById(Long id) {
+    public UserResponse getById(Long id) {
         User user = userFinder.getUserOrThrow(id);
         return userMapper.toResponse(user);
     }
 
     @Transactional
-    public UserResponseLite createUser(UserRequest request) {
+    public UserResponseLite create(UserRequest request) {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
 
         if (userRepository.findByEmail(email).isPresent()) {
@@ -77,7 +77,7 @@ public class UserService {
                 email,
                 hashedPassword
         ));
-        // The mapper ignores email and password, so they must be set explicitly
+
         newUser.setEmail(email);
         newUser.setPassword(hashedPassword);
 

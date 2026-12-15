@@ -23,16 +23,16 @@ public class TeamController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<TeamResponse>> getAllTeams() {
-        return ResponseEntity.ok(teamService.getAllTeams());
+    public ResponseEntity<List<TeamResponse>> getAll() {
+        return ResponseEntity.ok(teamService.getAll());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TeamResponse> getTeam(
+    public ResponseEntity<TeamResponse> getById(
             @PathVariable Long id,
             @AuthenticationPrincipal UserPrincipal user
     ) {
-        return ResponseEntity.ok(teamService.getTeamById(id, user.userId()));
+        return ResponseEntity.ok(teamService.getById(id, user.userId()));
     }
 
     @GetMapping("/{tournamentId}/me")
@@ -44,28 +44,28 @@ public class TeamController {
     }
 
     @PostMapping
-    public ResponseEntity<?> createTeam(
+    public ResponseEntity<?> create(
             @Valid @RequestBody TeamRequest teamRequest,
             @AuthenticationPrincipal UserPrincipal user
     ) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(teamService.createTeam(teamRequest, user.userId()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(teamService.create(teamRequest, user.userId()));
     }
 
     @PostMapping("/{categoryId}/generate")
-    public ResponseEntity<List<List<PlayerResponse>>> generateTeams(
+    public ResponseEntity<List<List<PlayerResponse>>> generate(
             @PathVariable Long categoryId,
             @AuthenticationPrincipal UserPrincipal user
     ) {
-        return ResponseEntity.ok(teamService.generateTeams(categoryId, user.userId()));
+        return ResponseEntity.ok(teamService.generate(categoryId, user.userId()));
     }
 
     @PostMapping("/{categoryId}/save-all")
-    public ResponseEntity<List<TeamResponse>> saveAllTeams(
+    public ResponseEntity<List<TeamResponse>> saveAll(
             @PathVariable Long categoryId,
             @Valid @RequestBody TeamsRequest teams,
             @AuthenticationPrincipal UserPrincipal user
     ) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(teamService.saveTeams(categoryId, teams, user.userId()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(teamService.save(categoryId, teams, user.userId()));
     }
 
     @DeleteMapping("/{id}")

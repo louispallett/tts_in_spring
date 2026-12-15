@@ -21,24 +21,24 @@ public class MatchController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<MatchResponse>> getAllMatches() {
-        return ResponseEntity.ok(matchService.getAllMatches());
+    public ResponseEntity<List<MatchResponse>> getAll() {
+        return ResponseEntity.ok(matchService.getAll());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MatchResponse> getMatch(
+    public ResponseEntity<MatchResponse> getById(
             @PathVariable Long id,
             @AuthenticationPrincipal UserPrincipal user
     ) {
-        return ResponseEntity.ok(matchService.getMatchById(id, user.userId()));
+        return ResponseEntity.ok(matchService.getById(id, user.userId()));
     }
 
     @GetMapping("/{categoryId}/")
-    public ResponseEntity<List<MatchResponse>> getMatchesByCategory(
+    public ResponseEntity<List<MatchResponse>> getByCategory(
             @PathVariable Long categoryId,
             @AuthenticationPrincipal UserPrincipal user
     ) {
-        return ResponseEntity.ok(matchService.getMatchesByCategory(categoryId, user.userId()));
+        return ResponseEntity.ok(matchService.getByCategory(categoryId, user.userId()));
     }
 
     @GetMapping("/{categoryId}/me")
@@ -50,7 +50,7 @@ public class MatchController {
     }
 
     @PostMapping("/{categoryId}/generate")
-    public ResponseEntity<List<MatchResponse>> generateMatches(
+    public ResponseEntity<List<MatchResponse>> generate(
             @PathVariable Long categoryId,
             @AuthenticationPrincipal UserPrincipal user
     ) {
