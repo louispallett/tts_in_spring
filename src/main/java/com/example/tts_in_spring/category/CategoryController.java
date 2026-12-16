@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -36,7 +37,7 @@ public class CategoryController {
 
     @PostMapping
     public ResponseEntity<?> create(
-            @RequestBody CategoryRequest categoryRequest,
+            @Valid @RequestBody CategoryRequest categoryRequest,
             @AuthenticationPrincipal UserPrincipal user
     ) {
         return ResponseEntity.status(HttpStatus.CREATED).body(categoryService.create(categoryRequest, user.userId()));
@@ -45,7 +46,7 @@ public class CategoryController {
     @PatchMapping("/{id}/update-locked")
     public ResponseEntity<CategoryResponseLite> updateLocked(
             @PathVariable Long id,
-            @RequestBody CategoryLockedUpdateRequest request,
+            @Valid @RequestBody CategoryLockedUpdateRequest request,
             @AuthenticationPrincipal UserPrincipal principal
     ) {
         return ResponseEntity.ok(categoryService.updateLocked(id, request, principal.userId()));
