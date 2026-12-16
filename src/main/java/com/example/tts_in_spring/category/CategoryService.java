@@ -38,7 +38,7 @@ public class CategoryService {
 
         if (userId.equals(category.getTournament().getHost().getId())) return categoryMapper.toResponse(category);
 
-        if (categoryFinder.isAuthorized(category, userId)) {
+        if (categoryFinder.canView(category, userId)) {
             return categoryMapper.toResponse(category);
         }
 

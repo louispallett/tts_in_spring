@@ -38,6 +38,10 @@ public class CategoryFinder {
         }
     }
 
+    private boolean isHost(Category category, Long userId) {
+        return category.getTournament().getHost().getId().equals(userId);
+    }
+
     private boolean isPlayer(Category category, Long userId) {
         return category.getPlayers().stream()
                 .anyMatch(player -> player.getUser().getId().equals(userId));
@@ -51,7 +55,7 @@ public class CategoryFinder {
                 ));
     }
 
-    public boolean isAuthorized(Category category, Long userId) {
-        return isPlayer(category, userId) || isObserver(category, userId);
+    public boolean canView(Category category, Long userId) {
+        return isHost(category, userId) || isPlayer(category, userId) || isObserver(category, userId);
     }
 }

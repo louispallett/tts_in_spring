@@ -54,7 +54,7 @@ public class MatchService {
 
     public List<MatchResponse> getByCategory(Long categoryId, Long userId) {
         Category category = categoryFinder.getCategoryOrThrow(categoryId);
-        if (categoryFinder.isAuthorized(category, userId)) {
+        if (categoryFinder.canView(category, userId)) {
             return category.getMatches().stream().map(matchMapper::toResponse).toList();
         }
 
