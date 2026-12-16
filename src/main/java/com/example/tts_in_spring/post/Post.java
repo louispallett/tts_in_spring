@@ -23,7 +23,7 @@ public class Post extends Base {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
 
-    @OneToOne(mappedBy = "post", fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     private Banner banner;
 
     @ManyToOne(fetch = FetchType.LAZY)
