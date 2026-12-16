@@ -82,6 +82,10 @@ public class CategoryService {
         Category category = categoryFinder.getCategoryOrThrow(id);
         categoryFinder.assertHost(category, userId);
 
+	if (categoryRepository.countByTournamentId(category.getTournament().getId()) <= 1) {
+		throw new ConflictException("A tournament must have at least one category");
+	}
+
         categoryRepository.delete(category);
     }
 }
