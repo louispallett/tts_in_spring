@@ -19,6 +19,7 @@ public interface TournamentMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "stage", ignore = true)
+    @Mapping(target = "categories", ignore = true)
     Tournament toEntity(TournamentRequest tournamentRequest);
 
     void updateNameEntity(TournamentNameUpdateRequest request, @MappingTarget Tournament tournament);
