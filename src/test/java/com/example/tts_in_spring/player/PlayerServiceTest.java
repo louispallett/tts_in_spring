@@ -1,5 +1,6 @@
 package com.example.tts_in_spring.player;
 
+import com.example.tts_in_spring.category.Type;
 import com.example.tts_in_spring.category.CategoryFinder;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.exception.ForbiddenException;
@@ -57,8 +58,7 @@ public class PlayerServiceTest {
     private PlayerRequest buildPlayerRequest(Category category) {
         return new PlayerRequest(
             true,
-            TournamentContactTestBuilder.aTournamentContact().build(),
-            category.getId()
+	    Type.MEN_SINGLES
         );
     }
 
