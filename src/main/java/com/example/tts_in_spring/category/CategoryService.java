@@ -50,7 +50,7 @@ public class CategoryService {
         Tournament tournament = tournamentFinder.getTournamentOrThrow(categoryRequest.tournamentId());
         tournamentFinder.assertHost(tournament, userId);
 
-        Optional<Category> categoryExists = categoryRepository.findCategoryByTournamentIdAndName(tournament.getId(), categoryRequest.name());
+        Optional<Category> categoryExists = categoryFinder.getCategoryByTournamentIdAndName(tournament.getId(), categoryRequest.name());
 
         if (categoryExists.isPresent())
             throw new ConflictException("Category of this type already exists in " + tournament.getName());

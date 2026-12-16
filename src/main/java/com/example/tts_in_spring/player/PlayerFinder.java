@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -16,6 +17,10 @@ public class PlayerFinder {
     public Player getPlayerOrThrow(Long id) {
         return playerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Player " + id + " not found"));
+    }
+
+    public Optional<Player> getByCategoryIdAndUserId(Long userId, Long categoryId) {
+        return playerRepository.findByUserIdAndCategoryId(userId, categoryId);
     }
 
     public boolean isPlayerInCategory(Long userId, Long categoryId) {

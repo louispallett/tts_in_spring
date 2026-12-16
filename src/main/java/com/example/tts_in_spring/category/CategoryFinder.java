@@ -5,6 +5,8 @@ import com.example.tts_in_spring.exception.ForbiddenException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 public class CategoryFinder {
@@ -13,6 +15,15 @@ public class CategoryFinder {
     public Category getCategoryOrThrow(Long id) {
         return categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Category " + id + " not found"));
+    }
+
+    public Optional<Category> getCategoryByTournamentIdAndName(Long tournamentId, Type name) {
+	return categoryRepository.findByTournamentIdAndName(tournamentId, name);
+    }
+
+    public Category getCategoryByTournamentIdAndNameOrThrow(Long tournamentId, Type name) {
+	return categoryRepository.findByTournamentIdAndName(tournamentId, name)
+                .orElseThrow(() -> new ResourceNotFoundException("Category " + name + " not found"));
     }
 
     public void assertHost(Category category, Long userId) {

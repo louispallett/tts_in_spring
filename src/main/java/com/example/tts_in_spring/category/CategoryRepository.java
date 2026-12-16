@@ -5,6 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
 public interface CategoryRepository extends JpaRepository<Category, Long> {
-    Optional<Category> findCategoryByTournamentIdAndName(Long tournamentId, Type name);
+    Optional<Category> findByTournamentIdAndName(Long tournamentId, Type name);
     long countByTournamentId(Long tournamentId);
 }

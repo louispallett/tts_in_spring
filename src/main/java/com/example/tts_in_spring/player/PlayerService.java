@@ -2,6 +2,7 @@ package com.example.tts_in_spring.player;
 
 import com.example.tts_in_spring.category.Category;
 import com.example.tts_in_spring.category.CategoryFinder;
+import com.example.tts_in_spring.category.Type;
 import com.example.tts_in_spring.emailer.EmailerService;
 import com.example.tts_in_spring.emailer.dto.EmailRequest;
 import com.example.tts_in_spring.emailer.dto.GenericHostEmail;
@@ -26,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.EnumSet;
 
 @Service
 @RequiredArgsConstructor
@@ -65,18 +68,19 @@ public class PlayerService {
     }
 
     @Transactional
-    public Player create(PlayerRequest playerRequest, Long userId) {
+    public Player create(@Valid PlayerRequest request, Long tournamentId, Long userId) {
         User user = userFinder.getUserOrThrow(userId);
-        Category category = categoryFinder.getCategoryOrThrow(playerRequest.categoryId());
+        Category category = categoryFinder.getCategoryByTournamentIdAndNameOrThrow(tournamentId, request.name());
+	Optional<Player> playerExists = playerFinder.getByCategoryIdAndUserId(category.getId(), userId);
 
-        if (!category.getPlayers().stream().filter(p -> p.getUser().getId().equals(userId)).toList().isEmpty())
+        if (playerExists.isPresent())
             throw new ConflictException(
                     "User " + user.getFirstName()
                             + " " + user.getLastName() + " is already part of category "
                             + category.getName() + " (" + category.getId() + ")"
             );
 
-        Player player = playerMapper.toEntity(playerRequest);
+        Player player = playerMapper.toEntity(request);
         player.setUser(user);
         player.setCategory(category);
         player.setRank(0);
@@ -86,16 +90,12 @@ public class PlayerService {
     }
 
     @Transactional
-    public List<Player> joinTournament(@Valid JoinTournamentRequest request, Long userId) {
+    public List<Player> joinTournament(JoinTournamentRequest request, Long userId) {
         List<Player> players = new ArrayList<>();
-        for (Long categoryId : request.categories()) {
-            PlayerRequest playerRequest = new PlayerRequest(
-                    request.male(),
-                    request.tournamentContact(),
-                    categoryId
-            );
-            players.add(create(playerRequest, userId));
-        }
+
+	for (Type type : EnumSet.copyOf(request.categories())) {
+		create(new PlayerRequest(request.male(), type), request.tournamentId(), userId);
+	}
 
         return players;
     }
@@ -108,19 +108,6 @@ public class PlayerService {
 
         if (observerFinder.isObserver(tournament.getId(), userId)) {
             throw new ConflictException("You are already an observer in this tournament");
-        }
-
-        for (Long categoryId : request.categories()) {
-            if (tournament.getCategories().stream().noneMatch(c -> c.getId().equals(categoryId)))
-                throw new GenericBadRequestException("CategoryId is not part of tournament");
-
-            if (playerFinder.isPlayerInCategory(userId, categoryId)) {
-                throw new ConflictException(
-                        "You are already part of category: "
-                                + categoryFinder.getCategoryOrThrow(categoryId).getName().getDisplayName()
-                                + " (" + categoryId + ")"
-                );
-            }
         }
 
         TournamentContact tournamentContact =
@@ -136,7 +123,7 @@ public class PlayerService {
         List<Player> players = joinTournament(new JoinTournamentRequest(
                 request.tournamentCode().trim(),
                 request.male(),
-                tournamentContact,
+		tournament.getId(),
                 request.categories()),
                 userId
         );
