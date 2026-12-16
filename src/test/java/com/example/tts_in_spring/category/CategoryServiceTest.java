@@ -1,6 +1,5 @@
 package com.example.tts_in_spring.category;
 
-import com.example.tts_in_spring.category.dto.CategoryLockedUpdateRequest;
 import com.example.tts_in_spring.category.dto.CategoryRequest;
 import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
@@ -114,7 +113,7 @@ public class CategoryServiceTest {
     }
 
     @Test
-    void creat_savesAndReturnsMappedLite() {
+    void create_savesAndReturnsMappedLite() {
         CategoryRequest request = buildCategoryRequest();
 
         Category saved = CategoryTestBuilder.aCategory().build();
@@ -130,30 +129,5 @@ public class CategoryServiceTest {
         when(categoryMapper.toResponseLite(saved)).thenReturn(lite);
 
         assertThat(categoryService.create(request, saved.getTournament().getHost().getId())).isEqualTo(lite);
-    }
-
-    @Test
-    void updateCategoryLocked_whenHost_returnsMappedLite() {
-        Category category = CategoryTestBuilder.aCategory().build();
-
-        CategoryLockedUpdateRequest request = new CategoryLockedUpdateRequest(true);
-
-        Category updatedCategory = CategoryTestBuilder.aCategory().build();
-        CategoryResponseLite lite = new CategoryResponseLite(
-                100L,
-                "Men's Singles",
-                false
-        );
-
-        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
-        when(categoryRepository.save(any(Category.class))).thenReturn(updatedCategory);
-        when(categoryMapper.toResponseLite(updatedCategory)).thenReturn(lite);
-
-        CategoryResponseLite result = categoryService.updateLocked(category.getId(), request, category.getTournament().getHost().getId());
-        assertThat(result).isEqualTo(lite);
-
-        verify(categoryMapper).updateLockedEntity(request, category);
-        verify(categoryRepository).save(category);
-        verify(categoryMapper).toResponseLite(updatedCategory);
     }
 }

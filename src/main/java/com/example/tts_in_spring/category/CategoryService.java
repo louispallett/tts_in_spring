@@ -1,6 +1,5 @@
 package com.example.tts_in_spring.category;
 
-import com.example.tts_in_spring.category.dto.CategoryLockedUpdateRequest;
 import com.example.tts_in_spring.category.dto.CategoryRequest;
 import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
@@ -61,17 +60,6 @@ public class CategoryService {
 
         category.setDoubles(!Objects.equals(categoryRequest.name(), Type.MEN_SINGLES)
                 && !Objects.equals(categoryRequest.name(), Type.WOMEN_SINGLES));
-
-        Category savedCategory = categoryRepository.save(category);
-        return categoryMapper.toResponseLite(savedCategory);
-    }
-
-    @Transactional
-    public CategoryResponseLite updateLocked(Long id, CategoryLockedUpdateRequest request, Long userId) {
-        Category category = categoryFinder.getCategoryOrThrow(id);
-        categoryFinder.assertHost(category, userId);
-
-        categoryMapper.updateLockedEntity(request, category);
 
         Category savedCategory = categoryRepository.save(category);
         return categoryMapper.toResponseLite(savedCategory);

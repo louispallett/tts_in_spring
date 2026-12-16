@@ -1,6 +1,5 @@
 package com.example.tts_in_spring.category;
 
-import com.example.tts_in_spring.category.dto.CategoryLockedUpdateRequest;
 import com.example.tts_in_spring.category.dto.CategoryRequest;
 import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
@@ -41,15 +40,6 @@ public class CategoryController {
             @AuthenticationPrincipal UserPrincipal user
     ) {
         return ResponseEntity.status(HttpStatus.CREATED).body(categoryService.create(categoryRequest, user.userId()));
-    }
-
-    @PatchMapping("/{id}/update-locked")
-    public ResponseEntity<CategoryResponseLite> updateLocked(
-            @PathVariable Long id,
-            @Valid @RequestBody CategoryLockedUpdateRequest request,
-            @AuthenticationPrincipal UserPrincipal principal
-    ) {
-        return ResponseEntity.ok(categoryService.updateLocked(id, request, principal.userId()));
     }
 
     @DeleteMapping("/{id}")

@@ -1,6 +1,5 @@
 package com.example.tts_in_spring.category;
 
-import com.example.tts_in_spring.category.dto.CategoryLockedUpdateRequest;
 import com.example.tts_in_spring.category.dto.CategoryRequest;
 import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
@@ -21,6 +20,4 @@ public interface CategoryMapper {
 
     @Mapping(target = "id", ignore = true)
     Category toEntity(CategoryRequest request);
-
-    void updateLockedEntity(CategoryLockedUpdateRequest request, @MappingTarget Category category);
 }
