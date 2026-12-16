@@ -2,6 +2,7 @@ package com.example.tts_in_spring.tournament;
 
 import com.example.tts_in_spring.category.*;
 import com.example.tts_in_spring.category.dto.CategoryRequest;
+import com.example.tts_in_spring.category.Type;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.player.PlayerTestBuilder;
 import com.example.tts_in_spring.tournament.dto.*;
@@ -14,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Set;
 import java.time.Instant;
 import java.util.List;
 
@@ -71,7 +73,7 @@ public class TournamentServiceTest {
         return new TournamentRequest(
                 "Test Tournament",
             true,
-            true, false, false, false, false
+	    Set.of(Type.MEN_SINGLES)
         );
     }
 
@@ -161,8 +163,44 @@ public class TournamentServiceTest {
         when(tournamentMapper.toResponseLite(saved)).thenReturn(lite);
 
         assertThat(tournamentService.create(request, currentUser.getId())).isEqualTo(lite);
-        verify(categoryService).create(any(CategoryRequest.class), eq(currentUser.getId()));
+	verify(categoryService).create(new CategoryRequest(Type.MEN_SINGLES, saved.getId()), currentUser.getId());
+	verifyNoMoreInteractions(categoryService);
     }
+
+    @Test
+    void createWithMultipleCategories_savesAndReturnsMappedLite() {
+        TournamentRequest request = new TournamentRequest(
+                "Test Tournament",
+            	true,
+	    	Set.of(
+			Type.MEN_SINGLES, 
+			Type.MEN_DOUBLES, 
+			Type.MIXED_DOUBLES
+		)
+        );
+        User currentUser = UserTestBuilder.aUser().build();
+
+        Tournament saved = TournamentTestBuilder.aTournament().build();
+        TournamentResponseLite lite = new TournamentResponseLite(
+               10L,
+               "Test Tournament",
+                Stage.REGISTRATION,
+                false,
+                Instant.now()
+        );
+
+        when(userFinder.getUserOrThrow(currentUser.getId())).thenReturn(currentUser);
+        when(tournamentMapper.toEntity(request)).thenReturn(saved);
+        when(tournamentRepository.save(any(Tournament.class))).thenReturn(saved);
+        when(tournamentMapper.toResponseLite(saved)).thenReturn(lite);
+
+        assertThat(tournamentService.create(request, currentUser.getId())).isEqualTo(lite);
+	verify(categoryService).create(new CategoryRequest(Type.MEN_SINGLES, saved.getId()), currentUser.getId());
+	verify(categoryService).create(new CategoryRequest(Type.MEN_DOUBLES, saved.getId()), currentUser.getId());
+	verify(categoryService).create(new CategoryRequest(Type.MIXED_DOUBLES, saved.getId()), currentUser.getId());
+	verifyNoMoreInteractions(categoryService);
+    }
+
 
      @Test
      void updateTournamentName_whenHost_savesAndReturnsMappedLite() {

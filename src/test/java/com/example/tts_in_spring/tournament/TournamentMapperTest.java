@@ -1,12 +1,14 @@
 package com.example.tts_in_spring.tournament;
 
 import com.example.tts_in_spring.category.CategoryMapper;
+import com.example.tts_in_spring.category.Type;
 import com.example.tts_in_spring.tournament.dto.*;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import java.util.Set;
 
 public class TournamentMapperTest {
     @MockitoBean
@@ -49,7 +51,7 @@ public class TournamentMapperTest {
         TournamentRequest request = new TournamentRequest(
                 "Test Tournament",
                 false,
-                true, false, false, false, false
+		Set.of(Type.MEN_SINGLES)
         );
 
         Tournament tournament = tournamentMapper.toEntity(request);
