@@ -14,12 +14,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import jakarta.validation.Validation;
+import jakarta.validation.ValidatorFactory;
 
 import java.util.Set;
 import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -232,6 +235,18 @@ public class TournamentServiceTest {
          verify(tournamentMapper).updateNameEntity(request, tournament);
          verify(tournamentRepository).save(tournament);
          verify(tournamentMapper).toResponseLite(updatedTournament);
+     }
+
+     @Test
+     void rejectsEmptyCategories() {
+	     try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
+		     var violations = factory.getValidator()
+			     .validate(new TournamentRequest("New Tournament Name", true, Set.of()));
+
+		     assertEquals(1, violations.size());
+		     assertEquals("At least one category must be selected", 
+				     violations.iterator().next().getMessage());
+	     }
      }
 
     @Test
