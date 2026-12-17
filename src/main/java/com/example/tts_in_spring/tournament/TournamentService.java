@@ -3,7 +3,6 @@ package com.example.tts_in_spring.tournament;
 import com.example.tts_in_spring.category.Type;
 import com.example.tts_in_spring.category.dto.CategoryRequest;
 import com.example.tts_in_spring.category.CategoryService;
-import com.example.tts_in_spring.exception.ConflictException;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.observer.ObserverFinder;
 import com.example.tts_in_spring.player.PlayerFinder;
