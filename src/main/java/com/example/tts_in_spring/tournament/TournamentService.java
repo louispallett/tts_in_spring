@@ -182,6 +182,8 @@ public class TournamentService {
         Tournament tournament = tournamentFinder.getTournamentOrThrow(id);
         tournamentFinder.assertHost(tournament, userId);
 
+        tournamentFinder.assertStage(tournament.getStage(), Stage.REGISTRATION);
+
         tournamentRepository.delete(tournament);
     }
 }
