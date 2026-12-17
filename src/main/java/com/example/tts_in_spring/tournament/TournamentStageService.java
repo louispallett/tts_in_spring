@@ -85,7 +85,7 @@ public class TournamentStageService {
             }
             case PLAY -> {
                 for (Category category : tournament.getCategories()) {
-                    List<Match> unfinishedMatches = category.getMatches().stream().filter(m -> !m.getState().equals(State.SCORE_DONE)).toList();
+                    List<Match> unfinishedMatches = category.getMatches().stream().filter(m -> m.getState().equals(State.SCHEDULED)).toList();
                     if (!unfinishedMatches.isEmpty()) {
                         throw new IllegalStageException("This tournament still has unfinished matches. Submit scores for all matches to finish tournament");
                     }
