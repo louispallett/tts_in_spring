@@ -47,22 +47,20 @@ public class CategoryService {
     }
 
     @Transactional
-    public CategoryResponseLite create(CategoryRequest categoryRequest, Long userId) {
-        Tournament tournament = tournamentFinder.getTournamentOrThrow(categoryRequest.tournamentId());
+    public CategoryResponseLite create(CategoryRequest request, Long userId) {
+        Tournament tournament = tournamentFinder.getTournamentOrThrow(request.tournamentId());
         tournamentFinder.assertHost(tournament, userId);
 
 	tournamentFinder.assertStage(tournament.getStage(), Stage.REGISTRATION);
 
-        Optional<Category> categoryExists = categoryFinder.getCategoryByTournamentIdAndName(tournament.getId(), categoryRequest.name());
-
-        if (categoryExists.isPresent())
+        if (categoryFinder.existsByTournamentIdAndName(request.tournamentId(), request.name()))
             throw new ConflictException("Category of this type already exists in " + tournament.getName());
 
-        Category category = categoryMapper.toEntity(categoryRequest);
+        Category category = categoryMapper.toEntity(request);
         category.setTournament(tournament);
 
-        category.setDoubles(!Objects.equals(categoryRequest.name(), Type.MEN_SINGLES)
-                && !Objects.equals(categoryRequest.name(), Type.WOMEN_SINGLES));
+        category.setDoubles(!Objects.equals(request.name(), Type.MEN_SINGLES)
+                && !Objects.equals(request.name(), Type.WOMEN_SINGLES));
 
         Category savedCategory = categoryRepository.save(category);
         return categoryMapper.toResponseLite(savedCategory);

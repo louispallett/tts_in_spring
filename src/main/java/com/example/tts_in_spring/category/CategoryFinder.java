@@ -26,6 +26,10 @@ public class CategoryFinder {
                 .orElseThrow(() -> new ResourceNotFoundException("Category " + name + " not found"));
     }
 
+    public boolean existsByTournamentIdAndName(Long tournamentId, Type name) {
+	    return categoryRepository.existsByTournamentIdAndName(tournamentId, name);
+    }
+
     public void assertHost(Category category, Long userId) {
         if (!category.getTournament().getHost().getId().equals(userId)) {
             throw new ForbiddenException(
