@@ -25,7 +25,7 @@ public class ObserverFinder {
     public void assertHostOrSelf(Observer observer, Long userId) {
         if (
                 !observer.getTournament().getHost().getId().equals(userId)
-                && !isObserver(observer.getUser().getId(), observer.getTournament().getId())
+                && !observer.getUser().getId().equals(userId)
         ) {
             throw new ForbiddenException(
                     "Not host of tournament "

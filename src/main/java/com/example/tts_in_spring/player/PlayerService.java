@@ -8,7 +8,6 @@ import com.example.tts_in_spring.emailer.dto.EmailRequest;
 import com.example.tts_in_spring.emailer.dto.GenericHostEmail;
 import com.example.tts_in_spring.exception.ConflictException;
 import com.example.tts_in_spring.exception.ForbiddenException;
-import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.notification.NotificationService;
 import com.example.tts_in_spring.observer.ObserverFinder;
 import com.example.tts_in_spring.player.dto.*;
@@ -106,7 +105,7 @@ public class PlayerService {
         if (!tournament.getStage().equals(Stage.REGISTRATION))
             throw new ForbiddenException("Registration for " + tournament.getName() + " has now closed");
 
-        if (observerFinder.isObserver(tournament.getId(), userId)) {
+        if (observerFinder.isObserver(userId, tournament.getId())) {
             throw new ConflictException("You are already an observer in this tournament");
         }
 

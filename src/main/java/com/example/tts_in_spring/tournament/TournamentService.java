@@ -3,6 +3,7 @@ package com.example.tts_in_spring.tournament;
 import com.example.tts_in_spring.category.Type;
 import com.example.tts_in_spring.category.dto.CategoryRequest;
 import com.example.tts_in_spring.category.CategoryService;
+import com.example.tts_in_spring.exception.ConflictException;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.observer.ObserverFinder;
 import com.example.tts_in_spring.player.PlayerFinder;
@@ -90,18 +91,12 @@ public class TournamentService {
         // Only the host gets the join code
         if (userId.equals(tournament.getHost().getId())) return tournamentMapper.toHostResponse(tournament);
 
-        boolean isPlayer = tournament.getCategories().stream()
-                .flatMap(category -> category.getPlayers().stream())
-                        .anyMatch(player -> player.getUser().getId().equals(userId));
+        // Single exists-queries, instead of loading every player and observer of the tournament
+        if (playerFinder.isPlayerInTournament(userId, id) || observerFinder.isObserver(userId, id)) {
+            return tournamentMapper.toResponse(tournament);
+        }
 
-        boolean isObserver = tournament.getObservers().stream()
-                .anyMatch(observer -> (
-                        observer.getTournament().equals(tournament) && observer.getUser().getId().equals(userId)
-                ));
-
-        if (isPlayer || isObserver) return tournamentMapper.toResponse(tournament);
-
-        throw new ForbiddenException("You are not a host or player of this tournament");
+        throw new ForbiddenException("You are not a host, player, or observer of this tournament");
     }
 
     @Transactional(readOnly = true)
