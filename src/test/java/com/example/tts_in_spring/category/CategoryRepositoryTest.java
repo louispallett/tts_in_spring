@@ -50,7 +50,6 @@ public class CategoryRepositoryTest {
     void save_savesCategorySuccessfully() {
         Category category = new Category();
         category.setName(Type.MEN_SINGLES);
-        category.setDoubles(false);
         category.setTournament(tournament);
 
         Category saved = categoryRepository.save(category);
@@ -81,7 +80,6 @@ public class CategoryRepositoryTest {
     void save_persistsRelationships() {
         Category category = new Category();
         category.setName(Type.MEN_SINGLES);
-        category.setDoubles(false);
         category.setTournament(tournament);
 
         Category saved = categoryRepository.saveAndFlush(category);

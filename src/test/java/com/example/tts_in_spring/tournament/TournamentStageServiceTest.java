@@ -46,7 +46,6 @@ public class TournamentStageServiceTest {
     Category buildCategoryToValidate(int playerN, int maleN, boolean doubles, Type name) {
         Category category = CategoryTestBuilder.aCategory().build();
         category.setName(name);
-        category.setDoubles(doubles);
 
         for (long i = 1L; i <= maleN; i++) {
             Player player = PlayerTestBuilder.aPlayer().withId(i).build();

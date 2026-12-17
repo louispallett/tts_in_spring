@@ -72,7 +72,6 @@ class ParticipantRepositoryTest {
 
         Category category = new Category();
         category.setName(Type.MEN_SINGLES);
-        category.setDoubles(false);
         category.setTournament(tournament);
         categoryRepository.save(category);
 

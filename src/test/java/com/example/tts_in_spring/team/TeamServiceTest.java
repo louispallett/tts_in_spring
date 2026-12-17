@@ -179,8 +179,7 @@ public class TeamServiceTest {
 
     @Test
     void generate_forDoubles_returnsExpected() {
-        Category category = CategoryTestBuilder.aCategory().build();
-        category.setDoubles(true);
+        Category category = CategoryTestBuilder.aCategory().withName(Type.MEN_DOUBLES).build();
 
         for (long i = 1; i <= 16; i++) {
             Player player = PlayerTestBuilder.aPlayer().withId(i).build();
@@ -214,7 +213,6 @@ public class TeamServiceTest {
     void generate_forMixed_returnsExpected() {
         Category category = CategoryTestBuilder.aCategory().build();
         category.setName(Type.MIXED_DOUBLES);
-        category.setDoubles(true);
 
         for (long i = 1; i <= 8; i++) {
             Player player = PlayerTestBuilder.aPlayer().withId(i).build();

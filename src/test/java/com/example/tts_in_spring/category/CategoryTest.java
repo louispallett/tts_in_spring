@@ -21,7 +21,6 @@ public class CategoryTest {
         Tournament tournament = new Tournament();
 
         category.setName(Type.MEN_SINGLES);
-        category.setDoubles(false);
         category.setTournament(tournament);
 
         assertThat(category.getName()).isEqualTo(Type.MEN_SINGLES);
