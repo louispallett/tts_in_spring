@@ -182,9 +182,7 @@ public class PlayerService {
         Player player = playerFinder.getPlayerOrThrow(id);
         playerFinder.assertHost(player, userId);
 
-        if (!player.getCategory().getTournament().getStage().equals(Stage.REGISTRATION)) {
-            throw new ConflictException("Tournament is not in REGISTRATION stage.");
-        }
+        tournamentFinder.assertStage(player.getCategory().getTournament().getStage(), Stage.REGISTRATION_CLOSED);
 
         playerRepository.delete(player);
     }

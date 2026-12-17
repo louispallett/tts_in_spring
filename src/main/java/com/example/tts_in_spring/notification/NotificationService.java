@@ -164,7 +164,7 @@ public class NotificationService {
     public void handleNotificationForStage(Tournament tournament) {
         NotificationRequest request = new NotificationRequest(
                 tournament.getHost().getFullName() + " updated the stage of "
-                        + tournament.getName() + " to " + tournament.getStage(),
+                        + tournament.getName() + " to " + tournament.getStage().getDisplayStage(),
                 NotificationType.TOURNAMENT_STAGE,
                 tournament.getId(),
                 null,

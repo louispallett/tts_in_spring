@@ -15,7 +15,7 @@ public enum Type {
 
     Type(String displayName, boolean doubles) {
         this.displayName = displayName;
-	this.doubles = doubles;
+	    this.doubles = doubles;
     }
 
 }

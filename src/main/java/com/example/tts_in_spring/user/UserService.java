@@ -155,6 +155,7 @@ public class UserService {
 
         // Withdraw from tournaments still in REGISTRATION, where no teams or matches depend on the player yet.
         playerRepository.deleteAll(playerRepository.findByUserIdAndCategory_Tournament_Stage(id, Stage.REGISTRATION));
+        playerRepository.deleteAll(playerRepository.findByUserIdAndCategory_Tournament_Stage(id, Stage.REGISTRATION_CLOSED));
         observerRepository.deleteAll(observerRepository.findByUserId(id));
 
         tournamentContactService.deleteAllByUser(id);

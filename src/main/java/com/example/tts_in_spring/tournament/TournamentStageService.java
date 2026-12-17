@@ -68,7 +68,7 @@ public class TournamentStageService {
 
     private void validateNextTransition(Tournament tournament) {
         switch (tournament.getStage()) {
-            case REGISTRATION -> {
+            case REGISTRATION_CLOSED -> {
                 ValidateResponse expected = new ValidateResponse(true, true, true, true);
                 ValidateResponse response = validate(tournament.getId(), tournament.getHost().getId());
 
@@ -99,7 +99,7 @@ public class TournamentStageService {
             case DRAW -> {
                 for (Category category : tournament.getCategories()) {
                     if (!category.getTeams().isEmpty() || !category.getMatches().isEmpty()) {
-                        throw new IllegalStageException("Tournament invalid for stage REGISTRATION");
+                        throw new IllegalStageException("Tournament invalid for stage REGISTRATION_CLOSED");
                     }
                 }
             }
@@ -123,7 +123,8 @@ public class TournamentStageService {
         Stage current = tournament.getStage();
 
         Stage next = switch (current) {
-            case REGISTRATION -> Stage.DRAW;
+            case REGISTRATION -> Stage.REGISTRATION_CLOSED;
+            case REGISTRATION_CLOSED -> Stage.DRAW;
             case DRAW -> Stage.PLAY;
             case PLAY -> Stage.FINISHED;
             case FINISHED -> throw new IllegalStageException("Tournament is already at final stage");
@@ -179,7 +180,8 @@ public class TournamentStageService {
 
         Stage prev = switch (current) {
             case REGISTRATION -> throw new IllegalStageException("Tournament already at first stage");
-            case DRAW -> Stage.REGISTRATION;
+            case REGISTRATION_CLOSED -> Stage.REGISTRATION;
+            case DRAW -> Stage.REGISTRATION_CLOSED;
             case PLAY -> Stage.DRAW;
             case FINISHED -> throw new IllegalStageException("Tournament finished - cannot move back to PLAY stage");
         };
