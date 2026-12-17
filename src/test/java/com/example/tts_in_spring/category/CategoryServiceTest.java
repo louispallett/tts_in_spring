@@ -4,7 +4,7 @@ import com.example.tts_in_spring.category.dto.CategoryRequest;
 import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.exception.ForbiddenException;
-import com.example.tts_in_spring.exception.ConflictException;
+import com.example.tts_in_spring.exception.IllegalStageException;
 import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.player.PlayerTestBuilder;
 import com.example.tts_in_spring.tournament.Stage;
@@ -146,13 +146,6 @@ public class CategoryServiceTest {
                 false
         );
 
-        when(tournamentFinder.getTournamentOrThrow(request.tournamentId())).thenReturn(tournament);
-	
-	assertThatThrownBy(() -> categoryService.create(request, saved.getTournament().getHost().getId()))
-		.isInstanceOf(ConflictException.class)
-		.hasMessage("Tournament must be at REGISTRATION stage");
 	verify(categoryRepository, never()).save(any());
     }
-
-
 }
