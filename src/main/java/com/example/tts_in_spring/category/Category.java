@@ -14,7 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "category", schema = "public")
+@Table(
+	name = "category", schema = "public",
+	uniqueConstraints = @UniqueConstraint(columnNames = {"tournament_id", "name"})
+)
 @Getter
 @Setter
 @NoArgsConstructor
