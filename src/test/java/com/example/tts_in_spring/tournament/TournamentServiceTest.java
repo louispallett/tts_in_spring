@@ -4,6 +4,8 @@ import com.example.tts_in_spring.category.*;
 import com.example.tts_in_spring.category.dto.CategoryRequest;
 import com.example.tts_in_spring.category.Type;
 import com.example.tts_in_spring.exception.ForbiddenException;
+import com.example.tts_in_spring.observer.ObserverFinder;
+import com.example.tts_in_spring.player.PlayerFinder;
 import com.example.tts_in_spring.player.PlayerTestBuilder;
 import com.example.tts_in_spring.tournament.dto.*;
 import com.example.tts_in_spring.user.*;
@@ -43,6 +45,12 @@ public class TournamentServiceTest {
 
     @Mock
     private CategoryService categoryService;
+
+    @Mock
+    private PlayerFinder playerFinder;
+
+    @Mock
+    private ObserverFinder observerFinder;
 
     @InjectMocks
     private TournamentService tournamentService;
@@ -109,6 +117,7 @@ public class TournamentServiceTest {
         TournamentResponse response = buildTournamentResponse();
 
         when(tournamentFinder.getTournamentOrThrow(tournament.getId())).thenReturn(tournament);
+        when(playerFinder.isPlayerInTournament(currentUser.getId(), tournament.getId())).thenReturn(true);
         when(tournamentMapper.toResponse(tournament)).thenReturn(response);
 
         assertThat(tournamentService.getById(tournament.getId(), currentUser.getId())).isEqualTo(response);
@@ -140,10 +149,30 @@ public class TournamentServiceTest {
         Tournament tournament = TournamentTestBuilder.aTournament().withHost(host).build();
 
         when(tournamentFinder.getTournamentOrThrow(tournament.getId())).thenReturn(tournament);
+        when(playerFinder.isPlayerInTournament(outsider.getId(), tournament.getId())).thenReturn(false);
+        when(observerFinder.isObserver(outsider.getId(), tournament.getId())).thenReturn(false);
 
         assertThatThrownBy(() -> tournamentService.getById(10L, outsider.getId()))
                 .isInstanceOf(ForbiddenException.class)
-                .hasMessage("You are not a host or player of this tournament");
+                .hasMessage("You are not a host, player, or observer of this tournament");
+    }
+
+    @Test
+    void getById_whenObserver_returnsMappedResponse() {
+        User host = UserTestBuilder.aUser().build();
+        User observerUser = UserTestBuilder.aUser().withId(2L).build();
+
+        Tournament tournament = TournamentTestBuilder.aTournament().withHost(host).build();
+        TournamentResponse response = buildTournamentResponse();
+
+        when(tournamentFinder.getTournamentOrThrow(tournament.getId())).thenReturn(tournament);
+        when(playerFinder.isPlayerInTournament(observerUser.getId(), tournament.getId())).thenReturn(false);
+        when(observerFinder.isObserver(observerUser.getId(), tournament.getId())).thenReturn(true);
+        when(tournamentMapper.toResponse(tournament)).thenReturn(response);
+
+        assertThat(tournamentService.getById(tournament.getId(), observerUser.getId())).isEqualTo(response);
+        // Observers get the response without the join code
+        verify(tournamentMapper, never()).toHostResponse(any());
     }
 
     @Test
