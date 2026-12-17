@@ -35,7 +35,7 @@ public class CategoryController {
     }
 
     @PostMapping
-    public ResponseEntity<?> create(
+    public ResponseEntity<CategoryResponseLite> create(
             @Valid @RequestBody CategoryRequest categoryRequest,
             @AuthenticationPrincipal UserPrincipal user
     ) {
