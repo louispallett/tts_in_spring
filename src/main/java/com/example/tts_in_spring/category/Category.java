@@ -26,9 +26,6 @@ public class Category extends Base {
     @Column(nullable = false)
     private Type name;
 
-    @Column(nullable = false)
-    private boolean doubles;
-
     @ManyToOne
     @JoinColumn(name = "tournament_id", nullable = false)
     private Tournament tournament;
@@ -41,4 +38,8 @@ public class Category extends Base {
 
     @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Match> matches = new ArrayList<>();
+
+    public boolean isDoubles() {
+	    return name.isDoubles();
+    }
 }

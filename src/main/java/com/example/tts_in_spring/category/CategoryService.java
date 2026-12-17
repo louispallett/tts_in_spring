@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -58,9 +57,6 @@ public class CategoryService {
 
         Category category = categoryMapper.toEntity(request);
         category.setTournament(tournament);
-
-        category.setDoubles(!Objects.equals(request.name(), Type.MEN_SINGLES)
-                && !Objects.equals(request.name(), Type.WOMEN_SINGLES));
 
         Category savedCategory = categoryRepository.save(category);
         return categoryMapper.toResponseLite(savedCategory);
