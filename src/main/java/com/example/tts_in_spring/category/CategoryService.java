@@ -6,6 +6,7 @@ import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.exception.ConflictException;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.tournament.Tournament;
+import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.TournamentFinder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -49,6 +50,10 @@ public class CategoryService {
     public CategoryResponseLite create(CategoryRequest categoryRequest, Long userId) {
         Tournament tournament = tournamentFinder.getTournamentOrThrow(categoryRequest.tournamentId());
         tournamentFinder.assertHost(tournament, userId);
+
+	if (!tournament.getStage().equals(Stage.REGISTRATION)) {
+		throw new ConflictException("Tournament must be at REGISTRATION stage");
+	}
 
         Optional<Category> categoryExists = categoryFinder.getCategoryByTournamentIdAndName(tournament.getId(), categoryRequest.name());
 
