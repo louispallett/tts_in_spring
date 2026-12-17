@@ -14,7 +14,6 @@ import com.example.tts_in_spring.player.dto.*;
 import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.tournament.TournamentFinder;
-import com.example.tts_in_spring.tournament_contact.TournamentContact;
 import com.example.tts_in_spring.tournament_contact.TournamentContactService;
 import com.example.tts_in_spring.tournament_contact.dto.TournamentContactRequest;
 import com.example.tts_in_spring.user.User;
@@ -109,15 +108,14 @@ public class PlayerService {
             throw new ConflictException("You are already an observer in this tournament");
         }
 
-        TournamentContact tournamentContact =
-                tournament.isShowMobile()
-                        ? tournamentContactService.create(new TournamentContactRequest(
-                        tournament,
-                        userFinder.getUserOrThrow(userId),
-                        request.mobCode().trim(),
-                        request.mobile().trim()
-                    )
-                ) : null;
+        if(tournament.isShowMobile()) {
+            tournamentContactService.create(new TournamentContactRequest(
+                tournament,
+                userFinder.getUserOrThrow(userId),
+                request.mobCode().trim(),
+                request.mobile().trim()
+            ));
+        }
 
         List<Player> players = joinTournament(new JoinTournamentRequest(
                 request.tournamentCode().trim(),
