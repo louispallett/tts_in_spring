@@ -51,9 +51,7 @@ public class CategoryService {
         Tournament tournament = tournamentFinder.getTournamentOrThrow(categoryRequest.tournamentId());
         tournamentFinder.assertHost(tournament, userId);
 
-	if (!tournament.getStage().equals(Stage.REGISTRATION)) {
-		throw new ConflictException("Tournament must be at REGISTRATION stage");
-	}
+	tournamentFinder.assertStage(tournament.getStage(), Stage.REGISTRATION);
 
         Optional<Category> categoryExists = categoryFinder.getCategoryByTournamentIdAndName(tournament.getId(), categoryRequest.name());
 
@@ -74,6 +72,8 @@ public class CategoryService {
     public void delete(Long id, Long userId) {
         Category category = categoryFinder.getCategoryOrThrow(id);
         categoryFinder.assertHost(category, userId);
+
+	tournamentFinder.assertStage(category.getTournament().getStage(), Stage.REGISTRATION);
 
 	if (categoryRepository.countByTournamentId(category.getTournament().getId()) <= 1) {
 		throw new ConflictException("A tournament must have at least one category");
