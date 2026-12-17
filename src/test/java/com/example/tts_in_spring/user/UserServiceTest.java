@@ -88,7 +88,6 @@ public class UserServiceTest {
                 Role.USER,
                 null,
                 null,
-                null,
                 null
         );
     }

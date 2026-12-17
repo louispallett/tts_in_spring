@@ -6,7 +6,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-@Mapper(componentModel =  "spring", uses = {TournamentMapper.class})
+@Mapper(componentModel =  "spring")
 public interface UserMapper {
     UserResponse toResponse(User user);
 

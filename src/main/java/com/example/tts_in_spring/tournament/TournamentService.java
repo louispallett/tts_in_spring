@@ -101,11 +101,11 @@ public class TournamentService {
 
     @Transactional(readOnly = true)
     public List<TournamentResponseLite> getHosting(Long userId) {
-        User user = userFinder.getUserOrThrow(userId);
-        return user.getTournaments()
+        userFinder.getUserOrThrow(userId);
+
+        return tournamentRepository.findByHostIdOrderByDateCreatedDesc(userId)
                 .stream()
                 .map(tournamentMapper::toResponseLite)
-                .sorted(Comparator.comparing(TournamentResponseLite::dateCreated).reversed())
                 .toList();
     }
 

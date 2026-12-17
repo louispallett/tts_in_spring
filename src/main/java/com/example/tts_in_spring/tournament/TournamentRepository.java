@@ -10,4 +10,6 @@ public interface TournamentRepository extends JpaRepository<Tournament, Long> {
     boolean existsByCode(String code);
 
     List<Tournament> findByHostIdAndStageNot(Long hostId, Stage stage);
+
+    List<Tournament> findByHostIdOrderByDateCreatedDesc(Long hostId);
 }
