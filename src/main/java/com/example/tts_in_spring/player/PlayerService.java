@@ -92,7 +92,7 @@ public class PlayerService {
         List<Player> players = new ArrayList<>();
 
 	for (Type type : EnumSet.copyOf(request.categories())) {
-		create(new PlayerRequest(request.male(), type), request.tournamentId(), userId);
+		players.add(create(new PlayerRequest(request.male(), type), request.tournamentId(), userId));
 	}
 
         return players;
