@@ -5,6 +5,7 @@ import com.example.tts_in_spring.category.CategoryFinder;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.player.dto.*;
+import com.example.tts_in_spring.tournament.TournamentFinder;
 import com.example.tts_in_spring.tournament_contact.TournamentContactTestBuilder;
 import com.example.tts_in_spring.user.UserFinder;
 import com.example.tts_in_spring.user.dto.UserResponseLite;
@@ -37,6 +38,9 @@ public class PlayerServiceTest {
 
     @Mock
     private UserFinder userFinder;
+
+    @Mock
+    private TournamentFinder tournamentFinder;
 
     @InjectMocks
     private PlayerService playerService;

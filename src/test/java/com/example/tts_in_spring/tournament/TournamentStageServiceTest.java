@@ -148,7 +148,7 @@ public class TournamentStageServiceTest {
 
         tournamentStageService.nextStage(tournament.getId(), hostId);
 
-        assertThat(tournament.getStage()).isEqualTo(Stage.DRAW);
+        assertThat(tournament.getStage()).isEqualTo(Stage.REGISTRATION_CLOSED);
         verify(notificationService).handleNotificationForStage(tournament);
         verify(tournamentContactService, never()).deleteAllByTournament(any());
     }
