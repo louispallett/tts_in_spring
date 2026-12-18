@@ -40,4 +40,11 @@ public class TournamentFinder {
         if (!stage.equals(expectedStage))
             throw new IllegalStageException("You cannot make this request at this time. Invalid stage (A_STG1)");
     }
+
+    public void assertStageIn(Stage stage, Stage... allowedStages) {
+        for (Stage allowed : allowedStages) {
+            if (stage.equals(allowed)) return;
+        }
+        throw new IllegalStageException("You cannot make this request at this time. Invalid stage (A_STG2)");
+    }
 }

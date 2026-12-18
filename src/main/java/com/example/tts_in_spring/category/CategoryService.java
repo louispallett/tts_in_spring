@@ -49,7 +49,7 @@ public class CategoryService {
         Tournament tournament = tournamentFinder.getTournamentOrThrow(request.tournamentId());
         tournamentFinder.assertHost(tournament, userId);
 
-	    tournamentFinder.assertStage(tournament.getStage(), Stage.REGISTRATION);
+	    tournamentFinder.assertStageIn(tournament.getStage(), Stage.REGISTRATION, Stage.REGISTRATION_CLOSED);
 
         if (categoryFinder.existsByTournamentIdAndName(request.tournamentId(), request.categoryType()))
             throw new ConflictException("Category of this type already exists in " + tournament.getName());
@@ -66,7 +66,7 @@ public class CategoryService {
         Category category = categoryFinder.getCategoryOrThrow(id);
         categoryFinder.assertHost(category, userId);
 
-	    tournamentFinder.assertStage(category.getTournament().getStage(), Stage.REGISTRATION);
+	    tournamentFinder.assertStageIn(category.getTournament().getStage(), Stage.REGISTRATION, Stage.REGISTRATION_CLOSED);
 
 	    if (categoryRepository.countByTournamentId(category.getTournament().getId()) <= 1) {
 	    	throw new ConflictException("A tournament must have at least one category");
