@@ -12,7 +12,7 @@ public record CategoryResponse (
     Long id,
     String name,
     Eligibility eligibility,
-    Boolean doubles,
+    boolean doubles,
     TournamentResponseLite tournament,
     List<PlayerResponseLite> players,
     List<TeamResponseLite> teams,
