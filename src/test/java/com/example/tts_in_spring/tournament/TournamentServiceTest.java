@@ -2,7 +2,7 @@ package com.example.tts_in_spring.tournament;
 
 import com.example.tts_in_spring.category.*;
 import com.example.tts_in_spring.category.dto.CategoryRequest;
-import com.example.tts_in_spring.category.Type;
+import com.example.tts_in_spring.category.CategoryType;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.observer.ObserverFinder;
 import com.example.tts_in_spring.player.PlayerFinder;
@@ -84,7 +84,7 @@ public class TournamentServiceTest {
         return new TournamentRequest(
                 "Test Tournament",
             true,
-	    Set.of(Type.MEN_SINGLES)
+	    Set.of(CategoryType.MEN_SINGLES)
         );
     }
 
@@ -195,7 +195,7 @@ public class TournamentServiceTest {
         when(tournamentMapper.toResponseLite(saved)).thenReturn(lite);
 
         assertThat(tournamentService.create(request, currentUser.getId())).isEqualTo(lite);
-	verify(categoryService).create(new CategoryRequest(Type.MEN_SINGLES, saved.getId()), currentUser.getId());
+	verify(categoryService).create(new CategoryRequest(CategoryType.MEN_SINGLES, saved.getId()), currentUser.getId());
 	verifyNoMoreInteractions(categoryService);
     }
 
@@ -205,9 +205,9 @@ public class TournamentServiceTest {
                 "Test Tournament",
             	true,
 	    	Set.of(
-			Type.MEN_SINGLES, 
-			Type.MEN_DOUBLES, 
-			Type.MIXED_DOUBLES
+			CategoryType.MEN_SINGLES,
+			CategoryType.MEN_DOUBLES,
+			CategoryType.MIXED_DOUBLES
 		)
         );
         User currentUser = UserTestBuilder.aUser().build();
@@ -227,9 +227,9 @@ public class TournamentServiceTest {
         when(tournamentMapper.toResponseLite(saved)).thenReturn(lite);
 
         assertThat(tournamentService.create(request, currentUser.getId())).isEqualTo(lite);
-	verify(categoryService).create(new CategoryRequest(Type.MEN_SINGLES, saved.getId()), currentUser.getId());
-	verify(categoryService).create(new CategoryRequest(Type.MEN_DOUBLES, saved.getId()), currentUser.getId());
-	verify(categoryService).create(new CategoryRequest(Type.MIXED_DOUBLES, saved.getId()), currentUser.getId());
+	verify(categoryService).create(new CategoryRequest(CategoryType.MEN_SINGLES, saved.getId()), currentUser.getId());
+	verify(categoryService).create(new CategoryRequest(CategoryType.MEN_DOUBLES, saved.getId()), currentUser.getId());
+	verify(categoryService).create(new CategoryRequest(CategoryType.MIXED_DOUBLES, saved.getId()), currentUser.getId());
 	verifyNoMoreInteractions(categoryService);
     }
 

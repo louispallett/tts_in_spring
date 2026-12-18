@@ -1,7 +1,7 @@
 package com.example.tts_in_spring.tournament;
 
 import com.example.tts_in_spring.category.CategoryMapper;
-import com.example.tts_in_spring.category.Type;
+import com.example.tts_in_spring.category.CategoryType;
 import com.example.tts_in_spring.tournament.dto.*;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
@@ -51,7 +51,7 @@ public class TournamentMapperTest {
         TournamentRequest request = new TournamentRequest(
                 "Test Tournament",
                 false,
-		Set.of(Type.MEN_SINGLES)
+		Set.of(CategoryType.MEN_SINGLES)
         );
 
         Tournament tournament = tournamentMapper.toEntity(request);

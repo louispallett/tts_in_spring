@@ -3,7 +3,7 @@ package com.example.tts_in_spring.category;
 import lombok.Getter;
 
 @Getter
-public enum Type {
+public enum CategoryType {
     MEN_SINGLES("Men's Singles", false, Eligibility.MALE),
     WOMEN_SINGLES("Women's Singles", false, Eligibility.FEMALE),
     MEN_DOUBLES("Men's Doubles", true, Eligibility.MALE),
@@ -16,7 +16,7 @@ public enum Type {
     private final boolean doubles;
     private final Eligibility eligibility;
 
-    Type(String displayName, boolean doubles, Eligibility eligibility) {
+    CategoryType(String displayName, boolean doubles, Eligibility eligibility) {
         this.displayName = displayName;
 	    this.doubles = doubles;
 	    this.eligibility = eligibility;

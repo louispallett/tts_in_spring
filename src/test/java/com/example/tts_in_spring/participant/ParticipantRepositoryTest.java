@@ -2,7 +2,7 @@ package com.example.tts_in_spring.participant;
 
 import com.example.tts_in_spring.category.Category;
 import com.example.tts_in_spring.category.CategoryRepository;
-import com.example.tts_in_spring.category.Type;
+import com.example.tts_in_spring.category.CategoryType;
 import com.example.tts_in_spring.match.Match;
 import com.example.tts_in_spring.match.MatchRepository;
 import com.example.tts_in_spring.player.Player;
@@ -71,7 +71,7 @@ class ParticipantRepositoryTest {
         tournamentRepository.save(tournament);
 
         Category category = new Category();
-        category.setType(Type.MEN_SINGLES);
+        category.setCategoryType(CategoryType.MEN_SINGLES);
         category.setTournament(tournament);
         categoryRepository.save(category);
 

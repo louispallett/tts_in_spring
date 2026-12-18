@@ -1,6 +1,6 @@
 package com.example.tts_in_spring.tournament;
 
-import com.example.tts_in_spring.category.Type;
+import com.example.tts_in_spring.category.CategoryType;
 import com.example.tts_in_spring.category.dto.CategoryRequest;
 import com.example.tts_in_spring.category.CategoryService;
 import com.example.tts_in_spring.exception.ForbiddenException;
@@ -141,8 +141,8 @@ public class TournamentService {
 
         Tournament savedTournament = tournamentRepository.save(newTournament);
 
-	for (Type type : EnumSet.copyOf(request.categories())) {
-		categoryService.create(new CategoryRequest(type, savedTournament.getId()), userId);
+	for (CategoryType categoryType : EnumSet.copyOf(request.categories())) {
+		categoryService.create(new CategoryRequest(categoryType, savedTournament.getId()), userId);
 	}
 
         return tournamentMapper.toResponseLite(savedTournament);

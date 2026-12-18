@@ -2,7 +2,7 @@ package com.example.tts_in_spring.player;
 
 import com.example.tts_in_spring.category.Category;
 import com.example.tts_in_spring.category.CategoryFinder;
-import com.example.tts_in_spring.category.Type;
+import com.example.tts_in_spring.category.CategoryType;
 import com.example.tts_in_spring.emailer.EmailerService;
 import com.example.tts_in_spring.emailer.dto.EmailRequest;
 import com.example.tts_in_spring.emailer.dto.GenericHostEmail;
@@ -71,9 +71,9 @@ public class PlayerService {
         User user = userFinder.getUserOrThrow(userId);
         Category category = categoryFinder.getCategoryByTournamentIdAndNameOrThrow(tournamentId, request.name());
 
-	if (!category.getType().accepts(request.male())) {
+	if (!category.getCategoryType().accepts(request.male())) {
 		throw new GenericBadRequestException(
-			"You cannot join " + category.getType().getDisplayName()
+			"You cannot join " + category.getCategoryType().getDisplayName()
 		);
 	}
 
@@ -83,7 +83,7 @@ public class PlayerService {
             throw new ConflictException(
                     "User " + user.getFirstName()
                             + " " + user.getLastName() + " is already part of category "
-                            + category.getType() + " (" + category.getId() + ")"
+                            + category.getCategoryType() + " (" + category.getId() + ")"
             );
 
         Player player = playerMapper.toEntity(request);
@@ -99,8 +99,8 @@ public class PlayerService {
     public List<Player> joinTournament(JoinTournamentRequest request, Long userId) {
         List<Player> players = new ArrayList<>();
 
-	for (Type type : EnumSet.copyOf(request.categories())) {
-		players.add(create(new PlayerRequest(request.male(), type), request.tournamentId(), userId));
+	for (CategoryType categoryType : EnumSet.copyOf(request.categories())) {
+		players.add(create(new PlayerRequest(request.male(), categoryType), request.tournamentId(), userId));
 	}
 
         return players;

@@ -5,7 +5,7 @@ import com.example.tts_in_spring.tournament.Tournament;
 
 public class CategoryTestBuilder {
     private Long id = 100L;
-    private Type name = Type.MEN_SINGLES;
+    private CategoryType name = CategoryType.MEN_SINGLES;
     private Tournament tournament = TournamentTestBuilder.aTournament().build();
 
     public static CategoryTestBuilder aCategory() {
@@ -22,7 +22,7 @@ public class CategoryTestBuilder {
         return this;
     }
 
-    public CategoryTestBuilder withName(Type name) {
+    public CategoryTestBuilder withName(CategoryType name) {
 	    this.name = name;
 	    return this;
     }
@@ -30,7 +30,7 @@ public class CategoryTestBuilder {
     public Category build() {
         Category category = new Category();
         category.setId(id);
-        category.setType(name);
+        category.setCategoryType(name);
         category.setTournament(tournament);
 
         return category;

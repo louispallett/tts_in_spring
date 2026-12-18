@@ -51,7 +51,7 @@ public class CategoryService {
 
 	    tournamentFinder.assertStage(tournament.getStage(), Stage.REGISTRATION);
 
-        if (categoryFinder.existsByTournamentIdAndName(request.tournamentId(), request.type()))
+        if (categoryFinder.existsByTournamentIdAndName(request.tournamentId(), request.categoryType()))
             throw new ConflictException("Category of this type already exists in " + tournament.getName());
 
         Category category = categoryMapper.toEntity(request);

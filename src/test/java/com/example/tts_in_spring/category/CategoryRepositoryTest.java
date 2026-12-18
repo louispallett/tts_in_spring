@@ -49,13 +49,13 @@ public class CategoryRepositoryTest {
     @Test
     void save_savesCategorySuccessfully() {
         Category category = new Category();
-        category.setType(Type.MEN_SINGLES);
+        category.setCategoryType(CategoryType.MEN_SINGLES);
         category.setTournament(tournament);
 
         Category saved = categoryRepository.save(category);
 
         assertThat(saved.getId()).isNotNull();
-        assertThat(saved.getType()).isEqualTo(Type.MEN_SINGLES);
+        assertThat(saved.getCategoryType()).isEqualTo(CategoryType.MEN_SINGLES);
         assertThat(saved.getTournament()).isSameAs(tournament);
         assertThat(saved.isDoubles()).isFalse();
     }
@@ -79,7 +79,7 @@ public class CategoryRepositoryTest {
     @Test
     void save_persistsRelationships() {
         Category category = new Category();
-        category.setType(Type.MEN_SINGLES);
+        category.setCategoryType(CategoryType.MEN_SINGLES);
         category.setTournament(tournament);
 
         Category saved = categoryRepository.saveAndFlush(category);

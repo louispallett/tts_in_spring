@@ -3,8 +3,6 @@ package com.example.tts_in_spring.category;
 import com.example.tts_in_spring.category.dto.CategoryRequest;
 import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
-import com.example.tts_in_spring.exception.ForbiddenException;
-import com.example.tts_in_spring.exception.IllegalStageException;
 import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.player.PlayerTestBuilder;
 import com.example.tts_in_spring.tournament.Stage;
@@ -24,7 +22,6 @@ import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -59,7 +56,7 @@ public class CategoryServiceTest {
     }
 
     private CategoryRequest buildCategoryRequest() {
-        return new CategoryRequest(Type.MEN_SINGLES, TournamentTestBuilder.aTournament().build().getId());
+        return new CategoryRequest(CategoryType.MEN_SINGLES, TournamentTestBuilder.aTournament().build().getId());
     }
 
     private Category buildCategoryWithTournamentAndPlayers(Tournament tournament, User user) {
@@ -139,7 +136,7 @@ public class CategoryServiceTest {
     @Test
     void create_rejectsWhenTournamentIsNotStageRegistration() {
 	Tournament tournament = TournamentTestBuilder.aTournament().withStage(Stage.PLAY).build();
-        CategoryRequest request = new CategoryRequest(Type.MEN_SINGLES, tournament.getId());
+        CategoryRequest request = new CategoryRequest(CategoryType.MEN_SINGLES, tournament.getId());
 
         Category saved = CategoryTestBuilder.aCategory().build();
         CategoryResponseLite lite = new CategoryResponseLite(

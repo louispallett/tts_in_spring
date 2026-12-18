@@ -2,7 +2,7 @@ package com.example.tts_in_spring.player;
 
 import com.example.tts_in_spring.category.Category;
 import com.example.tts_in_spring.category.CategoryRepository;
-import com.example.tts_in_spring.category.Type;
+import com.example.tts_in_spring.category.CategoryType;
 import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.user.BuildUser;
@@ -53,7 +53,7 @@ class PlayerRepositoryTest {
         tournament.setShowMobile(true);
 
         category = new Category();
-        category.setType(Type.MEN_SINGLES);
+        category.setCategoryType(CategoryType.MEN_SINGLES);
         category.setTournament(tournament);
 
         userRepository.save(user);

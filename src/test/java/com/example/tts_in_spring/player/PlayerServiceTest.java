@@ -1,16 +1,12 @@
 package com.example.tts_in_spring.player;
 
-import com.example.tts_in_spring.category.CategoryFinder;
-import com.example.tts_in_spring.category.Eligibility;
-import com.example.tts_in_spring.category.Type;
+import com.example.tts_in_spring.category.*;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.player.dto.*;
 import com.example.tts_in_spring.tournament.TournamentFinder;
-import com.example.tts_in_spring.tournament_contact.TournamentContactTestBuilder;
 import com.example.tts_in_spring.user.UserFinder;
 import com.example.tts_in_spring.user.dto.UserResponseLite;
-import com.example.tts_in_spring.category.Category;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -63,7 +59,7 @@ public class PlayerServiceTest {
     private PlayerRequest buildPlayerRequest(Category category) {
         return new PlayerRequest(
             true,
-	    Type.MEN_SINGLES
+	    CategoryType.MEN_SINGLES
         );
     }
 

@@ -1,6 +1,6 @@
 package com.example.tts_in_spring.tournament.dto;
 
-import com.example.tts_in_spring.category.Type;
+import com.example.tts_in_spring.category.CategoryType;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -15,6 +15,6 @@ public record TournamentRequest (
     String name,
     boolean showMobile,
     @NotEmpty(message = "At least one category must be selected")
-    Set<@NotNull(message = "Category must not be null") Type> categories
+    Set<@NotNull(message = "Category must not be null") CategoryType> categories
 ) {}
 

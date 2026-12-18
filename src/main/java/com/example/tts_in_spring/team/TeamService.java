@@ -162,7 +162,7 @@ public class TeamService {
 
         List<List<Player>> teams;
 
-        if (category.getType().getEligibility().equals(Eligibility.MIXED)) {
+        if (category.getCategoryType().getEligibility().equals(Eligibility.MIXED)) {
             teams = generateMixed(category.getPlayers());
         } else {
             teams = generateDoubles(category.getPlayers());

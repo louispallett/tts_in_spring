@@ -10,16 +10,16 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring", uses = {PlayerMapper.class})
 public interface CategoryMapper {
     // name is the display name of the type (e.g. "Men's Singles"), via map(Type) below
-    @Mapping(target = "name", source = "type")
-    @Mapping(target = "eligibility", source = "type.eligibility")
+    @Mapping(target = "name", source = "categoryType")
+    @Mapping(target = "eligibility", source = "categoryType.eligibility")
     CategoryResponse toResponse(Category category);
 
-    @Mapping(target = "name", source = "type")
-    @Mapping(target = "eligibility", source = "type.eligibility")
+    @Mapping(target = "name", source = "categoryType")
+    @Mapping(target = "eligibility", source = "categoryType.eligibility")
     CategoryResponseLite toResponseLite(Category category);
 
-    default String map(Type type) {
-        return type == null ? null : type.getDisplayName();
+    default String map(CategoryType categoryType) {
+        return categoryType == null ? null : categoryType.getDisplayName();
     }
 
     @Mapping(target = "id", ignore = true)

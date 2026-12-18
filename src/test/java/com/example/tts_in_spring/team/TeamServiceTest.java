@@ -1,11 +1,7 @@
 package com.example.tts_in_spring.team;
 
-import com.example.tts_in_spring.category.Category;
-import com.example.tts_in_spring.category.CategoryFinder;
-import com.example.tts_in_spring.category.Eligibility;
-import com.example.tts_in_spring.category.Type;
+import com.example.tts_in_spring.category.*;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
-import com.example.tts_in_spring.category.CategoryTestBuilder;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.player.PlayerMapper;
@@ -170,8 +166,8 @@ public class TeamServiceTest {
                             null,
                             new CategoryResponseLite(
                                     player.getCategory().getId(),
-                                    player.getCategory().getType().getDisplayName(),
-				    player.getCategory().getType().getEligibility(),
+                                    player.getCategory().getCategoryType().getDisplayName(),
+				    player.getCategory().getCategoryType().getEligibility(),
                                     player.getCategory().isDoubles()
                             ),
                             null
@@ -181,7 +177,7 @@ public class TeamServiceTest {
 
     @Test
     void generate_forDoubles_returnsExpected() {
-        Category category = CategoryTestBuilder.aCategory().withName(Type.MEN_DOUBLES).build();
+        Category category = CategoryTestBuilder.aCategory().withName(CategoryType.MEN_DOUBLES).build();
 
         for (long i = 1; i <= 16; i++) {
             Player player = PlayerTestBuilder.aPlayer().withId(i).build();
@@ -214,7 +210,7 @@ public class TeamServiceTest {
     @Test
     void generate_forMixed_returnsExpected() {
         Category category = CategoryTestBuilder.aCategory().build();
-        category.setType(Type.MIXED_DOUBLES);
+        category.setCategoryType(CategoryType.MIXED_DOUBLES);
 
         for (long i = 1; i <= 8; i++) {
             Player player = PlayerTestBuilder.aPlayer().withId(i).build();

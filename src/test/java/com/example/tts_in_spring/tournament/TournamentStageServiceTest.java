@@ -2,7 +2,7 @@ package com.example.tts_in_spring.tournament;
 
 import com.example.tts_in_spring.category.Category;
 import com.example.tts_in_spring.category.CategoryTestBuilder;
-import com.example.tts_in_spring.category.Type;
+import com.example.tts_in_spring.category.CategoryType;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.exception.IllegalStageException;
 import com.example.tts_in_spring.notification.NotificationService;
@@ -43,9 +43,9 @@ public class TournamentStageServiceTest {
     @InjectMocks
     private TournamentStageService tournamentStageService;
 
-    Category buildCategoryToValidate(int playerN, int maleN, Type name) {
+    Category buildCategoryToValidate(int playerN, int maleN, CategoryType name) {
         Category category = CategoryTestBuilder.aCategory().build();
-        category.setType(name);
+        category.setCategoryType(name);
 
         for (long i = 1L; i <= maleN; i++) {
             Player player = PlayerTestBuilder.aPlayer().withId(i).build();
@@ -64,11 +64,11 @@ public class TournamentStageServiceTest {
     @Test
     void validate_whenValidAllCategories_returnsValidResponse() {
         Tournament tournament = TournamentTestBuilder.aTournament().build();
-        Category maleSingles = buildCategoryToValidate(4, 4, Type.MEN_SINGLES);
-        Category femaleSingles = buildCategoryToValidate(4, 0, Type.WOMEN_SINGLES);
-        Category maleDoubles = buildCategoryToValidate(8, 8, Type.MEN_DOUBLES);
-        Category femaleDoubles = buildCategoryToValidate(8, 0, Type.WOMEN_DOUBLES);
-        Category mixDoubles = buildCategoryToValidate(16, 8, Type.MIXED_DOUBLES);
+        Category maleSingles = buildCategoryToValidate(4, 4, CategoryType.MEN_SINGLES);
+        Category femaleSingles = buildCategoryToValidate(4, 0, CategoryType.WOMEN_SINGLES);
+        Category maleDoubles = buildCategoryToValidate(8, 8, CategoryType.MEN_DOUBLES);
+        Category femaleDoubles = buildCategoryToValidate(8, 0, CategoryType.WOMEN_DOUBLES);
+        Category mixDoubles = buildCategoryToValidate(16, 8, CategoryType.MIXED_DOUBLES);
         tournament.setCategories(List.of(maleSingles, femaleSingles, maleDoubles, femaleDoubles, mixDoubles));
 
         ValidateResponse response = new ValidateResponse(true, true, true, true);
@@ -81,11 +81,11 @@ public class TournamentStageServiceTest {
     @Test
     void validate_whenInvalidAllCategories_returnsInvalidResponse() {
         Tournament tournament = TournamentTestBuilder.aTournament().build();
-        Category maleSingles = buildCategoryToValidate(9, 9, Type.MEN_SINGLES);
-        Category femaleSingles = buildCategoryToValidate(3, 0,  Type.WOMEN_SINGLES);
-        Category maleDoubles = buildCategoryToValidate(9, 9,  Type.MEN_DOUBLES);
-        Category femaleDoubles = buildCategoryToValidate(6, 0,  Type.WOMEN_DOUBLES);
-        Category mixDoubles = buildCategoryToValidate(18, 8, Type.MIXED_DOUBLES);
+        Category maleSingles = buildCategoryToValidate(9, 9, CategoryType.MEN_SINGLES);
+        Category femaleSingles = buildCategoryToValidate(3, 0,  CategoryType.WOMEN_SINGLES);
+        Category maleDoubles = buildCategoryToValidate(9, 9,  CategoryType.MEN_DOUBLES);
+        Category femaleDoubles = buildCategoryToValidate(6, 0,  CategoryType.WOMEN_DOUBLES);
+        Category mixDoubles = buildCategoryToValidate(18, 8, CategoryType.MIXED_DOUBLES);
         tournament.setCategories(List.of(maleSingles, femaleSingles, maleDoubles, femaleDoubles, mixDoubles));
 
         ValidateResponse response = new ValidateResponse(false, false, false, false);
@@ -98,7 +98,7 @@ public class TournamentStageServiceTest {
     @Test
     void validate_whenValidSingleCategory_returnsValidResponse() {
         Tournament tournament = TournamentTestBuilder.aTournament().build();
-        Category maleSingles = buildCategoryToValidate(9, 9, Type.MEN_SINGLES);
+        Category maleSingles = buildCategoryToValidate(9, 9, CategoryType.MEN_SINGLES);
         tournament.getCategories().add(maleSingles);
 
         ValidateResponse response = new ValidateResponse(true, true, true, true);
@@ -111,7 +111,7 @@ public class TournamentStageServiceTest {
     @Test
     void validate_whenInvalidSingleCategory_returnsInvalidResponse() {
         Tournament tournament = TournamentTestBuilder.aTournament().build();
-        Category mixDoubles = buildCategoryToValidate(18, 8,  Type.MIXED_DOUBLES);
+        Category mixDoubles = buildCategoryToValidate(18, 8,  CategoryType.MIXED_DOUBLES);
         tournament.getCategories().add(mixDoubles);
 
         ValidateResponse response = new ValidateResponse(true, true, true, false);
