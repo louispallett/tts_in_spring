@@ -1,13 +1,13 @@
 package com.example.tts_in_spring.category;
 
 public enum Eligibility {
-	MALE, FEMALE, ANY;
+	MALE, FEMALE, MIXED, OPEN;
 	
 	public boolean accepts(boolean male) {
 		return switch (this) {
 			case MALE -> male;
 			case FEMALE -> !male;
-			case ANY -> true;
+			case MIXED, OPEN -> true;
 		};
 	}
 }

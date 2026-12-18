@@ -8,7 +8,9 @@ public enum Type {
     WOMEN_SINGLES("Women's Singles", false, Eligibility.FEMALE),
     MEN_DOUBLES("Men's Doubles", true, Eligibility.MALE),
     WOMEN_DOUBLES("Women's Doubles", true, Eligibility.FEMALE),
-    MIXED_DOUBLES("Mixed Doubles", true, Eligibility.ANY);
+    MIXED_DOUBLES("Mixed Doubles", true, Eligibility.MIXED),
+    OPEN_SINGLES("Open Singles", false, Eligibility.OPEN),
+    OPEN_DOUBLES("Open Doubles", true, Eligibility.OPEN);
 
     private final String displayName;
     private final boolean doubles;
