@@ -39,8 +39,6 @@ public class CategoryService {
     public CategoryResponse getById(Long id, Long userId) {
         Category category = categoryFinder.getCategoryOrThrow(id);
 
-        if (userId.equals(category.getTournament().getHost().getId())) return categoryMapper.toResponse(category);
-
         if (categoryFinder.canView(category, userId)) {
             return categoryMapper.toResponse(category);
         }
