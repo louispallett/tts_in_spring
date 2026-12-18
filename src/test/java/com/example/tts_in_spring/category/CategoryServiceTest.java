@@ -3,6 +3,7 @@ package com.example.tts_in_spring.category;
 import com.example.tts_in_spring.category.dto.CategoryRequest;
 import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
+import com.example.tts_in_spring.exception.IllegalStageException;
 import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.player.PlayerTestBuilder;
 import com.example.tts_in_spring.tournament.Stage;
@@ -22,6 +23,7 @@ import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -134,18 +136,60 @@ public class CategoryServiceTest {
     }
 
     @Test
-    void create_rejectsWhenTournamentIsNotStageRegistration() {
-	Tournament tournament = TournamentTestBuilder.aTournament().withStage(Stage.PLAY).build();
+    void create_inRegistrationClosed_checksBothRegistrationStagesAndSaves() {
+        Tournament tournament = TournamentTestBuilder.aTournament().withStage(Stage.REGISTRATION_CLOSED).build();
+        CategoryRequest request = new CategoryRequest(CategoryType.MEN_SINGLES, tournament.getId());
+        Category saved = CategoryTestBuilder.aCategory().withTournament(tournament).build();
+        CategoryResponseLite lite = new CategoryResponseLite(100L, "Mens Singles", Eligibility.MALE, false);
+
+        when(tournamentFinder.getTournamentOrThrow(request.tournamentId())).thenReturn(tournament);
+        when(categoryMapper.toEntity(request)).thenReturn(saved);
+        when(categoryRepository.save(any(Category.class))).thenReturn(saved);
+        when(categoryMapper.toResponseLite(saved)).thenReturn(lite);
+
+        assertThat(categoryService.create(request, tournament.getHost().getId())).isEqualTo(lite);
+        verify(tournamentFinder).assertStageIn(Stage.REGISTRATION_CLOSED, Stage.REGISTRATION, Stage.REGISTRATION_CLOSED);
+    }
+
+    @Test
+    void create_whenStageIsRejected_doesNotSave() {
+        Tournament tournament = TournamentTestBuilder.aTournament().withStage(Stage.DRAW).build();
         CategoryRequest request = new CategoryRequest(CategoryType.MEN_SINGLES, tournament.getId());
 
-        Category saved = CategoryTestBuilder.aCategory().build();
-        CategoryResponseLite lite = new CategoryResponseLite(
-                100L,
-                "Mens Singles",
-		Eligibility.MALE,
-                false
-        );
+        when(tournamentFinder.getTournamentOrThrow(request.tournamentId())).thenReturn(tournament);
+        doThrow(new IllegalStageException("Invalid stage"))
+                .when(tournamentFinder).assertStageIn(Stage.DRAW, Stage.REGISTRATION, Stage.REGISTRATION_CLOSED);
 
-	verify(categoryRepository, never()).save(any());
+        assertThatThrownBy(() -> categoryService.create(request, tournament.getHost().getId()))
+                .isInstanceOf(IllegalStageException.class);
+        verify(categoryRepository, never()).save(any());
+    }
+
+    @Test
+    void delete_inRegistrationClosed_checksBothRegistrationStagesAndDeletes() {
+        Tournament tournament = TournamentTestBuilder.aTournament().withStage(Stage.REGISTRATION_CLOSED).build();
+        Category category = CategoryTestBuilder.aCategory().withTournament(tournament).build();
+
+        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+        when(categoryRepository.countByTournamentId(tournament.getId())).thenReturn(2L);
+
+        categoryService.delete(category.getId(), tournament.getHost().getId());
+
+        verify(tournamentFinder).assertStageIn(Stage.REGISTRATION_CLOSED, Stage.REGISTRATION, Stage.REGISTRATION_CLOSED);
+        verify(categoryRepository).delete(category);
+    }
+
+    @Test
+    void delete_whenStageIsRejected_doesNotDelete() {
+        Tournament tournament = TournamentTestBuilder.aTournament().withStage(Stage.DRAW).build();
+        Category category = CategoryTestBuilder.aCategory().withTournament(tournament).build();
+
+        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+        doThrow(new IllegalStageException("Invalid stage"))
+                .when(tournamentFinder).assertStageIn(Stage.DRAW, Stage.REGISTRATION, Stage.REGISTRATION_CLOSED);
+
+        assertThatThrownBy(() -> categoryService.delete(category.getId(), tournament.getHost().getId()))
+                .isInstanceOf(IllegalStageException.class);
+        verify(categoryRepository, never()).delete(any());
     }
 }

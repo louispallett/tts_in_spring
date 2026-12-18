@@ -2,8 +2,11 @@ package com.example.tts_in_spring.tournament;
 
 import com.example.tts_in_spring.exception.ResourceNotFoundException;
 import com.example.tts_in_spring.exception.ForbiddenException;
+import com.example.tts_in_spring.exception.IllegalStageException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -80,5 +83,25 @@ public class TournamentFinderTest {
         when(tournamentRepository.findByCode("brooklyn_k3x9a0q2m7pz")).thenReturn(Optional.of(tournament));
 
         assertThat(tournamentFinder.getTournamentByCodeOrThrow("  Brooklyn_K3X9A0Q2M7PZ ")).isEqualTo(tournament);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Stage.class, names = {"REGISTRATION", "REGISTRATION_CLOSED"})
+    void assertStageIn_whenStageIsAllowed_doesNotThrow(Stage stage) {
+        assertThatCode(() -> tournamentFinder.assertStageIn(stage, Stage.REGISTRATION, Stage.REGISTRATION_CLOSED))
+                .doesNotThrowAnyException();
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Stage.class, names = {"REGISTRATION", "REGISTRATION_CLOSED"}, mode = EnumSource.Mode.EXCLUDE)
+    void assertStageIn_whenStageIsNotAllowed_throwsIllegalStage(Stage stage) {
+        assertThatThrownBy(() -> tournamentFinder.assertStageIn(stage, Stage.REGISTRATION, Stage.REGISTRATION_CLOSED))
+                .isInstanceOf(IllegalStageException.class);
+    }
+
+    @Test
+    void assertStageIn_withNoAllowedStages_throwsIllegalStage() {
+        assertThatThrownBy(() -> tournamentFinder.assertStageIn(Stage.REGISTRATION))
+                .isInstanceOf(IllegalStageException.class);
     }
 }
