@@ -26,7 +26,7 @@ public class Category extends Base {
     @Column(nullable = false)
     private Type name;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tournament_id", nullable = false)
     private Tournament tournament;
 
