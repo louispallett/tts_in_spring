@@ -19,7 +19,7 @@ public class PlayerFinder {
                 .orElseThrow(() -> new ResourceNotFoundException("Player " + id + " not found"));
     }
 
-    public Optional<Player> getByCategoryIdAndUserId(Long userId, Long categoryId) {
+    public Optional<Player> getByUserIdAndCategoryId(Long userId, Long categoryId) {
         return playerRepository.findByUserIdAndCategoryId(userId, categoryId);
     }
 

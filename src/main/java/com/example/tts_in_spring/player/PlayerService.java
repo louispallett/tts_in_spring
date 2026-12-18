@@ -69,7 +69,7 @@ public class PlayerService {
     public Player create(@Valid PlayerRequest request, Long tournamentId, Long userId) {
         User user = userFinder.getUserOrThrow(userId);
         Category category = categoryFinder.getCategoryByTournamentIdAndNameOrThrow(tournamentId, request.name());
-	Optional<Player> playerExists = playerFinder.getByCategoryIdAndUserId(category.getId(), userId);
+	Optional<Player> playerExists = playerFinder.getByUserIdAndCategoryId(userId, category.getId());
 
         if (playerExists.isPresent())
             throw new ConflictException(
