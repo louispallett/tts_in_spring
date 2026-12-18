@@ -9,8 +9,10 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring", uses = {PlayerMapper.class})
 public interface CategoryMapper {
+    @Mapping(target = "eligibility", source = "name.eligibility")
     CategoryResponse toResponse(Category category);
 
+    @Mapping(target = "eligibility", source = "name.eligibility")
     CategoryResponseLite toResponseLite(Category category);
 
     default String map(Type type) {

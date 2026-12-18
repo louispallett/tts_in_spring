@@ -12,6 +12,7 @@ import java.util.Optional;
 public interface PlayerRepository extends JpaRepository<Player, Long> {
     Optional<Player> findByUserIdAndCategoryId(Long userId, Long categoryId);
     boolean existsByUserIdAndCategory_TournamentId(Long userId, Long tournamentId);
+    boolean existsByUserIdAndCategory_TournamentIdAndMaleNot(Long userId, Long tournamentId, boolean male);
     List<Player> findByUserIdAndCategory_Tournament_Stage(Long userId, Stage stage);
     @Query("""
         select distinct t

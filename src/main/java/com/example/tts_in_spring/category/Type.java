@@ -4,18 +4,23 @@ import lombok.Getter;
 
 @Getter
 public enum Type {
-    MEN_SINGLES("Men's Singles", false),
-    WOMEN_SINGLES("Women's Singles", false),
-    MEN_DOUBLES("Men's Doubles", true),
-    WOMEN_DOUBLES("Women's Doubles", true),
-    MIXED_DOUBLES("Mixed Doubles", true);
+    MEN_SINGLES("Men's Singles", false, Eligibility.MALE),
+    WOMEN_SINGLES("Women's Singles", false, Eligibility.FEMALE),
+    MEN_DOUBLES("Men's Doubles", true, Eligibility.MALE),
+    WOMEN_DOUBLES("Women's Doubles", true, Eligibility.FEMALE),
+    MIXED_DOUBLES("Mixed Doubles", true, Eligibility.ANY);
 
     private final String displayName;
     private final boolean doubles;
+    private final Eligibility eligibility;
 
-    Type(String displayName, boolean doubles) {
+    Type(String displayName, boolean doubles, Eligibility eligibility) {
         this.displayName = displayName;
-	    this.doubles = doubles;
+	this.doubles = doubles;
+	this.eligibility = eligibility;
     }
 
+    public boolean accepts (boolean male) {
+	    return eligibility.accepts(male);
+    }
 }

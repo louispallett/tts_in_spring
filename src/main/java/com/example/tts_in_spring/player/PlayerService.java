@@ -7,6 +7,7 @@ import com.example.tts_in_spring.emailer.EmailerService;
 import com.example.tts_in_spring.emailer.dto.EmailRequest;
 import com.example.tts_in_spring.emailer.dto.GenericHostEmail;
 import com.example.tts_in_spring.exception.ConflictException;
+import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.notification.NotificationService;
 import com.example.tts_in_spring.observer.ObserverFinder;
@@ -69,6 +70,13 @@ public class PlayerService {
     public Player create(@Valid PlayerRequest request, Long tournamentId, Long userId) {
         User user = userFinder.getUserOrThrow(userId);
         Category category = categoryFinder.getCategoryByTournamentIdAndNameOrThrow(tournamentId, request.name());
+
+	if (!category.getName().accepts(request.male())) {
+		throw new GenericBadRequestException(
+			"You cannot join " + category.getName().getDisplayName()
+		);
+	}
+
 	Optional<Player> playerExists = playerFinder.getByUserIdAndCategoryId(userId, category.getId());
 
         if (playerExists.isPresent())
@@ -107,6 +115,12 @@ public class PlayerService {
         if (observerFinder.isObserver(userId, tournament.getId())) {
             throw new ConflictException("You are already an observer in this tournament");
         }
+
+	// If user has already signed up and is now joining more categories, this makes sure that they are not joining 
+	// incompatible categories - i.e. originally joined MEN_SINGLES and now attempt to join WOMEN_DOUBLES
+	if (playerFinder.hasDifferentGenderInTournament(userId, tournament.getId(), request.male())) {
+		throw new ConflictException("Gender must match your other categories in this tournament");
+	}
 
         if(tournament.isShowMobile()) {
             tournamentContactService.create(new TournamentContactRequest(

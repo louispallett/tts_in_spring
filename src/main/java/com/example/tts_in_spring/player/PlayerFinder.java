@@ -31,6 +31,10 @@ public class PlayerFinder {
         return playerRepository.existsByUserIdAndCategory_TournamentId(userId, tournamentId);
     }
 
+    public boolean hasDifferentGenderInTournament(Long userId, Long tournamentId, boolean male) {
+	    return playerRepository.existsByUserIdAndCategory_TournamentIdAndMaleNot(userId, tournamentId, male);
+    }
+
     public void assertHost(Player player, Long userId) {
         if (!player.getCategory().getTournament().getHost().getId().equals(userId)) {
             throw new ForbiddenException(
