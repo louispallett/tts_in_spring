@@ -5,10 +5,12 @@ import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.exception.IllegalStageException;
 import com.example.tts_in_spring.player.Player;
+import com.example.tts_in_spring.player.PlayerFinder;
 import com.example.tts_in_spring.player.PlayerTestBuilder;
 import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.TournamentFinder;
 import com.example.tts_in_spring.tournament.TournamentTestBuilder;
+import com.example.tts_in_spring.tournament_contact.TournamentContactService;
 import com.example.tts_in_spring.user.UserTestBuilder;
 import com.example.tts_in_spring.tournament.dto.TournamentResponseLite;
 import com.example.tts_in_spring.tournament.Tournament;
@@ -40,6 +42,12 @@ public class CategoryServiceTest {
 
     @Mock
     private TournamentFinder tournamentFinder;
+
+    @Mock
+    private PlayerFinder playerFinder;
+
+    @Mock
+    private TournamentContactService tournamentContactService;
 
     @InjectMocks
     private CategoryService categoryService;
@@ -191,5 +199,45 @@ public class CategoryServiceTest {
         assertThatThrownBy(() -> categoryService.delete(category.getId(), tournament.getHost().getId()))
                 .isInstanceOf(IllegalStageException.class);
         verify(categoryRepository, never()).delete(any());
+        verify(tournamentContactService, never()).deleteAllByTournamentAndUsers(any(), any());
+    }
+
+    @Test
+    void delete_removesContactsOnlyForUsersWithNoOtherCategoryInTournament() {
+        Tournament tournament = TournamentTestBuilder.aTournament().withStage(Stage.REGISTRATION).build();
+        Category category = CategoryTestBuilder.aCategory().withTournament(tournament).build();
+        User onlyThisCategory = UserTestBuilder.aUser().withId(11L).build();
+        User alsoInAnotherCategory = UserTestBuilder.aUser().withId(12L).build();
+        category.setPlayers(List.of(
+                PlayerTestBuilder.aPlayer().withUser(onlyThisCategory).withCategory(category).build(),
+                PlayerTestBuilder.aPlayer().withUser(alsoInAnotherCategory).withCategory(category).build()
+        ));
+
+        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+        when(categoryRepository.countByTournamentId(tournament.getId())).thenReturn(2L);
+        when(playerFinder.isPlayerInOtherCategory(11L, tournament.getId(), category.getId())).thenReturn(false);
+        when(playerFinder.isPlayerInOtherCategory(12L, tournament.getId(), category.getId())).thenReturn(true);
+
+        categoryService.delete(category.getId(), tournament.getHost().getId());
+
+        verify(categoryRepository).delete(category);
+        verify(tournamentContactService).deleteAllByTournamentAndUsers(tournament.getId(), List.of(11L));
+    }
+
+    @Test
+    void delete_whenEveryPlayerIsInAnotherCategory_removesNoContacts() {
+        Tournament tournament = TournamentTestBuilder.aTournament().withStage(Stage.REGISTRATION).build();
+        Category category = CategoryTestBuilder.aCategory().withTournament(tournament).build();
+        User user = UserTestBuilder.aUser().withId(11L).build();
+        category.setPlayers(List.of(PlayerTestBuilder.aPlayer().withUser(user).withCategory(category).build()));
+
+        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+        when(categoryRepository.countByTournamentId(tournament.getId())).thenReturn(2L);
+        when(playerFinder.isPlayerInOtherCategory(11L, tournament.getId(), category.getId())).thenReturn(true);
+
+        categoryService.delete(category.getId(), tournament.getHost().getId());
+
+        verify(categoryRepository).delete(category);
+        verify(tournamentContactService).deleteAllByTournamentAndUsers(tournament.getId(), List.of());
     }
 }

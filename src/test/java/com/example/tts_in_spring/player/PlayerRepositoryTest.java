@@ -109,4 +109,39 @@ class PlayerRepositoryTest {
         assertThat(saved.getParticipants()).isEmpty();
 
     }
+
+    @Test
+    void existsByUserIdAndCategory_TournamentIdAndCategoryIdNot_whenOnlyInExcludedCategory_returnsFalse() {
+        Player player = new Player();
+        player.setMale(true);
+        player.setUser(user);
+        player.setCategory(category);
+        playerRepository.save(player);
+
+        Long tournamentId = category.getTournament().getId();
+
+        assertThat(playerRepository.existsByUserIdAndCategory_TournamentIdAndCategoryIdNot(
+                user.getId(), tournamentId, category.getId())).isFalse();
+    }
+
+    @Test
+    void existsByUserIdAndCategory_TournamentIdAndCategoryIdNot_whenAlsoInAnotherCategory_returnsTrue() {
+        Category doubles = new Category();
+        doubles.setCategoryType(CategoryType.MEN_DOUBLES);
+        doubles.setTournament(category.getTournament());
+        categoryRepository.save(doubles);
+
+        for (Category c : java.util.List.of(category, doubles)) {
+            Player player = new Player();
+            player.setMale(true);
+            player.setUser(user);
+            player.setCategory(c);
+            playerRepository.save(player);
+        }
+
+        Long tournamentId = category.getTournament().getId();
+
+        assertThat(playerRepository.existsByUserIdAndCategory_TournamentIdAndCategoryIdNot(
+                user.getId(), tournamentId, category.getId())).isTrue();
+    }
 }

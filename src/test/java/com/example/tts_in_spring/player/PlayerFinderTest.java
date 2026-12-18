@@ -53,4 +53,11 @@ public class PlayerFinderTest {
         assertThatThrownBy(() -> playerFinder.assertHost(PlayerTestBuilder.aPlayer().build(), 3L))
                 .isInstanceOf(ForbiddenException.class);
     }
+
+    @Test
+    void isPlayerInOtherCategory_delegatesToRepositoryWithExcludedCategory() {
+        when(playerRepository.existsByUserIdAndCategory_TournamentIdAndCategoryIdNot(1L, 2L, 3L)).thenReturn(true);
+
+        assertThat(playerFinder.isPlayerInOtherCategory(1L, 2L, 3L)).isTrue();
+    }
 }
