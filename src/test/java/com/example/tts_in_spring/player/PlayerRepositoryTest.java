@@ -53,7 +53,7 @@ class PlayerRepositoryTest {
         tournament.setShowMobile(true);
 
         category = new Category();
-        category.setName(Type.MEN_SINGLES);
+        category.setType(Type.MEN_SINGLES);
         category.setTournament(tournament);
 
         userRepository.save(user);

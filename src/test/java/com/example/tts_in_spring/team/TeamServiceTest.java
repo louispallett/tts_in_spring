@@ -170,8 +170,8 @@ public class TeamServiceTest {
                             null,
                             new CategoryResponseLite(
                                     player.getCategory().getId(),
-                                    player.getCategory().getName().getDisplayName(),
-				    player.getCategory().getName().getEligibility(),
+                                    player.getCategory().getType().getDisplayName(),
+				    player.getCategory().getType().getEligibility(),
                                     player.getCategory().isDoubles()
                             ),
                             null
@@ -214,7 +214,7 @@ public class TeamServiceTest {
     @Test
     void generate_forMixed_returnsExpected() {
         Category category = CategoryTestBuilder.aCategory().build();
-        category.setName(Type.MIXED_DOUBLES);
+        category.setType(Type.MIXED_DOUBLES);
 
         for (long i = 1; i <= 8; i++) {
             Player player = PlayerTestBuilder.aPlayer().withId(i).build();

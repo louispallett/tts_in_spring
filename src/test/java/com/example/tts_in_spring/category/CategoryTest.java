@@ -20,10 +20,10 @@ public class CategoryTest {
         Category category = new Category();
         Tournament tournament = new Tournament();
 
-        category.setName(Type.MEN_SINGLES);
+        category.setType(Type.MEN_SINGLES);
         category.setTournament(tournament);
 
-        assertThat(category.getName()).isEqualTo(Type.MEN_SINGLES);
+        assertThat(category.getType()).isEqualTo(Type.MEN_SINGLES);
         assertThat(category.isDoubles()).isFalse();
         assertThat(category.getTournament()).isSameAs(tournament);
     }

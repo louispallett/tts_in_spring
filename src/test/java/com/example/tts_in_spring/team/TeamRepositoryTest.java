@@ -49,7 +49,7 @@ public class TeamRepositoryTest {
         tournamentRepository.save(tournament);
 
         category = new Category();
-        category.setName(Type.MEN_DOUBLES);
+        category.setType(Type.MEN_DOUBLES);
         category.setTournament(tournament);
         categoryRepository.save(category);
     }

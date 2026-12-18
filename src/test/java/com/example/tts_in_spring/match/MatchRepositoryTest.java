@@ -48,7 +48,7 @@ class MatchRepositoryTest {
         tournamentRepository.save(tournament);
 
         category = new Category();
-        category.setName(Type.MEN_SINGLES);
+        category.setType(Type.MEN_SINGLES);
         category.setTournament(tournament);
         categoryRepository.save(category);
     }

@@ -31,7 +31,7 @@ public class CategoryTestBuilder {
     public Category build() {
         Category category = new Category();
         category.setId(id);
-        category.setName(name);
+        category.setType(name);
         category.setTournament(tournament);
 
         return category;
