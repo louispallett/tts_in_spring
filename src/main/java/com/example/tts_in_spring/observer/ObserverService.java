@@ -39,15 +39,9 @@ public class ObserverService {
     @Transactional(readOnly = true)
     public ObserverResponse getObserverById(Long id, Long userId) {
         Observer observer = observerFinder.getObserverOrThrow(id);
+	observerFinder.assertHostOrSelf(observer, userId);
 
-        if (
-                observer.getId().equals(userId) ||
-                        observer.getTournament().getHost().getId().equals(userId)
-        ) {
-            return observerMapper.toResponse(observer);
-        }
-
-        throw new ForbiddenException();
+	return observerMapper.toResponse(observer);
     }
 
     @Transactional
