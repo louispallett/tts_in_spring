@@ -8,13 +8,18 @@ import com.example.tts_in_spring.match.State;
 import com.example.tts_in_spring.notification.NotificationService;
 import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.tournament.dto.TournamentResponseLite;
+import com.example.tts_in_spring.tournament.dto.CategoryValidation;
 import com.example.tts_in_spring.tournament.dto.ValidateResponse;
+import com.example.tts_in_spring.tournament.dto.ValidationProblem;
+import com.example.tts_in_spring.tournament.dto.ValidationRule;
 import com.example.tts_in_spring.tournament_contact.TournamentContactService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -25,55 +30,84 @@ public class TournamentStageService {
     private final NotificationService notificationService;
     private final TournamentContactService tournamentContactService;
 
+    private static final int DOUBLES_MIN_PLAYERS = 8;
+    private static final int SINGLES_MIN_PLAYERS = 4;
+
     @Transactional(readOnly = true)
     public ValidateResponse validate(Long id, Long userId) {
         Tournament tournament = tournamentFinder.getTournamentOrThrow(id);
         tournamentFinder.assertHost(tournament, userId);
 
-        boolean doublesHaveEightPlayers = true;
-        boolean doublesHaveEvenPlayers = true;
-        boolean singlesHaveFourPlayers = true;
-        boolean mixedHasEqualMaleAndFemale = true;
-
-        for (Category category : tournament.getCategories()) {
-            if (category.isDoubles()) {
-                if (category.getPlayers().size() < 8) {
-                    doublesHaveEightPlayers = false;
-                }
-                if (category.getPlayers().size() % 2 != 0) {
-                    doublesHaveEvenPlayers = false;
-                }
-            } else {
-                if (category.getPlayers().size() < 4) {
-                    singlesHaveFourPlayers = false;
-                }
-            }
-            if (category.getCategoryType().equals(CategoryType.MIXED_DOUBLES)) {
-                Long males = category.getPlayers().stream().filter(Player::isMale).count();
-                Long females = category.getPlayers().size() - males;
-
-                if (!males.equals(females)) {
-                    mixedHasEqualMaleAndFemale = false;
-                }
-            }
-        }
+        List<CategoryValidation> categories = tournament.getCategories().stream()
+                .map(TournamentStageService::validateCategory)
+                .toList();
 
         return new ValidateResponse(
-                doublesHaveEightPlayers,
-                doublesHaveEvenPlayers,
-                singlesHaveFourPlayers,
-                mixedHasEqualMaleAndFemale
+                categories.stream().allMatch(CategoryValidation::valid),
+                categories
+        );
+    }
+
+    private static CategoryValidation validateCategory(Category category) {
+        CategoryType type = category.getCategoryType();
+        String name = type.getDisplayName();
+        int players = category.getPlayers().size();
+        int males = (int) category.getPlayers().stream().filter(Player::isMale).count();
+        int females = players - males;
+
+        List<ValidationProblem> problems = new ArrayList<>();
+
+        if (category.isDoubles()) {
+            if (players < DOUBLES_MIN_PLAYERS) {
+                problems.add(new ValidationProblem(
+                        ValidationRule.DOUBLES_MIN_PLAYERS,
+                        name + " has " + players + " players. Doubles categories need at least " + DOUBLES_MIN_PLAYERS + "."
+                ));
+            }
+            if (players % 2 != 0) {
+                problems.add(new ValidationProblem(
+                        ValidationRule.DOUBLES_EVEN_PLAYERS,
+                        name + " has " + players + " players. Doubles categories need an even number of players."
+                ));
+            }
+        } else if (players < SINGLES_MIN_PLAYERS) {
+            problems.add(new ValidationProblem(
+                    ValidationRule.SINGLES_MIN_PLAYERS,
+                    name + " has " + players + " players. Singles categories need at least " + SINGLES_MIN_PLAYERS + "."
+            ));
+        }
+
+        if (type == CategoryType.MIXED_DOUBLES && males != females) {
+            problems.add(new ValidationProblem(
+                    ValidationRule.MIXED_GENDER_BALANCE,
+                    name + " has " + males + " male and " + females + " female players. It needs the same number of each."
+            ));
+        }
+
+        return new CategoryValidation(
+                category.getId(),
+                type,
+                name,
+                players,
+                males,
+                females,
+                problems.isEmpty(),
+                List.copyOf(problems)
         );
     }
 
     private void validateNextTransition(Tournament tournament) {
         switch (tournament.getStage()) {
             case REGISTRATION_CLOSED -> {
-                ValidateResponse expected = new ValidateResponse(true, true, true, true);
                 ValidateResponse response = validate(tournament.getId(), tournament.getHost().getId());
 
-                if (!response.equals(expected)) {
-                    throw new IllegalStageException("Tournament invalid for stage DRAW");
+                if (!response.valid()) {
+                    String failing = response.categories().stream()
+                            .filter(category -> !category.valid())
+                            .map(CategoryValidation::name)
+                            .collect(Collectors.joining(", "));
+
+                    throw new IllegalStageException("Tournament invalid for stage DRAW. Categories with problems: " + failing);
                 }
             }
             case DRAW -> {

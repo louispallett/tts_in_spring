@@ -1,8 +1,8 @@
 package com.example.tts_in_spring.tournament.dto;
 
+import java.util.List;
+
 public record ValidateResponse(
-        boolean doublesHaveEightPlayers,
-        boolean doublesHaveEvenPlayers,
-        boolean singlesHaveFourPlayers,
-        boolean mixedHasEqualMaleAndFemale
+        boolean valid,
+        List<CategoryValidation> categories
 ) {}
