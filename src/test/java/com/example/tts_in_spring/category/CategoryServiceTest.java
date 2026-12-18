@@ -49,6 +49,7 @@ public class CategoryServiceTest {
         return new CategoryResponse(
                 100L,
                 "Mens Singles",
+		Eligibility.MALE,
                 false,
                 new TournamentResponseLite(10L, "Test Tournament", Stage.REGISTRATION, false, Instant.now()),
                 null,
@@ -123,6 +124,7 @@ public class CategoryServiceTest {
         CategoryResponseLite lite = new CategoryResponseLite(
                 100L,
                 "Mens Singles",
+		Eligibility.MALE,
                 false
         );
 
@@ -143,6 +145,7 @@ public class CategoryServiceTest {
         CategoryResponseLite lite = new CategoryResponseLite(
                 100L,
                 "Mens Singles",
+		Eligibility.MALE,
                 false
         );
 

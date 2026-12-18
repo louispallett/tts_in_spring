@@ -2,6 +2,7 @@ package com.example.tts_in_spring.team;
 
 import com.example.tts_in_spring.category.Category;
 import com.example.tts_in_spring.category.CategoryFinder;
+import com.example.tts_in_spring.category.Eligibility;
 import com.example.tts_in_spring.category.Type;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.category.CategoryTestBuilder;
@@ -55,7 +56,7 @@ public class TeamServiceTest {
     private TeamResponse buildTeamResponse() {
         return new TeamResponse(
                 10000L,
-                new CategoryResponseLite(100L, "Mens Singles", false),
+                new CategoryResponseLite(100L, "Mens Singles", Eligibility.MALE, false),
                 null,
                 null
         );
@@ -170,6 +171,7 @@ public class TeamServiceTest {
                             new CategoryResponseLite(
                                     player.getCategory().getId(),
                                     player.getCategory().getName().getDisplayName(),
+				    player.getCategory().getName().getEligibility(),
                                     player.getCategory().isDoubles()
                             ),
                             null

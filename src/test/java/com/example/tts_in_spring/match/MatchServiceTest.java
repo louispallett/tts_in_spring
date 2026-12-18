@@ -1,5 +1,6 @@
 package com.example.tts_in_spring.match;
 
+import com.example.tts_in_spring.category.Eligibility;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.match.dto.*;
@@ -43,7 +44,7 @@ public class MatchServiceTest {
                 State.SCHEDULED,
                 Instant.now(),
                 false,
-                new CategoryResponseLite(100L, "Mens Singles",  false),
+                new CategoryResponseLite(100L, "Mens Singles",  Eligibility.MALE, false),
                 null,
                 new ScoreResponse(10L, Instant.now(), new UserResponseLite(1L, "John", "Doe")),
                 List.of(),

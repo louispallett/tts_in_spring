@@ -1,7 +1,8 @@
 package com.example.tts_in_spring.player;
 
-import com.example.tts_in_spring.category.Type;
 import com.example.tts_in_spring.category.CategoryFinder;
+import com.example.tts_in_spring.category.Eligibility;
+import com.example.tts_in_spring.category.Type;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.player.dto.*;
@@ -54,7 +55,7 @@ public class PlayerServiceTest {
                 0,
                 new UserResponseLite(2L, "John", "Doe"),
                 null,
-                new CategoryResponseLite(100L, "Mens Singles", false),
+                new CategoryResponseLite(100L, "Mens Singles", Eligibility.MALE, false),
                 null
         );
     }
