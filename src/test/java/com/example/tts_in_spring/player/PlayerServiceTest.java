@@ -5,6 +5,7 @@ import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.player.dto.*;
 import com.example.tts_in_spring.tournament.TournamentFinder;
+import com.example.tts_in_spring.tournament_contact.TournamentContactService;
 import com.example.tts_in_spring.user.UserFinder;
 import com.example.tts_in_spring.user.dto.UserResponseLite;
 import org.junit.jupiter.api.Test;
@@ -38,6 +39,9 @@ public class PlayerServiceTest {
 
     @Mock
     private TournamentFinder tournamentFinder;
+
+    @Mock
+    private TournamentContactService tournamentContactService;
 
     @InjectMocks
     private PlayerService playerService;
@@ -180,5 +184,35 @@ public class PlayerServiceTest {
         playerService.delete(player.getId(), player.getCategory().getTournament().getHost().getId());
 
         verify(playerRepository).delete(player);
+    }
+
+    @Test
+    void delete_whenPlayersOnlyCategoryInTournament_removesTheirContact() {
+        Player player = PlayerTestBuilder.aPlayer().build();
+        Long tournamentId = player.getCategory().getTournament().getId();
+        Long playerUserId = player.getUser().getId();
+
+        when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
+        when(playerFinder.isPlayerInOtherCategory(playerUserId, tournamentId, player.getCategory().getId())).thenReturn(false);
+
+        playerService.delete(player.getId(), player.getCategory().getTournament().getHost().getId());
+
+        verify(playerRepository).delete(player);
+        verify(tournamentContactService).deleteAllByTournamentAndUsers(tournamentId, List.of(playerUserId));
+    }
+
+    @Test
+    void delete_whenPlayerIsInAnotherCategory_keepsTheirContact() {
+        Player player = PlayerTestBuilder.aPlayer().build();
+        Long tournamentId = player.getCategory().getTournament().getId();
+        Long playerUserId = player.getUser().getId();
+
+        when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
+        when(playerFinder.isPlayerInOtherCategory(playerUserId, tournamentId, player.getCategory().getId())).thenReturn(true);
+
+        playerService.delete(player.getId(), player.getCategory().getTournament().getHost().getId());
+
+        verify(playerRepository).delete(player);
+        verify(tournamentContactService, never()).deleteAllByTournamentAndUsers(any(), any());
     }
 }
