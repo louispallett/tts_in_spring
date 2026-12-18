@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -99,6 +100,13 @@ public class TournamentContactService {
     @Transactional
     public void deleteAllByTournament(Long tournamentId) {
         tournamentContactRepository.deleteAllByTournamentId(tournamentId);
+    }
+
+    @Transactional
+    public void deleteAllByTournamentAndUsers(Long tournamentId, Collection<Long> userIds) {
+        if (userIds.isEmpty()) return;
+
+        tournamentContactRepository.deleteAllByTournamentIdAndUserIdIn(tournamentId, userIds);
     }
 
     @Transactional

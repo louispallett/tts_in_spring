@@ -31,6 +31,10 @@ public class PlayerFinder {
         return playerRepository.existsByUserIdAndCategory_TournamentId(userId, tournamentId);
     }
 
+    public boolean isPlayerInOtherCategory(Long userId, Long tournamentId, Long excludedCategoryId) {
+        return playerRepository.existsByUserIdAndCategory_TournamentIdAndCategoryIdNot(userId, tournamentId, excludedCategoryId);
+    }
+
     public boolean hasDifferentGenderInTournament(Long userId, Long tournamentId, boolean male) {
 	    return playerRepository.existsByUserIdAndCategory_TournamentIdAndMaleNot(userId, tournamentId, male);
     }
