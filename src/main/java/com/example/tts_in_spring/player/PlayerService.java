@@ -198,6 +198,17 @@ public class PlayerService {
 
         tournamentFinder.assertStage(player.getCategory().getTournament().getStage(), Stage.REGISTRATION_CLOSED);
 
+        Long tournamentId = player.getCategory().getTournament().getId();
+        Long playerUserId = player.getUser().getId();
+
+        // If this is the user's only player entry in the tournament, removing it removes them from the tournament,
+        // so their contact details for it go too.
+        boolean leavingTournament = !playerFinder.isPlayerInOtherCategory(playerUserId, tournamentId, player.getCategory().getId());
+
         playerRepository.delete(player);
+
+        if (leavingTournament) {
+            tournamentContactService.deleteAllByTournamentAndUsers(tournamentId, List.of(playerUserId));
+        }
     }
 }
