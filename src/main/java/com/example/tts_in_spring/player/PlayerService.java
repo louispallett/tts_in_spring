@@ -71,9 +71,9 @@ public class PlayerService {
         User user = userFinder.getUserOrThrow(userId);
         Category category = categoryFinder.getCategoryByTournamentIdAndNameOrThrow(tournamentId, request.name());
 
-	if (!category.getName().accepts(request.male())) {
+	if (!category.getType().accepts(request.male())) {
 		throw new GenericBadRequestException(
-			"You cannot join " + category.getName().getDisplayName()
+			"You cannot join " + category.getType().getDisplayName()
 		);
 	}
 
@@ -83,7 +83,7 @@ public class PlayerService {
             throw new ConflictException(
                     "User " + user.getFirstName()
                             + " " + user.getLastName() + " is already part of category "
-                            + category.getName() + " (" + category.getId() + ")"
+                            + category.getType() + " (" + category.getId() + ")"
             );
 
         Player player = playerMapper.toEntity(request);

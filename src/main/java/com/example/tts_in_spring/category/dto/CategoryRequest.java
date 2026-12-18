@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 
 public record CategoryRequest (
     @NotNull(message = "Category Type is required")
-    Type name,
+    Type type,
     @NotNull(message = "tournamentId must not be null")
     Long tournamentId
 ) {}

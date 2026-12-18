@@ -48,7 +48,7 @@ public class TournamentStageService {
                     singlesHaveFourPlayers = false;
                 }
             }
-            if (category.getName().equals(Type.MIXED_DOUBLES)) {
+            if (category.getType().equals(Type.MIXED_DOUBLES)) {
                 Long males = category.getPlayers().stream().filter(Player::isMale).count();
                 Long females = category.getPlayers().size() - males;
 

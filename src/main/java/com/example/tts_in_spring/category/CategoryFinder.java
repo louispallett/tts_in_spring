@@ -23,16 +23,16 @@ public class CategoryFinder {
     }
 
     public Optional<Category> getCategoryByTournamentIdAndName(Long tournamentId, Type name) {
-	return categoryRepository.findByTournamentIdAndName(tournamentId, name);
+	    return categoryRepository.findByTournamentIdAndType(tournamentId, name);
     }
 
     public Category getCategoryByTournamentIdAndNameOrThrow(Long tournamentId, Type name) {
-	return categoryRepository.findByTournamentIdAndName(tournamentId, name)
+	return categoryRepository.findByTournamentIdAndType(tournamentId, name)
                 .orElseThrow(() -> new ResourceNotFoundException("Category " + name + " not found"));
     }
 
     public boolean existsByTournamentIdAndName(Long tournamentId, Type name) {
-	    return categoryRepository.existsByTournamentIdAndName(tournamentId, name);
+	    return categoryRepository.existsByTournamentIdAndType(tournamentId, name);
     }
 
     public void assertHost(Category category, Long userId) {

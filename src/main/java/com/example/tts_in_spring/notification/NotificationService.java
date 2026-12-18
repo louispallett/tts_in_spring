@@ -96,7 +96,7 @@ public class NotificationService {
     @Transactional
     public void handleJoinTournamentNotification(List<Player> players) {
         String categories = players.stream()
-                .map(player -> player.getCategory().getName().getDisplayName())
+                .map(player -> player.getCategory().getType().getDisplayName())
                 .collect(Collectors.joining(", "));
 
         Tournament tournament = players.getFirst().getCategory().getTournament();
@@ -213,7 +213,7 @@ public class NotificationService {
         User user = userFinder.getUserOrThrow(userId);
         NotificationRequest request = new NotificationRequest(
                 user.getFullName() + " has submitted a score for your "
-                        + match.getCategory().getName().getDisplayName() + " match in the tournament "
+                        + match.getCategory().getType().getDisplayName() + " match in the tournament "
                         + match.getCategory().getTournament().getName(),
                 NotificationType.RESULT_SUBMITTED,
                 match.getCategory().getTournament().getId(),

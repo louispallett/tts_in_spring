@@ -16,7 +16,7 @@ import java.util.List;
 @Entity
 @Table(
 	name = "category", schema = "public",
-	uniqueConstraints = @UniqueConstraint(columnNames = {"tournament_id", "name"})
+	uniqueConstraints = @UniqueConstraint(columnNames = {"tournament_id", "type"})
 )
 @Getter
 @Setter
@@ -24,7 +24,7 @@ import java.util.List;
 public class Category extends Base {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Type name;
+    private Type type;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tournament_id", nullable = false)
@@ -40,6 +40,6 @@ public class Category extends Base {
     private List<Match> matches = new ArrayList<>();
 
     public boolean isDoubles() {
-	    return name.isDoubles();
+	    return type.isDoubles();
     }
 }

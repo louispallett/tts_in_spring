@@ -227,7 +227,7 @@ public class MatchGenerationService {
         if (!category.getMatches().isEmpty())
             throw new ConflictException(
                     "Matches already exist for category "
-                            + category.getName().getDisplayName()
+                            + category.getType().getDisplayName()
                             + " in tournament "
                             + category.getTournament().getName()
             );

@@ -18,8 +18,8 @@ public enum Type {
 
     Type(String displayName, boolean doubles, Eligibility eligibility) {
         this.displayName = displayName;
-	this.doubles = doubles;
-	this.eligibility = eligibility;
+	    this.doubles = doubles;
+	    this.eligibility = eligibility;
     }
 
     public boolean accepts (boolean male) {
