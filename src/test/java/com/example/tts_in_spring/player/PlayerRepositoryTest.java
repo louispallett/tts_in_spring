@@ -3,12 +3,15 @@ package com.example.tts_in_spring.player;
 import com.example.tts_in_spring.category.Category;
 import com.example.tts_in_spring.category.CategoryRepository;
 import com.example.tts_in_spring.category.CategoryType;
+import com.example.tts_in_spring.team.Team;
 import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.user.BuildUser;
 import com.example.tts_in_spring.user.User;
 import com.example.tts_in_spring.tournament.TournamentRepository;
 import com.example.tts_in_spring.user.UserRepository;
+import jakarta.persistence.EntityManager;
+import org.hibernate.Hibernate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +35,9 @@ class PlayerRepositoryTest {
 
     @Autowired
     private CategoryRepository categoryRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private User user;
     private Category category;
@@ -143,5 +149,29 @@ class PlayerRepositoryTest {
 
         assertThat(playerRepository.existsByUserIdAndCategory_TournamentIdAndCategoryIdNot(
                 user.getId(), tournamentId, category.getId())).isTrue();
+    }
+
+    // PlayerMapper.toResponseLite reads player.getTeam().getId() for teamId. That must come from the player's own
+    // team_id column, not a query that loads the team, or a category page would run one query per team.
+    @Test
+    void readingTeamIdFromLoadedPlayer_doesNotLoadTheTeam() {
+        Team team = new Team();
+        team.setCategory(category);
+        entityManager.persist(team);
+
+        Player player = new Player();
+        player.setMale(true);
+        player.setUser(user);
+        player.setCategory(category);
+        player.setTeam(team);
+        playerRepository.save(player);
+
+        entityManager.flush();
+        entityManager.clear();
+
+        Player loaded = playerRepository.findById(player.getId()).orElseThrow();
+
+        assertThat(loaded.getTeam().getId()).isEqualTo(team.getId());
+        assertThat(Hibernate.isInitialized(loaded.getTeam())).isFalse();
     }
 }

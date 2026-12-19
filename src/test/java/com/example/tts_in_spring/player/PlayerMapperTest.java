@@ -2,6 +2,7 @@ package com.example.tts_in_spring.player;
 
 import com.example.tts_in_spring.player.dto.PlayerResponse;
 import com.example.tts_in_spring.player.dto.PlayerResponseLite;
+import com.example.tts_in_spring.team.Team;
 import com.example.tts_in_spring.team.TeamTestBuilder;
 import com.example.tts_in_spring.participant.ParticipantMapper;
 import org.junit.jupiter.api.Test;
@@ -51,5 +52,15 @@ public class PlayerMapperTest {
         assertThat(response.male()).isTrue();
         assertThat(response.seeded()).isFalse();
         assertThat(response.rank()).isEqualTo(0);
+        assertThat(response.teamId()).isNull();
+    }
+
+    @Test
+    void toResponseLite_withTeam_mapsTeamId() {
+        Team team = TeamTestBuilder.aTeam().build();
+
+        PlayerResponseLite response = playerMapper.toResponseLite(PlayerTestBuilder.aPlayer().withTeam(team).build());
+
+        assertThat(response.teamId()).isEqualTo(10000L);
     }
 }

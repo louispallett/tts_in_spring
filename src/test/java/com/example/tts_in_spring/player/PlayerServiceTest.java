@@ -132,7 +132,8 @@ public class PlayerServiceTest {
                 "Player",
                 true,
                 false,
-                1
+                1,
+                null
         );
 
         when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
@@ -160,7 +161,8 @@ public class PlayerServiceTest {
                 "Player",
                 true,
                 true,
-                0
+                0,
+                null
         );
 
         when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
