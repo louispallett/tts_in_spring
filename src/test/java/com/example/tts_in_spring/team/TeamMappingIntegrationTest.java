@@ -49,6 +49,5 @@ public class TeamMappingIntegrationTest {
 
         assertThat(mapped.id()).isEqualTo(1000L);
         assertThat(mapped.male()).isTrue();
-        assertThat(mapped.rank()).isEqualTo(0);
     }
 }

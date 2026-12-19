@@ -1,8 +1,10 @@
 package com.example.tts_in_spring.category;
 
+import com.example.tts_in_spring.category.dto.CategoryHostResponse;
 import com.example.tts_in_spring.category.dto.CategoryRequest;
 import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
+import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.exception.IllegalStageException;
 import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.player.PlayerFinder;
@@ -242,5 +244,32 @@ public class CategoryServiceTest {
 
         verify(categoryRepository).delete(category);
         verify(tournamentContactService).deleteAllByTournamentAndUsers(tournament.getId(), List.of());
+    }
+
+    @Test
+    void getByIdForHost_whenHost_returnsHostResponse() {
+        Category category = CategoryTestBuilder.aCategory().build();
+        Long hostId = category.getTournament().getHost().getId();
+        CategoryHostResponse response = new CategoryHostResponse(
+                100L, CategoryType.MEN_SINGLES, "Men's Singles", Eligibility.MALE, false, null, List.of(), List.of()
+        );
+
+        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+        when(categoryMapper.toHostResponse(category)).thenReturn(response);
+
+        assertThat(categoryService.getByIdForHost(category.getId(), hostId)).isEqualTo(response);
+        verify(categoryFinder).assertHost(category, hostId);
+    }
+
+    @Test
+    void getByIdForHost_whenNotHost_throwsAndDoesNotMap() {
+        Category category = CategoryTestBuilder.aCategory().build();
+
+        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+        doThrow(new ForbiddenException()).when(categoryFinder).assertHost(category, 999L);
+
+        assertThatThrownBy(() -> categoryService.getByIdForHost(category.getId(), 999L))
+                .isInstanceOf(ForbiddenException.class);
+        verify(categoryMapper, never()).toHostResponse(any());
     }
 }

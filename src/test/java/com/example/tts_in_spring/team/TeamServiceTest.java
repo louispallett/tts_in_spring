@@ -6,7 +6,7 @@ import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.player.PlayerMapper;
 import com.example.tts_in_spring.player.PlayerTestBuilder;
-import com.example.tts_in_spring.player.dto.PlayerResponse;
+import com.example.tts_in_spring.player.dto.PlayerHostResponse;
 import com.example.tts_in_spring.team.dto.TeamRequest;
 import com.example.tts_in_spring.team.dto.TeamResponse;
 import com.example.tts_in_spring.team.dto.TeamResponseLite;
@@ -149,10 +149,10 @@ public class TeamServiceTest {
     }
 
     private void playerResponseInvocation() {
-        when(playerMapper.toResponse(any(Player.class)))
+        when(playerMapper.toHostResponse(any(Player.class)))
                 .thenAnswer(invocation -> {
                     Player player = invocation.getArgument(0);
-                    return new PlayerResponse(
+                    return new PlayerHostResponse(
                             player.getId(),
                             "Player",
                             player.isMale(),
@@ -193,16 +193,16 @@ public class TeamServiceTest {
         when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
         playerResponseInvocation();
 
-        List<List<PlayerResponse>> teams = teamService.generate(
+        List<List<PlayerHostResponse>> teams = teamService.generate(
                 category.getId(),
                 category.getTournament().getHost().getId()
         );
 
         assertThat(teams.size()).isEqualTo(16);
-        for (List<PlayerResponse> team : teams) {
+        for (List<PlayerHostResponse> team : teams) {
             assertThat(team.size()).isEqualTo(2);
-            List<PlayerResponse> seeded = team.stream().filter(PlayerResponse::seeded).toList();
-            List<PlayerResponse> nonSeeded = team.stream().filter(p -> !p.seeded()).toList();
+            List<PlayerHostResponse> seeded = team.stream().filter(PlayerHostResponse::seeded).toList();
+            List<PlayerHostResponse> nonSeeded = team.stream().filter(p -> !p.seeded()).toList();
             assertThat(seeded.size()).isEqualTo(1);
             assertThat(nonSeeded.size()).isEqualTo(1);
         }
@@ -237,18 +237,18 @@ public class TeamServiceTest {
         when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
         playerResponseInvocation();
 
-        List<List<PlayerResponse>> teams = teamService.generate(
+        List<List<PlayerHostResponse>> teams = teamService.generate(
                 category.getId(),
                 category.getTournament().getHost().getId()
         );
 
         assertThat(teams.size()).isEqualTo(16);
-        for (List<PlayerResponse> team : teams) {
+        for (List<PlayerHostResponse> team : teams) {
             assertThat(team.size()).isEqualTo(2);
-            List<PlayerResponse> seeded = team.stream().filter(PlayerResponse::seeded).toList();
-            List<PlayerResponse> nonSeeded = team.stream().filter(p -> !p.seeded()).toList();
-            List<PlayerResponse> male = team.stream().filter(PlayerResponse::male).toList();
-            List<PlayerResponse> female = team.stream().filter(p -> !p.male()).toList();
+            List<PlayerHostResponse> seeded = team.stream().filter(PlayerHostResponse::seeded).toList();
+            List<PlayerHostResponse> nonSeeded = team.stream().filter(p -> !p.seeded()).toList();
+            List<PlayerHostResponse> male = team.stream().filter(PlayerHostResponse::male).toList();
+            List<PlayerHostResponse> female = team.stream().filter(p -> !p.male()).toList();
             assertThat(seeded.size()).isEqualTo(1);
             assertThat(nonSeeded.size()).isEqualTo(1);
             assertThat(male.size()).isEqualTo(1);

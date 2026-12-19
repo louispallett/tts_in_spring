@@ -51,8 +51,6 @@ public class PlayerServiceTest {
                 1000L,
                 "Player",
                 false,
-                false,
-                0,
                 new UserResponseLite(2L, "John", "Doe"),
                 null,
                 new CategoryResponseLite(100L, CategoryType.MEN_SINGLES, "Mens Singles", Eligibility.MALE, false),
@@ -127,7 +125,7 @@ public class PlayerServiceTest {
 
         Player updatedPlayer = PlayerTestBuilder.aPlayer().build();
         updatedPlayer.setRank(1);
-        PlayerResponseLite lite = new PlayerResponseLite(
+        PlayerHostResponseLite lite = new PlayerHostResponseLite(
                 1000L,
                 "Player",
                 true,
@@ -138,14 +136,14 @@ public class PlayerServiceTest {
 
         when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
         when(playerRepository.save(any(Player.class))).thenReturn(updatedPlayer);
-        when(playerMapper.toResponseLite(updatedPlayer)).thenReturn(lite);
+        when(playerMapper.toHostResponseLite(updatedPlayer)).thenReturn(lite);
 
-        PlayerResponseLite result = playerService.updateRank(player.getId(), request, player.getCategory().getTournament().getHost().getId());
+        PlayerHostResponseLite result = playerService.updateRank(player.getId(), request, player.getCategory().getTournament().getHost().getId());
         assertThat(result).isEqualTo(lite);
 
         verify(playerMapper).updateRankEntity(request, player);
         verify(playerRepository).save(player);
-        verify(playerMapper).toResponseLite(updatedPlayer);
+        verify(playerMapper).toHostResponseLite(updatedPlayer);
     }
 
     @Test
@@ -156,7 +154,7 @@ public class PlayerServiceTest {
 
         Player updatedPlayer = PlayerTestBuilder.aPlayer().build();
         updatedPlayer.setSeeded(true);
-        PlayerResponseLite lite = new PlayerResponseLite(
+        PlayerHostResponseLite lite = new PlayerHostResponseLite(
                 1000L,
                 "Player",
                 true,
@@ -167,14 +165,14 @@ public class PlayerServiceTest {
 
         when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
         when(playerRepository.save(any(Player.class))).thenReturn(updatedPlayer);
-        when(playerMapper.toResponseLite(updatedPlayer)).thenReturn(lite);
+        when(playerMapper.toHostResponseLite(updatedPlayer)).thenReturn(lite);
 
-        PlayerResponseLite result = playerService.updateSeeded(player.getId(), request, player.getCategory().getTournament().getHost().getId());
+        PlayerHostResponseLite result = playerService.updateSeeded(player.getId(), request, player.getCategory().getTournament().getHost().getId());
         assertThat(result).isEqualTo(lite);
 
         verify(playerMapper).updateSeededEntity(request, player);
         verify(playerRepository).save(player);
-        verify(playerMapper).toResponseLite(updatedPlayer);
+        verify(playerMapper).toHostResponseLite(updatedPlayer);
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.example.tts_in_spring.category;
 
+import com.example.tts_in_spring.category.dto.CategoryHostResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.match.MatchMapperImpl;
 import com.example.tts_in_spring.participant.ParticipantMapperImpl;
@@ -60,7 +61,24 @@ public class CategoryMappingIntegrationTest {
         PlayerResponseLite mapped = response.players().getFirst();
         assertThat(mapped.id()).isEqualTo(1000L);
         assertThat(mapped.male()).isTrue();
-        assertThat(mapped.seeded()).isFalse();
-        assertThat(mapped.rank()).isEqualTo(0);
+    }
+
+    @Test
+    void toHostResponse_withPlayers_includesRankAndSeeded() {
+        Category category = CategoryTestBuilder.aCategory().build();
+        Player player = PlayerTestBuilder.aPlayer().build();
+        player.setSeeded(true);
+        player.setRank(2);
+        category.getPlayers().add(player);
+
+        CategoryHostResponse response = categoryMapper.toHostResponse(category);
+
+        assertThat(response.id()).isEqualTo(100L);
+        assertThat(response.name()).isEqualTo("Men's Singles");
+        assertThat(response.players()).singleElement().satisfies(mapped -> {
+            assertThat(mapped.id()).isEqualTo(1000L);
+            assertThat(mapped.seeded()).isTrue();
+            assertThat(mapped.rank()).isEqualTo(2);
+        });
     }
 }

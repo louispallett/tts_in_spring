@@ -33,8 +33,6 @@ public class PlayerMappingIntegrationTest {
 
         assertThat(response.id()).isEqualTo(1000L);
         assertThat(response.male()).isTrue();
-        assertThat(response.seeded()).isFalse();
-        assertThat(response.rank()).isEqualTo(0);
         assertThat(response.user()).isNotNull();
         assertThat(response.user().id()).isEqualTo(2L);
         assertThat(response.category()).isNotNull();

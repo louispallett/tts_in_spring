@@ -84,7 +84,7 @@ public class ParticipantServiceTest {
     void getAllParticipants_returnsMappedResponse() {
         Participant participant = ParticipantTestBuilder.aParticipant().build();
         ParticipantResponse response = buildParticipantResponse(
-                new PlayerResponseLite(1000L, "Player", true, false, 0, null),
+                new PlayerResponseLite(1000L, "Player", true, null),
                 null
         );
 
@@ -108,7 +108,7 @@ public class ParticipantServiceTest {
         Player player = PlayerTestBuilder.aPlayer().build();
         Participant participant = ParticipantTestBuilder.aParticipant().withPlayer(player).build();
         ParticipantResponse response = buildParticipantResponse(
-                new PlayerResponseLite(player.getId(), "Player", player.isMale(), player.isSeeded(), player.getRank(), null),
+                new PlayerResponseLite(player.getId(), "Player", player.isMale(), null),
                 null
         );
 
@@ -127,7 +127,7 @@ public class ParticipantServiceTest {
         Player player = PlayerTestBuilder.aPlayer().build();
         Participant participant = ParticipantTestBuilder.aParticipant().withPlayer(player).build();
         ParticipantResponse response = buildParticipantResponse(
-                new PlayerResponseLite(player.getId(), "Player", player.isMale(), player.isSeeded(), player.getRank(), null),
+                new PlayerResponseLite(player.getId(), "Player", player.isMale(), null),
                 null
         );
 
