@@ -4,12 +4,16 @@ import com.example.tts_in_spring.category.*;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.player.Player;
+import com.example.tts_in_spring.exception.TeamGenerationException;
 import com.example.tts_in_spring.player.PlayerMapper;
+import com.example.tts_in_spring.player.PlayerService;
+import com.example.tts_in_spring.player.dto.AddTeamRequest;
 import com.example.tts_in_spring.player.PlayerTestBuilder;
 import com.example.tts_in_spring.player.dto.PlayerHostResponse;
 import com.example.tts_in_spring.team.dto.TeamRequest;
 import com.example.tts_in_spring.team.dto.TeamResponse;
 import com.example.tts_in_spring.team.dto.TeamResponseLite;
+import com.example.tts_in_spring.team.dto.TeamsRequest;
 import com.example.tts_in_spring.tournament.TournamentFinder;
 import com.example.tts_in_spring.user.User;
 import com.example.tts_in_spring.user.UserTestBuilder;
@@ -45,6 +49,9 @@ public class TeamServiceTest {
 
     @Mock
     private TournamentFinder tournamentFinder;
+
+    @Mock
+    private PlayerService playerService;
 
     @InjectMocks
     private TeamService teamService;
@@ -254,5 +261,113 @@ public class TeamServiceTest {
             assertThat(male.size()).isEqualTo(1);
             assertThat(female.size()).isEqualTo(1);
         }
+    }
+
+    private Category buildDoublesCategoryWithPlayers(int playerCount) {
+        Category category = CategoryTestBuilder.aCategory().withName(CategoryType.MEN_DOUBLES).build();
+
+        for (long i = 1; i <= playerCount; i++) {
+            category.getPlayers().add(PlayerTestBuilder.aPlayer().withId(i).withCategory(category).build());
+        }
+
+        return category;
+    }
+
+    @Test
+    void save_withValidPairs_createsTeamsAndAssignsPlayers() {
+        Category category = buildDoublesCategoryWithPlayers(4);
+        Long hostId = category.getTournament().getHost().getId();
+
+        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+        when(teamMapper.toEntity(any(TeamRequest.class))).thenAnswer(invocation -> new Team());
+        when(teamRepository.save(any(Team.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(teamRepository.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        List<TeamResponse> result = teamService.save(category.getId(), new TeamsRequest(List.of(List.of(1L, 3L), List.of(2L, 4L))), hostId);
+
+        assertThat(result).hasSize(2);
+        verify(teamRepository, times(2)).save(any(Team.class));
+        for (long playerId = 1; playerId <= 4; playerId++) {
+            verify(playerService).addTeam(eq(playerId), any(AddTeamRequest.class));
+        }
+    }
+
+    @Test
+    void save_whenPlayerIsNotInCategory_throwsAndSavesNothing() {
+        Category category = buildDoublesCategoryWithPlayers(4);
+
+        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+
+        assertThatThrownBy(() -> teamService.save(
+                category.getId(),
+                new TeamsRequest(List.of(List.of(1L, 2L), List.of(3L, 99L))),
+                category.getTournament().getHost().getId()
+        )).isInstanceOf(TeamGenerationException.class).hasMessage("Player 99 is not in this category");
+
+        verify(teamRepository, never()).save(any());
+        verifyNoInteractions(playerService);
+    }
+
+    @Test
+    void save_whenPlayerAppearsTwice_throwsAndSavesNothing() {
+        Category category = buildDoublesCategoryWithPlayers(4);
+
+        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+
+        assertThatThrownBy(() -> teamService.save(
+                category.getId(),
+                new TeamsRequest(List.of(List.of(1L, 2L), List.of(2L, 3L))),
+                category.getTournament().getHost().getId()
+        )).isInstanceOf(TeamGenerationException.class).hasMessage("Player 2 appears in more than one team");
+
+        verify(teamRepository, never()).save(any());
+        verifyNoInteractions(playerService);
+    }
+
+    @Test
+    void save_whenPlayerPairedWithThemselves_throwsAndSavesNothing() {
+        Category category = buildDoublesCategoryWithPlayers(4);
+
+        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+
+        assertThatThrownBy(() -> teamService.save(
+                category.getId(),
+                new TeamsRequest(List.of(List.of(1L, 1L), List.of(2L, 3L))),
+                category.getTournament().getHost().getId()
+        )).isInstanceOf(TeamGenerationException.class).hasMessage("Player 1 appears in more than one team");
+
+        verify(teamRepository, never()).save(any());
+    }
+
+    @Test
+    void save_whenPlayerAlreadyHasTeam_throwsAndSavesNothing() {
+        Category category = buildDoublesCategoryWithPlayers(4);
+        category.getPlayers().get(2).setTeam(TeamTestBuilder.aTeam().withCategory(category).build());
+
+        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+
+        assertThatThrownBy(() -> teamService.save(
+                category.getId(),
+                new TeamsRequest(List.of(List.of(1L, 2L), List.of(3L, 4L))),
+                category.getTournament().getHost().getId()
+        )).isInstanceOf(TeamGenerationException.class).hasMessage("Player 3 is already part of a team");
+
+        verify(teamRepository, never()).save(any());
+        verifyNoInteractions(playerService);
+    }
+
+    @Test
+    void save_withWrongNumberOfTeams_throwsAndSavesNothing() {
+        Category category = buildDoublesCategoryWithPlayers(4);
+
+        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+
+        assertThatThrownBy(() -> teamService.save(
+                category.getId(),
+                new TeamsRequest(List.of(List.of(1L, 2L))),
+                category.getTournament().getHost().getId()
+        )).isInstanceOf(TeamGenerationException.class).hasMessage("Incorrect number of teams");
+
+        verify(teamRepository, never()).save(any());
     }
 }
