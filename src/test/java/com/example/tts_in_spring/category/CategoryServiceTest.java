@@ -107,6 +107,7 @@ public class CategoryServiceTest {
         CategoryResponse response = buildCategoryResponse();
 
         when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+        when(categoryFinder.canView(category, category.getTournament().getHost().getId())).thenReturn(true);
         when(categoryMapper.toResponse(category)).thenReturn(response);
 
         assertThat(categoryService.getById(category.getId(), currentUser.getId())).isEqualTo(response);
@@ -118,6 +119,7 @@ public class CategoryServiceTest {
         CategoryResponse response = buildCategoryResponse();
 
         when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+        when(categoryFinder.canView(category, category.getTournament().getHost().getId())).thenReturn(true);
         when(categoryMapper.toResponse(category)).thenReturn(response);
 
         assertThat(categoryService.getById(category.getId(), category.getTournament().getHost().getId())).isEqualTo(response);
