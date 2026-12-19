@@ -5,5 +5,6 @@ public record PlayerResponseLite(
         String name,
         boolean male,
         boolean seeded,
-        int rank
+        int rank,
+        Long teamId
 ) {}
