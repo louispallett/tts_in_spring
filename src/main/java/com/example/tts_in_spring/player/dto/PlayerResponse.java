@@ -11,8 +11,6 @@ public record PlayerResponse (
         Long id,
         String name,
         Boolean male,
-        Boolean seeded,
-        int rank,
         UserResponseLite user,
         TeamResponseLite team,
         CategoryResponseLite category,

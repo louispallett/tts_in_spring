@@ -9,7 +9,7 @@ import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.player.PlayerMapper;
 import com.example.tts_in_spring.player.PlayerService;
 import com.example.tts_in_spring.player.dto.AddTeamRequest;
-import com.example.tts_in_spring.player.dto.PlayerResponse;
+import com.example.tts_in_spring.player.dto.PlayerHostResponse;
 import com.example.tts_in_spring.team.dto.TeamRequest;
 import com.example.tts_in_spring.team.dto.TeamResponse;
 import com.example.tts_in_spring.team.dto.TeamResponseLite;
@@ -152,7 +152,7 @@ public class TeamService {
         return teams;
     }
 
-    public List<List<PlayerResponse>> generate(Long categoryId, Long userId) {
+    public List<List<PlayerHostResponse>> generate(Long categoryId, Long userId) {
         Category category = categoryFinder.getCategoryOrThrow(categoryId);
         categoryFinder.assertHost(category, userId);
         tournamentFinder.assertStage(category.getTournament().getStage(), Stage.DRAW);
@@ -169,7 +169,7 @@ public class TeamService {
 
         return teams.stream().map(
                 t -> t.stream().map(
-                        playerMapper::toResponse
+                        playerMapper::toHostResponse
                 ).toList()
         ).toList();
     }
@@ -179,15 +179,15 @@ public class TeamService {
         Category category = categoryFinder.getCategoryOrThrow(categoryId);
         categoryFinder.assertHost(category, userId);
         tournamentFinder.assertStage(category.getTournament().getStage(), Stage.DRAW);
-        List<List<PlayerResponse>> teams = request.teams();
+        List<List<PlayerHostResponse>> teams = request.teams();
 
         if (teams.size() != category.getPlayers().size() / 2) throw new TeamGenerationException("Incorrect number of teams");
 
         List<Team> teamsFinal = new ArrayList<>();
 
-        for (List<PlayerResponse> team : teams) {
-            PlayerResponse player1 = getPlayerResponse(categoryId, team.getFirst());
-            PlayerResponse player2 = getPlayerResponse(categoryId, team.getLast());
+        for (List<PlayerHostResponse> team : teams) {
+            PlayerHostResponse player1 = getPlayerResponse(categoryId, team.getFirst());
+            PlayerHostResponse player2 = getPlayerResponse(categoryId, team.getLast());
 
             Team newTeamMapped = teamMapper.toEntity(new TeamRequest(categoryId));
             newTeamMapped.setCategory(category);
@@ -203,7 +203,7 @@ public class TeamService {
         return teamsSaved.stream().map(teamMapper::toResponse).toList();
     }
 
-    private static @NonNull PlayerResponse getPlayerResponse(Long categoryId, PlayerResponse player) {
+    private static @NonNull PlayerHostResponse getPlayerResponse(Long categoryId, PlayerHostResponse player) {
         if (!player.category().id().equals(categoryId))
             throw new TeamGenerationException("CategoryId and Player Category Id do not match!");
         if (player.team() != null)

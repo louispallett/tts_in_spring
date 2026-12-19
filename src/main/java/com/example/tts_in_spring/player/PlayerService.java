@@ -163,25 +163,25 @@ public class PlayerService {
     }
 
     @Transactional
-    public PlayerResponseLite updateRank(Long id, PlayerUpdateRankRequest request, Long userId) {
+    public PlayerHostResponseLite updateRank(Long id, PlayerUpdateRankRequest request, Long userId) {
         Player player = playerFinder.getPlayerOrThrow(id);
         playerFinder.assertHost(player, userId);
 
         playerMapper.updateRankEntity(request, player);
 
         Player savedPlayer = playerRepository.save(player);
-        return playerMapper.toResponseLite(savedPlayer);
+        return playerMapper.toHostResponseLite(savedPlayer);
     }
 
     @Transactional
-    public PlayerResponseLite updateSeeded(Long id, PlayerUpdateSeededRequest request, Long userId) {
+    public PlayerHostResponseLite updateSeeded(Long id, PlayerUpdateSeededRequest request, Long userId) {
         Player player = playerFinder.getPlayerOrThrow(id);
         playerFinder.assertHost(player, userId);
 
         playerMapper.updateSeededEntity(request, player);
 
         Player savedPlayer = playerRepository.save(player);
-        return playerMapper.toResponseLite(savedPlayer);
+        return playerMapper.toHostResponseLite(savedPlayer);
     }
 
     @Transactional

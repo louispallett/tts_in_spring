@@ -52,7 +52,7 @@ public class PlayerController {
     }
 
     @PatchMapping("/{id}/update-rank")
-    public ResponseEntity<PlayerResponseLite> updateRank(
+    public ResponseEntity<PlayerHostResponseLite> updateRank(
             @PathVariable Long id,
             @Valid @RequestBody PlayerUpdateRankRequest request,
             @AuthenticationPrincipal UserPrincipal user
@@ -61,7 +61,7 @@ public class PlayerController {
     }
 
     @PatchMapping("/{id}/update-seeded")
-    public ResponseEntity<PlayerResponseLite> updateSeeded(
+    public ResponseEntity<PlayerHostResponseLite> updateSeeded(
             @PathVariable Long id,
             @Valid @RequestBody PlayerUpdateSeededRequest request,
             @AuthenticationPrincipal UserPrincipal user

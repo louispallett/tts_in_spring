@@ -1,5 +1,6 @@
 package com.example.tts_in_spring.category;
 
+import com.example.tts_in_spring.category.dto.CategoryHostResponse;
 import com.example.tts_in_spring.category.dto.CategoryRequest;
 import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
@@ -44,6 +45,14 @@ public class CategoryService {
         }
 
         throw new ForbiddenException();
+    }
+
+    @Transactional(readOnly = true)
+    public CategoryHostResponse getByIdForHost(Long id, Long userId) {
+        Category category = categoryFinder.getCategoryOrThrow(id);
+        categoryFinder.assertHost(category, userId);
+
+        return categoryMapper.toHostResponse(category);
     }
 
     @Transactional

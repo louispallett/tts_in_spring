@@ -12,8 +12,15 @@ public interface PlayerMapper {
     PlayerResponse toResponse(Player player);
 
     @Mapping(target = "name", source = "user.fullName")
+    PlayerHostResponse toHostResponse(Player player);
+
+    @Mapping(target = "name", source = "user.fullName")
     @Mapping(target = "teamId", source = "team.id")
     PlayerResponseLite toResponseLite(Player player);
+
+    @Mapping(target = "name", source = "user.fullName")
+    @Mapping(target = "teamId", source = "team.id")
+    PlayerHostResponseLite toHostResponseLite(Player player);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "rank", ignore = true)

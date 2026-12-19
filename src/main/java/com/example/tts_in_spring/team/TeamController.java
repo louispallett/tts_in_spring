@@ -1,6 +1,6 @@
 package com.example.tts_in_spring.team;
 
-import com.example.tts_in_spring.player.dto.PlayerResponse;
+import com.example.tts_in_spring.player.dto.PlayerHostResponse;
 import com.example.tts_in_spring.security.UserPrincipal;
 import com.example.tts_in_spring.team.dto.TeamRequest;
 import com.example.tts_in_spring.team.dto.TeamResponse;
@@ -52,7 +52,7 @@ public class TeamController {
     }
 
     @PostMapping("/{categoryId}/generate")
-    public ResponseEntity<List<List<PlayerResponse>>> generate(
+    public ResponseEntity<List<List<PlayerHostResponse>>> generate(
             @PathVariable Long categoryId,
             @AuthenticationPrincipal UserPrincipal user
     ) {

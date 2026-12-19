@@ -1,5 +1,6 @@
 package com.example.tts_in_spring.category;
 
+import com.example.tts_in_spring.category.dto.CategoryHostResponse;
 import com.example.tts_in_spring.category.dto.CategoryRequest;
 import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
@@ -32,6 +33,14 @@ public class CategoryController {
             @AuthenticationPrincipal UserPrincipal user
     ) {
         return ResponseEntity.ok(categoryService.getById(id, user.userId()));
+    }
+
+    @GetMapping("/{id}/host")
+    public ResponseEntity<CategoryHostResponse> getByIdForHost(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserPrincipal user
+    ) {
+        return ResponseEntity.ok(categoryService.getByIdForHost(id, user.userId()));
     }
 
     @PostMapping
