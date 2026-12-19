@@ -19,7 +19,6 @@ import com.example.tts_in_spring.tournament.TournamentFinder;
 import com.example.tts_in_spring.user.User;
 import com.example.tts_in_spring.user.UserFinder;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -179,36 +178,56 @@ public class TeamService {
         Category category = categoryFinder.getCategoryOrThrow(categoryId);
         categoryFinder.assertHost(category, userId);
         tournamentFinder.assertStage(category.getTournament().getStage(), Stage.DRAW);
-        List<List<PlayerHostResponse>> teams = request.teams();
+        List<List<Long>> teams = request.teams();
 
         if (teams.size() != category.getPlayers().size() / 2) throw new TeamGenerationException("Incorrect number of teams");
 
+        // Players come from the category as stored, never from the request, so a host can only pair this
+        // category's players. Every pair is checked before anything is written.
+        Map<Long, Player> categoryPlayers = new HashMap<>();
+        for (Player player : category.getPlayers()) {
+            categoryPlayers.put(player.getId(), player);
+        }
+
+        Set<Long> seen = new HashSet<>();
+        List<List<Player>> pairs = new ArrayList<>();
+
+        for (List<Long> team : teams) {
+            List<Player> pair = new ArrayList<>();
+
+            for (Long playerId : team) {
+                if (!seen.add(playerId))
+                    throw new TeamGenerationException("Player " + playerId + " appears in more than one team");
+
+                Player player = categoryPlayers.get(playerId);
+
+                if (player == null)
+                    throw new TeamGenerationException("Player " + playerId + " is not in this category");
+                if (player.getTeam() != null)
+                    throw new TeamGenerationException("Player " + playerId + " is already part of a team");
+
+                pair.add(player);
+            }
+
+            pairs.add(pair);
+        }
+
         List<Team> teamsFinal = new ArrayList<>();
 
-        for (List<PlayerHostResponse> team : teams) {
-            PlayerHostResponse player1 = getPlayerResponse(categoryId, team.getFirst());
-            PlayerHostResponse player2 = getPlayerResponse(categoryId, team.getLast());
-
+        for (List<Player> pair : pairs) {
             Team newTeamMapped = teamMapper.toEntity(new TeamRequest(categoryId));
             newTeamMapped.setCategory(category);
             teamsFinal.add(newTeamMapped);
             Team newTeam = teamRepository.save(newTeamMapped);
 
-            playerService.addTeam(player1.id(), new AddTeamRequest(newTeam));
-            playerService.addTeam(player2.id(), new AddTeamRequest(newTeam));
+            for (Player player : pair) {
+                playerService.addTeam(player.getId(), new AddTeamRequest(newTeam));
+            }
         }
 
         List<Team> teamsSaved = teamRepository.saveAll(teamsFinal);
 
         return teamsSaved.stream().map(teamMapper::toResponse).toList();
-    }
-
-    private static @NonNull PlayerHostResponse getPlayerResponse(Long categoryId, PlayerHostResponse player) {
-        if (!player.category().id().equals(categoryId))
-            throw new TeamGenerationException("CategoryId and Player Category Id do not match!");
-        if (player.team() != null)
-            throw new TeamGenerationException("Player " + player.id() + " is already part of a team");
-        return player;
     }
 
     @Transactional
