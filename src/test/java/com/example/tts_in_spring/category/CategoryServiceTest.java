@@ -61,7 +61,6 @@ public class CategoryServiceTest {
                 false,
                 new TournamentResponseLite(10L, "Test Tournament", Stage.REGISTRATION, false, Instant.now()),
                 null,
-                null,
                 null
         );
     }

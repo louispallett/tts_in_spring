@@ -2,13 +2,10 @@ package com.example.tts_in_spring.category;
 
 import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.match.MatchMapperImpl;
-import com.example.tts_in_spring.match.MatchTestBuilder;
 import com.example.tts_in_spring.participant.ParticipantMapperImpl;
 import com.example.tts_in_spring.player.PlayerMapperImpl;
 import com.example.tts_in_spring.player.PlayerTestBuilder;
-import com.example.tts_in_spring.match.dto.MatchResponseLite;
 import com.example.tts_in_spring.player.dto.PlayerResponseLite;
-import com.example.tts_in_spring.match.Match;
 import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.team.TeamMapperImpl;
 import org.junit.jupiter.api.Test;
@@ -65,19 +62,5 @@ public class CategoryMappingIntegrationTest {
         assertThat(mapped.male()).isTrue();
         assertThat(mapped.seeded()).isFalse();
         assertThat(mapped.rank()).isEqualTo(0);
-    }
-
-    @Test
-    void toResponse_withMatches_mapsFullChain() {
-        Category category = CategoryTestBuilder.aCategory().build();
-        Match match = MatchTestBuilder.aMatch().build();
-        category.getMatches().add(match);
-
-        CategoryResponse response = categoryMapper.toResponse(category);
-
-        assertThat(response.matches()).hasSize(1);
-
-        MatchResponseLite mapped = response.matches().getFirst();
-        assertThat(mapped.id()).isEqualTo(100000L);
     }
 }
