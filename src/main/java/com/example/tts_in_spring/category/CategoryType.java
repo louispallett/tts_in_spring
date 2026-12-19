@@ -12,6 +12,9 @@ public enum CategoryType {
     OPEN_SINGLES("Open Singles", false, Eligibility.OPEN),
     OPEN_DOUBLES("Open Doubles", true, Eligibility.OPEN);
 
+    private static final int SINGLES_MIN_PLAYERS = 4;
+    private static final int DOUBLES_MIN_PLAYERS = 8;
+
     private final String displayName;
     private final boolean doubles;
     private final Eligibility eligibility;
@@ -24,5 +27,17 @@ public enum CategoryType {
 
     public boolean accepts (boolean male) {
 	    return eligibility.accepts(male);
+    }
+
+    public int minPlayers() {
+        return doubles ? DOUBLES_MIN_PLAYERS : SINGLES_MIN_PLAYERS;
+    }
+
+    public boolean requiresEvenPlayers() {
+        return doubles;
+    }
+
+    public boolean requiresGenderBalance() {
+        return eligibility == Eligibility.MIXED;
     }
 }

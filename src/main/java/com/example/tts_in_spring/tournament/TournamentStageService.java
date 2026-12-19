@@ -30,9 +30,6 @@ public class TournamentStageService {
     private final NotificationService notificationService;
     private final TournamentContactService tournamentContactService;
 
-    private static final int DOUBLES_MIN_PLAYERS = 8;
-    private static final int SINGLES_MIN_PLAYERS = 4;
-
     @Transactional(readOnly = true)
     public ValidateResponse validate(Long id, Long userId) {
         Tournament tournament = tournamentFinder.getTournamentOrThrow(id);
@@ -57,27 +54,22 @@ public class TournamentStageService {
 
         List<ValidationProblem> problems = new ArrayList<>();
 
-        if (category.isDoubles()) {
-            if (players < DOUBLES_MIN_PLAYERS) {
-                problems.add(new ValidationProblem(
-                        ValidationRule.DOUBLES_MIN_PLAYERS,
-                        name + " has " + players + " players. Doubles categories need at least " + DOUBLES_MIN_PLAYERS + "."
-                ));
-            }
-            if (players % 2 != 0) {
-                problems.add(new ValidationProblem(
-                        ValidationRule.DOUBLES_EVEN_PLAYERS,
-                        name + " has " + players + " players. Doubles categories need an even number of players."
-                ));
-            }
-        } else if (players < SINGLES_MIN_PLAYERS) {
+        if (players < type.minPlayers()) {
             problems.add(new ValidationProblem(
-                    ValidationRule.SINGLES_MIN_PLAYERS,
-                    name + " has " + players + " players. Singles categories need at least " + SINGLES_MIN_PLAYERS + "."
+                    type.isDoubles() ? ValidationRule.DOUBLES_MIN_PLAYERS : ValidationRule.SINGLES_MIN_PLAYERS,
+                    name + " has " + players + " players. " + (type.isDoubles() ? "Doubles" : "Singles")
+                            + " categories need at least " + type.minPlayers() + "."
             ));
         }
 
-        if (type == CategoryType.MIXED_DOUBLES && males != females) {
+        if (type.requiresEvenPlayers() && players % 2 != 0) {
+            problems.add(new ValidationProblem(
+                    ValidationRule.DOUBLES_EVEN_PLAYERS,
+                    name + " has " + players + " players. Doubles categories need an even number of players."
+            ));
+        }
+
+        if (type.requiresGenderBalance() && males != females) {
             problems.add(new ValidationProblem(
                     ValidationRule.MIXED_GENDER_BALANCE,
                     name + " has " + males + " male and " + females + " female players. It needs the same number of each."

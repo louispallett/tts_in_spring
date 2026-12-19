@@ -2,7 +2,6 @@ package com.example.tts_in_spring.team;
 
 import com.example.tts_in_spring.category.Category;
 import com.example.tts_in_spring.category.CategoryFinder;
-import com.example.tts_in_spring.category.Eligibility;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.exception.TeamGenerationException;
@@ -162,7 +161,7 @@ public class TeamService {
 
         List<List<Player>> teams;
 
-        if (category.getCategoryType().getEligibility().equals(Eligibility.MIXED)) {
+        if (category.getCategoryType().requiresGenderBalance()) {
             teams = generateMixed(category.getPlayers());
         } else {
             teams = generateDoubles(category.getPlayers());
