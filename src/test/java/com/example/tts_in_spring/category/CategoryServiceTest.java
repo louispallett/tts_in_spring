@@ -55,8 +55,9 @@ public class CategoryServiceTest {
     private CategoryResponse buildCategoryResponse() {
         return new CategoryResponse(
                 100L,
+                CategoryType.MEN_SINGLES,
                 "Mens Singles",
-		Eligibility.MALE,
+		        Eligibility.MALE,
                 false,
                 new TournamentResponseLite(10L, "Test Tournament", Stage.REGISTRATION, false, Instant.now()),
                 null,
@@ -132,8 +133,9 @@ public class CategoryServiceTest {
         Category saved = CategoryTestBuilder.aCategory().build();
         CategoryResponseLite lite = new CategoryResponseLite(
                 100L,
+                CategoryType.MEN_SINGLES,
                 "Mens Singles",
-		Eligibility.MALE,
+		        Eligibility.MALE,
                 false
         );
 
@@ -150,7 +152,7 @@ public class CategoryServiceTest {
         Tournament tournament = TournamentTestBuilder.aTournament().withStage(Stage.REGISTRATION_CLOSED).build();
         CategoryRequest request = new CategoryRequest(CategoryType.MEN_SINGLES, tournament.getId());
         Category saved = CategoryTestBuilder.aCategory().withTournament(tournament).build();
-        CategoryResponseLite lite = new CategoryResponseLite(100L, "Mens Singles", Eligibility.MALE, false);
+        CategoryResponseLite lite = new CategoryResponseLite(100L, CategoryType.MEN_SINGLES, "Mens Singles", Eligibility.MALE, false);
 
         when(tournamentFinder.getTournamentOrThrow(request.tournamentId())).thenReturn(tournament);
         when(categoryMapper.toEntity(request)).thenReturn(saved);

@@ -55,7 +55,7 @@ public class PlayerServiceTest {
                 0,
                 new UserResponseLite(2L, "John", "Doe"),
                 null,
-                new CategoryResponseLite(100L, "Mens Singles", Eligibility.MALE, false),
+                new CategoryResponseLite(100L, CategoryType.MEN_SINGLES, "Mens Singles", Eligibility.MALE, false),
                 null
         );
     }

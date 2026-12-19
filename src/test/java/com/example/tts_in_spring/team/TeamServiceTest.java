@@ -52,7 +52,7 @@ public class TeamServiceTest {
     private TeamResponse buildTeamResponse() {
         return new TeamResponse(
                 10000L,
-                new CategoryResponseLite(100L, "Mens Singles", Eligibility.MALE, false),
+                new CategoryResponseLite(100L, CategoryType.MEN_SINGLES, "Mens Singles", Eligibility.MALE, false),
                 null,
                 null
         );
@@ -166,8 +166,9 @@ public class TeamServiceTest {
                             null,
                             new CategoryResponseLite(
                                     player.getCategory().getId(),
+                                    player.getCategory().getCategoryType(),
                                     player.getCategory().getCategoryType().getDisplayName(),
-				    player.getCategory().getCategoryType().getEligibility(),
+				                    player.getCategory().getCategoryType().getEligibility(),
                                     player.getCategory().isDoubles()
                             ),
                             null
