@@ -20,6 +20,7 @@ import com.example.tts_in_spring.user.UserTestBuilder;
 import com.example.tts_in_spring.user.dto.UserResponseLite;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -287,6 +288,12 @@ public class TeamServiceTest {
 
         assertThat(result).hasSize(2);
         verify(teamRepository, times(2)).save(any(Team.class));
+
+        ArgumentCaptor<List<Team>> savedTeams = ArgumentCaptor.forClass(List.class);
+        verify(teamRepository).saveAll(savedTeams.capture());
+        verify(teamMapper, times(2)).toResponse(any(Team.class));
+        assertThat(savedTeams.getValue()).extracting(team -> team.getPlayers().stream().map(Player::getId).toList())
+                .containsExactly(List.of(1L, 3L), List.of(2L, 4L));
         for (long playerId = 1; playerId <= 4; playerId++) {
             verify(playerService).addTeam(eq(playerId), any(AddTeamRequest.class));
         }
@@ -369,5 +376,62 @@ public class TeamServiceTest {
         )).isInstanceOf(TeamGenerationException.class).hasMessage("Incorrect number of teams");
 
         verify(teamRepository, never()).save(any());
+    }
+
+    private Category buildMixedCategory() {
+        Category category = CategoryTestBuilder.aCategory().withName(CategoryType.MIXED_DOUBLES).build();
+
+        for (long i = 1; i <= 4; i++) {
+            Player player = PlayerTestBuilder.aPlayer().withId(i).withCategory(category).build();
+            player.setMale(i <= 2); // 1, 2 men; 3, 4 women
+            category.getPlayers().add(player);
+        }
+
+        return category;
+    }
+
+    @Test
+    void save_forMixed_whenPairIsSameGender_throwsAndSavesNothing() {
+        Category category = buildMixedCategory();
+
+        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+
+        assertThatThrownBy(() -> teamService.save(
+                category.getId(),
+                new TeamsRequest(List.of(List.of(1L, 2L), List.of(3L, 4L))),
+                category.getTournament().getHost().getId()
+        )).isInstanceOf(TeamGenerationException.class)
+                .hasMessage("Players 1 and 2 must be one man and one woman for Mixed Doubles");
+
+        verify(teamRepository, never()).save(any());
+        verifyNoInteractions(playerService);
+    }
+
+    @Test
+    void save_forMixed_whenEachPairIsOneManOneWoman_saves() {
+        Category category = buildMixedCategory();
+
+        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+        when(teamMapper.toEntity(any(TeamRequest.class))).thenAnswer(invocation -> new Team());
+        when(teamRepository.save(any(Team.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(teamRepository.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        teamService.save(category.getId(), new TeamsRequest(List.of(List.of(1L, 3L), List.of(4L, 2L))), category.getTournament().getHost().getId());
+
+        verify(teamRepository, times(2)).save(any(Team.class));
+    }
+
+    @Test
+    void save_forNonMixedDoubles_allowsSameGenderPairs() {
+        Category category = buildDoublesCategoryWithPlayers(4);
+
+        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
+        when(teamMapper.toEntity(any(TeamRequest.class))).thenAnswer(invocation -> new Team());
+        when(teamRepository.save(any(Team.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(teamRepository.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        teamService.save(category.getId(), new TeamsRequest(List.of(List.of(1L, 2L), List.of(3L, 4L))), category.getTournament().getHost().getId());
+
+        verify(teamRepository, times(2)).save(any(Team.class));
     }
 }
