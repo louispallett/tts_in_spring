@@ -209,6 +209,12 @@ public class TeamService {
                 pair.add(player);
             }
 
+            if (category.getCategoryType().requiresGenderBalance() && pair.getFirst().isMale() == pair.getLast().isMale())
+                throw new TeamGenerationException(
+                        "Players " + pair.getFirst().getId() + " and " + pair.getLast().getId()
+                                + " must be one man and one woman for " + category.getCategoryType().getDisplayName()
+                );
+
             pairs.add(pair);
         }
 
@@ -217,6 +223,7 @@ public class TeamService {
         for (List<Player> pair : pairs) {
             Team newTeamMapped = teamMapper.toEntity(new TeamRequest(categoryId));
             newTeamMapped.setCategory(category);
+            newTeamMapped.getPlayers().addAll(pair);
             teamsFinal.add(newTeamMapped);
             Team newTeam = teamRepository.save(newTeamMapped);
 
