@@ -1,5 +1,6 @@
 package com.example.tts_in_spring.user;
 
+import com.example.tts_in_spring.category.CategoryLiteMapperImpl;
 import com.example.tts_in_spring.category.CategoryMapperImpl;
 import com.example.tts_in_spring.match.MatchMapperImpl;
 import com.example.tts_in_spring.participant.ParticipantMapperImpl;
@@ -23,7 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
         PlayerMapperImpl.class,
         TeamMapperImpl.class,
         MatchMapperImpl.class,
-        ParticipantMapperImpl.class
+        ParticipantMapperImpl.class,
+        CategoryLiteMapperImpl.class
 })
 class UserMappingIntegrationTest {
     @Autowired

@@ -1,5 +1,9 @@
 package com.example.tts_in_spring.match;
 
+import com.example.tts_in_spring.category.Eligibility;
+import com.example.tts_in_spring.category.CategoryLiteMapper;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.test.util.ReflectionTestUtils;
 import com.example.tts_in_spring.match.dto.MatchResponse;
 import com.example.tts_in_spring.match.dto.MatchResponseLite;
 import com.example.tts_in_spring.participant.ParticipantMapper;
@@ -17,6 +21,12 @@ public class MatchMapperTest {
 
     private final MatchMapper matchMapper = Mappers.getMapper(MatchMapper.class);
 
+    // Mappers.getMapper doesn't inject the mappers this one uses, so the category mapping is wired in by hand.
+    @BeforeEach
+    void setUp() {
+        ReflectionTestUtils.setField(matchMapper, "categoryLiteMapper", Mappers.getMapper(CategoryLiteMapper.class));
+    }
+
     @Test
     void toResponse_mapsAllFields() {
         MatchResponse response = matchMapper.toResponse(MatchTestBuilder.aMatch().build());
@@ -28,6 +38,8 @@ public class MatchMapperTest {
         assertThat(response.qualifyingMatch()).isFalse();
         assertThat(response.category()).isNotNull();
         assertThat(response.category().id()).isEqualTo(100L);
+        assertThat(response.category().name()).isEqualTo("Men's Singles");
+        assertThat(response.category().eligibility()).isEqualTo(Eligibility.MALE);
         assertThat(response.nextMatch()).isNull();
     }
 

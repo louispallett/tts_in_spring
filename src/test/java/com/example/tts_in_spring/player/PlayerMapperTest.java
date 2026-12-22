@@ -1,5 +1,9 @@
 package com.example.tts_in_spring.player;
 
+import com.example.tts_in_spring.category.Eligibility;
+import com.example.tts_in_spring.category.CategoryLiteMapper;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.test.util.ReflectionTestUtils;
 import com.example.tts_in_spring.player_details.dto.PlayerDetailsResponseLite;
 import com.example.tts_in_spring.player_details.dto.PlayerDetailsResponse;
 import com.example.tts_in_spring.player.dto.PlayerHostResponse;
@@ -19,6 +23,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class PlayerMapperTest {
     private final PlayerMapper playerMapper = Mappers.getMapper(PlayerMapper.class);
 
+    // Mappers.getMapper doesn't inject the mappers this one uses, so the category mapping is wired in by hand.
+    @BeforeEach
+    void setUp() {
+        ReflectionTestUtils.setField(playerMapper, "categoryLiteMapper", Mappers.getMapper(CategoryLiteMapper.class));
+    }
+
     @Test
     void toResponse_mapsAllFields() {
         PlayerResponse response = playerMapper.toResponse(PlayerTestBuilder.aPlayer().build());
@@ -29,6 +39,8 @@ public class PlayerMapperTest {
         assertThat(response.playerDetails().user().id()).isEqualTo(2L);
         assertThat(response.category()).isNotNull();
         assertThat(response.category().id()).isEqualTo(100L);
+        assertThat(response.category().name()).isEqualTo("Men's Singles");
+        assertThat(response.category().eligibility()).isEqualTo(Eligibility.MALE);
         assertThat(response.team()).isNull();
     }
 

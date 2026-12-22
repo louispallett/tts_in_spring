@@ -1,5 +1,6 @@
 package com.example.tts_in_spring.match;
 
+import com.example.tts_in_spring.category.CategoryLiteMapperImpl;
 import com.example.tts_in_spring.match.dto.MatchResponse;
 import com.example.tts_in_spring.match.dto.MatchResponseLite;
 import com.example.tts_in_spring.participant.ParticipantMapperImpl;
@@ -19,7 +20,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ExtendWith(SpringExtension.class)
 @Import({
         MatchMapperImpl.class,
-        ParticipantMapperImpl.class
+        ParticipantMapperImpl.class,
+        CategoryLiteMapperImpl.class
 })
 public class MatchMappingIntegrationTest {
     @Autowired

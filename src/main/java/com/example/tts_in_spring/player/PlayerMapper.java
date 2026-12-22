@@ -1,11 +1,12 @@
 package com.example.tts_in_spring.player;
 
+import com.example.tts_in_spring.category.CategoryLiteMapper;
 import com.example.tts_in_spring.player.dto.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {CategoryLiteMapper.class})
 public interface PlayerMapper {
     PlayerResponse toResponse(Player player);
 

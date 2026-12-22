@@ -23,7 +23,8 @@ import static org.assertj.core.api.Assertions.assertThat;
         PlayerMapperImpl.class,
         TeamMapperImpl.class,
         MatchMapperImpl.class,
-        ParticipantMapperImpl.class
+        ParticipantMapperImpl.class,
+        CategoryLiteMapperImpl.class
 })
 public class CategoryMappingIntegrationTest {
     @Autowired

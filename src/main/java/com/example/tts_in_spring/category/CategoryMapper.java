@@ -8,9 +8,9 @@ import com.example.tts_in_spring.player.PlayerMapper;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring", uses = {PlayerMapper.class})
+@Mapper(componentModel = "spring", uses = {PlayerMapper.class, CategoryLiteMapper.class})
 public interface CategoryMapper {
-    // name is the display name of the type (e.g. "Men's Singles"), via map(Type) below
+    // name is the display name of the type (e.g. "Men's Singles"), via CategoryLiteMapper.map(CategoryType)
     @Mapping(target = "name", source = "categoryType")
     @Mapping(target = "eligibility", source = "categoryType.eligibility")
     CategoryResponse toResponse(Category category);
@@ -22,10 +22,6 @@ public interface CategoryMapper {
     @Mapping(target = "name", source = "categoryType")
     @Mapping(target = "eligibility", source = "categoryType.eligibility")
     CategoryResponseLite toResponseLite(Category category);
-
-    default String map(CategoryType categoryType) {
-        return categoryType == null ? null : categoryType.getDisplayName();
-    }
 
     @Mapping(target = "id", ignore = true)
     Category toEntity(CategoryRequest request);

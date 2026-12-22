@@ -1,5 +1,7 @@
 package com.example.tts_in_spring.category;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.test.util.ReflectionTestUtils;
 import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.player.PlayerMapper;
@@ -14,6 +16,12 @@ public class CategoryMapperTest {
     private PlayerMapper playerMapper;
 
     private final CategoryMapper categoryMapper = Mappers.getMapper(CategoryMapper.class);
+
+    // Mappers.getMapper doesn't inject the mappers this one uses, so the category mapping is wired in by hand.
+    @BeforeEach
+    void setUp() {
+        ReflectionTestUtils.setField(categoryMapper, "categoryLiteMapper", Mappers.getMapper(CategoryLiteMapper.class));
+    }
 
     @Test
     void toResponse_mapsAllFields() {
