@@ -60,15 +60,15 @@ public class CategoryMappingIntegrationTest {
 
         PlayerResponseLite mapped = response.players().getFirst();
         assertThat(mapped.id()).isEqualTo(1000L);
-        assertThat(mapped.male()).isTrue();
+        assertThat(mapped.playerDetails().male()).isTrue();
     }
 
     @Test
     void toHostResponse_withPlayers_includesRankAndSeeded() {
         Category category = CategoryTestBuilder.aCategory().build();
         Player player = PlayerTestBuilder.aPlayer().build();
-        player.setSeeded(true);
-        player.setRank(2);
+        player.getPlayerDetails().setSeeded(true);
+        player.getPlayerDetails().setRank(2);
         category.getPlayers().add(player);
 
         CategoryHostResponse response = categoryMapper.toHostResponse(category);
@@ -77,8 +77,8 @@ public class CategoryMappingIntegrationTest {
         assertThat(response.name()).isEqualTo("Men's Singles");
         assertThat(response.players()).singleElement().satisfies(mapped -> {
             assertThat(mapped.id()).isEqualTo(1000L);
-            assertThat(mapped.seeded()).isTrue();
-            assertThat(mapped.rank()).isEqualTo(2);
+            assertThat(mapped.playerDetails().seeded()).isTrue();
+            assertThat(mapped.playerDetails().rank()).isEqualTo(2);
         });
     }
 }

@@ -8,7 +8,6 @@ For id values, use:
 - 9L for non-existent user
  */
 
-import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.tournament.Tournament;
 
 import java.util.ArrayList;
@@ -22,7 +21,6 @@ public class UserTestBuilder {
     private boolean recievesEmails = false;
     private String password = "Hello123!";
     private List<Tournament> tournaments = new ArrayList<>();
-    private List<Player> players = new ArrayList<>();
 
     public static UserTestBuilder aUser() {
         return new UserTestBuilder();
@@ -53,11 +51,6 @@ public class UserTestBuilder {
         return this;
     }
 
-    public UserTestBuilder withPlayers(List<Player> players) {
-        this.players = players;
-        return this;
-    }
-
     public User build() {
         User user = new User();
         user.setId(id);
@@ -67,7 +60,6 @@ public class UserTestBuilder {
         user.setReceivesEmails(recievesEmails);
         user.setPassword(password);
         user.setTournaments(tournaments);
-        user.setPlayers(players);
 
         return user;
     }

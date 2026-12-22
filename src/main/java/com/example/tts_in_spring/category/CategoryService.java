@@ -10,7 +10,7 @@ import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.TournamentFinder;
 import com.example.tts_in_spring.player.PlayerFinder;
-import com.example.tts_in_spring.tournament_contact.TournamentContactService;
+import com.example.tts_in_spring.player_details.PlayerDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,7 +25,7 @@ public class CategoryService {
     private final TournamentFinder tournamentFinder;
     private final CategoryFinder categoryFinder;
     private final PlayerFinder playerFinder;
-    private final TournamentContactService tournamentContactService;
+    private final PlayerDetailsService playerDetailsService;
 
 
     @Transactional(readOnly = true)
@@ -86,14 +86,14 @@ public class CategoryService {
         Long tournamentId = category.getTournament().getId();
 
         // A user whose only player entry in this tournament is in this category leaves the tournament along with it,
-        // so their contact details for it go too.
+        // so their contact details and PlayerDetails for it go too.
         List<Long> leavingUserIds = category.getPlayers().stream()
-                .map(player -> player.getUser().getId())
+                .map(player -> player.getPlayerDetails().getUser().getId())
                 .filter(playerUserId -> !playerFinder.isPlayerInOtherCategory(playerUserId, tournamentId, category.getId()))
                 .toList();
 
         categoryRepository.delete(category);
 
-        tournamentContactService.deleteAllByTournamentAndUsers(tournamentId, leavingUserIds);
+        playerDetailsService.deleteAllByTournamentAndUsers(tournamentId, leavingUserIds);
     }
 }

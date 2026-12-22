@@ -57,7 +57,7 @@ public class TournamentStageServiceTest {
 
         for (long i = maleN + 1; i <= playerN; i++) {
             Player player = PlayerTestBuilder.aPlayer().withId(i).build();
-            player.setMale(false);
+            player.getPlayerDetails().setMale(false);
             category.getPlayers().add(player);
         }
 

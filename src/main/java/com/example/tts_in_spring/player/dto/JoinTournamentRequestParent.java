@@ -12,6 +12,6 @@ public record JoinTournamentRequestParent(
         @NotNull(message = "Male boolean cannot be null") boolean male,
         String mobCode,
         String mobile,
-	@NotEmpty(message = "At least one category must be selected")
-	Set<@NotNull(message = "Category must not be null") CategoryType> categories
+	    @NotEmpty(message = "At least one category must be selected")
+	    Set<@NotNull(message = "Category must not be null") CategoryType> categories
 ) {}

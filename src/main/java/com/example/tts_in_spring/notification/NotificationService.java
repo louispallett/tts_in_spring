@@ -110,7 +110,7 @@ public class NotificationService {
                         null,
                         null
                 ),
-                players.getFirst().getUser()
+                players.getFirst().getPlayerDetails().getUser()
         );
     }
 
@@ -149,7 +149,7 @@ public class NotificationService {
     private List<User> extractUsersFromTournament(Tournament tournament) {
         return tournament.getCategories().stream()
                 .flatMap(category -> category.getPlayers().stream())
-                .map(Player::getUser)
+                .map(player -> player.getPlayerDetails().getUser())
                 .collect(Collectors.toMap(
                         User::getId,
                         Function.identity(),
@@ -224,10 +224,10 @@ public class NotificationService {
         for (Participant participant : match.getParticipants()) {
             if (match.getCategory().isDoubles()) {
                 for (Player player : participant.getTeam().getPlayers()) {
-                    create(request, player.getUser());
+                    create(request, player.getPlayerDetails().getUser());
                 }
             } else {
-                create(request, participant.getPlayer().getUser());
+                create(request, participant.getPlayer().getPlayerDetails().getUser());
             }
         }
     }

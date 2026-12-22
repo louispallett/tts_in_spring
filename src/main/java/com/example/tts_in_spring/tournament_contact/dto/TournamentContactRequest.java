@@ -1,14 +1,12 @@
 package com.example.tts_in_spring.tournament_contact.dto;
 
-import com.example.tts_in_spring.tournament.Tournament;
-import com.example.tts_in_spring.user.User;
+import com.example.tts_in_spring.player_details.PlayerDetails;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 public record TournamentContactRequest(
-        @NotNull Tournament tournament,
-        @NotNull User user,
+        @NotNull PlayerDetails playerDetails,
         @NotBlank(message = "Mobile country code is required")
         @Pattern(regexp = "\\+\\d{1,4}", message = "Mobile code must be in the format +XX or +XXX")
         String mobCode,

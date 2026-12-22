@@ -6,7 +6,6 @@ import com.example.tts_in_spring.exception.IllegalStageException;
 import com.example.tts_in_spring.match.Match;
 import com.example.tts_in_spring.match.State;
 import com.example.tts_in_spring.notification.NotificationService;
-import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.tournament.dto.TournamentResponseLite;
 import com.example.tts_in_spring.tournament.dto.CategoryValidation;
 import com.example.tts_in_spring.tournament.dto.ValidateResponse;
@@ -49,7 +48,7 @@ public class TournamentStageService {
         CategoryType type = category.getCategoryType();
         String name = type.getDisplayName();
         int players = category.getPlayers().size();
-        int males = (int) category.getPlayers().stream().filter(Player::isMale).count();
+        int males = (int) category.getPlayers().stream().filter(p -> p.getPlayerDetails().isMale()).count();
         int females = players - males;
 
         List<ValidationProblem> problems = new ArrayList<>();

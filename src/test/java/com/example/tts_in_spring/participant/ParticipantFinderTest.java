@@ -63,7 +63,7 @@ public class ParticipantFinderTest {
         Player player = PlayerTestBuilder.aPlayer().build();
         Participant participant = ParticipantTestBuilder.aParticipant().withPlayer(player).build();
 
-        assertThat(participantFinder.isParticipant(participant, player.getUser().getId())).isTrue();
+        assertThat(participantFinder.isParticipant(participant, player.getPlayerDetails().getUser().getId())).isTrue();
     }
 
     @Test
@@ -73,7 +73,7 @@ public class ParticipantFinderTest {
         team.getPlayers().add(player);
         Participant participant = ParticipantTestBuilder.aParticipant().withTeam(team).build();
 
-        assertThat(participantFinder.isParticipant(participant, player.getUser().getId())).isTrue();
+        assertThat(participantFinder.isParticipant(participant, player.getPlayerDetails().getUser().getId())).isTrue();
     }
 
     @Test

@@ -1,20 +1,12 @@
 package com.example.tts_in_spring.player.dto;
 
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
-import com.example.tts_in_spring.participant.dto.ParticipantResponseLite;
+import com.example.tts_in_spring.player_details.dto.PlayerDetailsHostResponse;
 import com.example.tts_in_spring.team.dto.TeamResponseLite;
-import com.example.tts_in_spring.user.dto.UserResponseLite;
-
-import java.util.List;
 
 public record PlayerHostResponse(
         Long id,
-        String name,
-        Boolean male,
-        Boolean seeded,
-        int rank,
-        UserResponseLite user,
+        PlayerDetailsHostResponse playerDetails,
         TeamResponseLite team,
-        CategoryResponseLite category,
-        List<ParticipantResponseLite> participants
+        CategoryResponseLite category
 ) {}

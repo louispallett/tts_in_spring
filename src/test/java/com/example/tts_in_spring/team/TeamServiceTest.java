@@ -1,5 +1,6 @@
 package com.example.tts_in_spring.team;
 
+import com.example.tts_in_spring.player_details.dto.PlayerDetailsHostResponse;
 import com.example.tts_in_spring.category.*;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.exception.ForbiddenException;
@@ -162,14 +163,16 @@ public class TeamServiceTest {
                     Player player = invocation.getArgument(0);
                     return new PlayerHostResponse(
                             player.getId(),
-                            "Player",
-                            player.isMale(),
-                            player.isSeeded(),
-                            player.getRank(),
-                            new UserResponseLite(
-                                    player.getUser().getId(),
-                                    player.getUser().getFirstName(),
-                                    player.getUser().getLastName()
+                            new PlayerDetailsHostResponse(
+                                    player.getPlayerDetails().getId(),
+                                    player.getPlayerDetails().isMale(),
+                                    player.getPlayerDetails().isSeeded(),
+                                    player.getPlayerDetails().getRank(),
+                                    new UserResponseLite(
+                                            player.getPlayerDetails().getUser().getId(),
+                                            player.getPlayerDetails().getUser().getFirstName(),
+                                            player.getPlayerDetails().getUser().getLastName()
+                                    )
                             ),
                             null,
                             new CategoryResponseLite(
@@ -178,8 +181,7 @@ public class TeamServiceTest {
                                     player.getCategory().getCategoryType().getDisplayName(),
 				                    player.getCategory().getCategoryType().getEligibility(),
                                     player.getCategory().isDoubles()
-                            ),
-                            null
+                            )
                     );
                 });
     }
@@ -190,7 +192,7 @@ public class TeamServiceTest {
 
         for (long i = 1; i <= 16; i++) {
             Player player = PlayerTestBuilder.aPlayer().withId(i).build();
-            player.setSeeded(true);
+            player.getPlayerDetails().setSeeded(true);
             category.getPlayers().add(player);
         }
         for (long i = 17; i <= 32; i++) {
@@ -209,8 +211,8 @@ public class TeamServiceTest {
         assertThat(teams.size()).isEqualTo(16);
         for (List<PlayerHostResponse> team : teams) {
             assertThat(team.size()).isEqualTo(2);
-            List<PlayerHostResponse> seeded = team.stream().filter(PlayerHostResponse::seeded).toList();
-            List<PlayerHostResponse> nonSeeded = team.stream().filter(p -> !p.seeded()).toList();
+            List<PlayerHostResponse> seeded = team.stream().filter(p -> p.playerDetails().seeded()).toList();
+            List<PlayerHostResponse> nonSeeded = team.stream().filter(p -> !p.playerDetails().seeded()).toList();
             assertThat(seeded.size()).isEqualTo(1);
             assertThat(nonSeeded.size()).isEqualTo(1);
         }
@@ -223,7 +225,7 @@ public class TeamServiceTest {
 
         for (long i = 1; i <= 8; i++) {
             Player player = PlayerTestBuilder.aPlayer().withId(i).build();
-            player.setSeeded(true);
+            player.getPlayerDetails().setSeeded(true);
             category.getPlayers().add(player);
         }
         for (long i = 9; i <= 16; i++) {
@@ -232,13 +234,13 @@ public class TeamServiceTest {
         }
         for (long i = 17; i <= 24; i++) {
             Player player = PlayerTestBuilder.aPlayer().withId(i).build();
-            player.setSeeded(true);
-            player.setMale(false);
+            player.getPlayerDetails().setSeeded(true);
+            player.getPlayerDetails().setMale(false);
             category.getPlayers().add(player);
         }
         for (long i = 25; i <= 32; i++) {
             Player player = PlayerTestBuilder.aPlayer().withId(i).build();
-            player.setMale(false);
+            player.getPlayerDetails().setMale(false);
             category.getPlayers().add(player);
         }
 
@@ -253,10 +255,10 @@ public class TeamServiceTest {
         assertThat(teams.size()).isEqualTo(16);
         for (List<PlayerHostResponse> team : teams) {
             assertThat(team.size()).isEqualTo(2);
-            List<PlayerHostResponse> seeded = team.stream().filter(PlayerHostResponse::seeded).toList();
-            List<PlayerHostResponse> nonSeeded = team.stream().filter(p -> !p.seeded()).toList();
-            List<PlayerHostResponse> male = team.stream().filter(PlayerHostResponse::male).toList();
-            List<PlayerHostResponse> female = team.stream().filter(p -> !p.male()).toList();
+            List<PlayerHostResponse> seeded = team.stream().filter(p -> p.playerDetails().seeded()).toList();
+            List<PlayerHostResponse> nonSeeded = team.stream().filter(p -> !p.playerDetails().seeded()).toList();
+            List<PlayerHostResponse> male = team.stream().filter(p -> p.playerDetails().male()).toList();
+            List<PlayerHostResponse> female = team.stream().filter(p -> !p.playerDetails().male()).toList();
             assertThat(seeded.size()).isEqualTo(1);
             assertThat(nonSeeded.size()).isEqualTo(1);
             assertThat(male.size()).isEqualTo(1);
@@ -383,7 +385,7 @@ public class TeamServiceTest {
 
         for (long i = 1; i <= 4; i++) {
             Player player = PlayerTestBuilder.aPlayer().withId(i).withCategory(category).build();
-            player.setMale(i <= 2); // 1, 2 men; 3, 4 women
+            player.getPlayerDetails().setMale(i <= 2); // 1, 2 men; 3, 4 women
             category.getPlayers().add(player);
         }
 

@@ -12,6 +12,7 @@ import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.tournament.TournamentMapper;
 import com.example.tts_in_spring.tournament.TournamentRepository;
+import com.example.tts_in_spring.player_details.PlayerDetailsService;
 import com.example.tts_in_spring.tournament_contact.TournamentContactService;
 import com.example.tts_in_spring.user.dto.*;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +35,7 @@ public class UserService {
     private final NotificationService notificationService;
     private final CompromisedPasswordService compromisedPasswordService;
     private final TournamentContactService tournamentContactService;
+    private final PlayerDetailsService playerDetailsService;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final TournamentRepository tournamentRepository;
     private final TournamentMapper tournamentMapper;
@@ -154,11 +156,14 @@ public class UserService {
         }
 
         // Withdraw from tournaments still in REGISTRATION, where no teams or matches depend on the player yet.
-        playerRepository.deleteAll(playerRepository.findByUserIdAndCategory_Tournament_Stage(id, Stage.REGISTRATION));
-        playerRepository.deleteAll(playerRepository.findByUserIdAndCategory_Tournament_Stage(id, Stage.REGISTRATION_CLOSED));
+        playerRepository.deleteAll(playerRepository.findByPlayerDetails_User_IdAndPlayerDetails_Tournament_Stage(id, Stage.REGISTRATION));
+        playerRepository.deleteAll(playerRepository.findByPlayerDetails_User_IdAndPlayerDetails_Tournament_Stage(id, Stage.REGISTRATION_CLOSED));
         observerRepository.deleteAll(observerRepository.findByUserId(id));
 
         tournamentContactService.deleteAllByUser(id);
+        // PlayerDetails for the tournaments withdrawn from above. Those in later stages are kept with the (anonymised)
+        // user, as their players are. After the contacts, which reference PlayerDetails.
+        playerDetailsService.deleteAllByUserAndStages(id, List.of(Stage.REGISTRATION, Stage.REGISTRATION_CLOSED));
 
         user.setDeletedAt(Instant.now());
 

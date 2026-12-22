@@ -3,14 +3,13 @@ package com.example.tts_in_spring.tournament;
 import com.example.tts_in_spring.category.Category;
 import com.example.tts_in_spring.base.Base;
 import com.example.tts_in_spring.observer.Observer;
+import com.example.tts_in_spring.player_details.PlayerDetails;
 import com.example.tts_in_spring.post.Post;
-import com.example.tts_in_spring.tournament_contact.TournamentContact;
 import com.example.tts_in_spring.user.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.ColumnDefault;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,12 +40,14 @@ public class Tournament extends Base {
     @OneToMany(mappedBy = "tournament", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Category> categories = new ArrayList<>();
 
+    // Players reference their PlayerDetails, so on delete these must go after the players, which are removed with
+    // categories above. Contacts also reference PlayerDetails and are deleted first in TournamentService.delete.
+    @OneToMany(mappedBy = "tournament", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<PlayerDetails> playerDetails = new ArrayList<>();
+
     @OneToMany(mappedBy = "tournament", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Post> posts = new ArrayList<>();
 
     @OneToMany(mappedBy = "tournament", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Observer> observers = new ArrayList<>();
-
-    @OneToMany(mappedBy = "tournament", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<TournamentContact> contacts = new ArrayList<>();
 }

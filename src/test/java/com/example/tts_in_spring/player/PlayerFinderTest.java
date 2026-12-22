@@ -56,7 +56,7 @@ public class PlayerFinderTest {
 
     @Test
     void isPlayerInOtherCategory_delegatesToRepositoryWithExcludedCategory() {
-        when(playerRepository.existsByUserIdAndCategory_TournamentIdAndCategoryIdNot(1L, 2L, 3L)).thenReturn(true);
+        when(playerRepository.existsByPlayerDetails_User_IdAndPlayerDetails_Tournament_IdAndCategoryIdNot(1L, 2L, 3L)).thenReturn(true);
 
         assertThat(playerFinder.isPlayerInOtherCategory(1L, 2L, 3L)).isTrue();
     }

@@ -48,6 +48,6 @@ public class TeamMappingIntegrationTest {
         PlayerResponseLite mapped = response.players().getFirst();
 
         assertThat(mapped.id()).isEqualTo(1000L);
-        assertThat(mapped.male()).isTrue();
+        assertThat(mapped.playerDetails().male()).isTrue();
     }
 }

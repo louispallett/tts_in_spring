@@ -90,7 +90,7 @@ public class ParticipantService {
             List<Team> teams = category.getTeams().stream().sorted(
                     Comparator.comparingInt(team ->
                             team.getPlayers().stream()
-                                    .mapToInt(Player::getRank)
+                                    .mapToInt(player -> player.getPlayerDetails().getRank())
                                     .sum()
                     ))
                     .toList();
@@ -103,7 +103,7 @@ public class ParticipantService {
             }
         } else {
             List<Player> players = category.getPlayers().stream().sorted(
-                            Comparator.comparingInt(Player::getRank))
+                            Comparator.comparingInt(player -> player.getPlayerDetails().getRank()))
                     .toList();
 
             for (Player player : players) {

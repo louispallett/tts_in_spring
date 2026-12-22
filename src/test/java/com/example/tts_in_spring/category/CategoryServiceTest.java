@@ -12,7 +12,7 @@ import com.example.tts_in_spring.player.PlayerTestBuilder;
 import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.TournamentFinder;
 import com.example.tts_in_spring.tournament.TournamentTestBuilder;
-import com.example.tts_in_spring.tournament_contact.TournamentContactService;
+import com.example.tts_in_spring.player_details.PlayerDetailsService;
 import com.example.tts_in_spring.user.UserTestBuilder;
 import com.example.tts_in_spring.tournament.dto.TournamentResponseLite;
 import com.example.tts_in_spring.tournament.Tournament;
@@ -49,7 +49,7 @@ public class CategoryServiceTest {
     private PlayerFinder playerFinder;
 
     @Mock
-    private TournamentContactService tournamentContactService;
+    private PlayerDetailsService playerDetailsService;
 
     @InjectMocks
     private CategoryService categoryService;
@@ -204,7 +204,7 @@ public class CategoryServiceTest {
         assertThatThrownBy(() -> categoryService.delete(category.getId(), tournament.getHost().getId()))
                 .isInstanceOf(IllegalStageException.class);
         verify(categoryRepository, never()).delete(any());
-        verify(tournamentContactService, never()).deleteAllByTournamentAndUsers(any(), any());
+        verify(playerDetailsService, never()).deleteAllByTournamentAndUsers(any(), any());
     }
 
     @Test
@@ -226,7 +226,7 @@ public class CategoryServiceTest {
         categoryService.delete(category.getId(), tournament.getHost().getId());
 
         verify(categoryRepository).delete(category);
-        verify(tournamentContactService).deleteAllByTournamentAndUsers(tournament.getId(), List.of(11L));
+        verify(playerDetailsService).deleteAllByTournamentAndUsers(tournament.getId(), List.of(11L));
     }
 
     @Test
@@ -243,7 +243,7 @@ public class CategoryServiceTest {
         categoryService.delete(category.getId(), tournament.getHost().getId());
 
         verify(categoryRepository).delete(category);
-        verify(tournamentContactService).deleteAllByTournamentAndUsers(tournament.getId(), List.of());
+        verify(playerDetailsService).deleteAllByTournamentAndUsers(tournament.getId(), List.of());
     }
 
     @Test

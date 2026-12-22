@@ -1,8 +1,6 @@
 package com.example.tts_in_spring.tournament_contact;
 
 import com.example.tts_in_spring.tournament_contact.dto.*;
-import com.example.tts_in_spring.user.User;
-import com.example.tts_in_spring.user.UserTestBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.context.annotation.Import;
@@ -24,17 +22,5 @@ public class TournamentContactMappingIntegrationTest {
 		assertThat(response.id()).isEqualTo(50L);
 		assertThat(response.mobCode()).isEqualTo("+44");
 		assertThat(response.mobile()).isEqualTo("1234567890");
-		assertThat(response.user()).isNotNull();
-	}
-
-	@Test
-	void toResponse_mapsUserField() {
-		User user = UserTestBuilder.aUser().build();
-		TournamentContactResponse response = tournamentContactMapper.toResponse(
-			TournamentContactTestBuilder.aTournamentContact().withUser(user).build()
-		);
-
-		assertThat(response.user()).isNotNull();
-		assertThat(response.user().id()).isEqualTo(1L);
 	}
 }

@@ -149,15 +149,15 @@ public class MatchScoreSubmissionServiceTest {
         MatchResponse response = buildMatchResponse(participantLites);
 
         when(matchFinder.getMatchOrThrow(match.getId())).thenReturn(match);
-        when(matchFinder.isHost(match, participant1.getPlayer().getUser().getId())).thenReturn(false);
-        when(matchFinder.isParticipant(match, participant1.getPlayer().getUser().getId())).thenReturn(true);
+        when(matchFinder.isHost(match, participant1.getPlayer().getPlayerDetails().getUser().getId())).thenReturn(false);
+        when(matchFinder.isParticipant(match, participant1.getPlayer().getPlayerDetails().getUser().getId())).thenReturn(true);
         when(participantFinder.getParticipantOrThrow(1L)).thenReturn(ParticipantTestBuilder.aParticipant().withId(1L).build());
         when(matchMapper.toResponse(match)).thenReturn(response);
 
         assertThat(matchScoreSubmissionService.submitScore(
                 match.getId(),
                 request,
-                participant1.getPlayer().getUser().getId()
+                participant1.getPlayer().getPlayerDetails().getUser().getId()
         )).isEqualTo(response);
 
         verify(matchMapper).updateStateEntity(new UpdateStateRequest(State.SCORE_DONE), match);

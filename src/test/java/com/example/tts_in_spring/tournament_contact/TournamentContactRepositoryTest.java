@@ -1,5 +1,7 @@
 package com.example.tts_in_spring.tournament_contact;
 
+import com.example.tts_in_spring.player_details.PlayerDetails;
+import com.example.tts_in_spring.player_details.PlayerDetailsRepository;
 import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.tournament.TournamentRepository;
@@ -25,6 +27,9 @@ class TournamentContactRepositoryTest {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private PlayerDetailsRepository playerDetailsRepository;
+
     private User saveUser(String email) {
         User user = BuildUser.buildUser();
         user.setEmail(email);
@@ -42,11 +47,16 @@ class TournamentContactRepositoryTest {
     }
 
     private TournamentContact saveContact(User user, Tournament tournament) {
+        PlayerDetails playerDetails = new PlayerDetails();
+        playerDetails.setMale(true);
+        playerDetails.setUser(user);
+        playerDetails.setTournament(tournament);
+        playerDetailsRepository.save(playerDetails);
+
         TournamentContact contact = new TournamentContact();
         contact.setMobCode("+44");
         contact.setMobile("1234567890");
-        contact.setUser(user);
-        contact.setTournament(tournament);
+        contact.setPlayerDetails(playerDetails);
         return tournamentContactRepository.save(contact);
     }
 

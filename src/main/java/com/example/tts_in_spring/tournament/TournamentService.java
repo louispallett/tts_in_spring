@@ -6,6 +6,7 @@ import com.example.tts_in_spring.category.CategoryService;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.observer.ObserverFinder;
 import com.example.tts_in_spring.player.PlayerFinder;
+import com.example.tts_in_spring.tournament_contact.TournamentContactService;
 import com.example.tts_in_spring.tournament.dto.*;
 import com.example.tts_in_spring.user.User;
 import com.example.tts_in_spring.user.UserFinder;
@@ -30,6 +31,7 @@ public class TournamentService {
     private final CategoryService categoryService;
     private final TournamentFinder tournamentFinder;
     private final ObserverFinder observerFinder;
+    private final TournamentContactService tournamentContactService;
 
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
@@ -184,6 +186,9 @@ public class TournamentService {
 
         tournamentFinder.assertStage(tournament.getStage(), Stage.REGISTRATION);
 
-        tournamentRepository.delete(tournament);
+        // Contacts reference PlayerDetails, which are removed with the tournament, so they go first. This bulk delete
+        // clears the persistence context, so the tournament is deleted by id (reloaded) rather than via the entity above.
+        tournamentContactService.deleteAllByTournament(id);
+        tournamentRepository.deleteById(id);
     }
 }

@@ -1,10 +1,12 @@
 package com.example.tts_in_spring.player;
 
+import com.example.tts_in_spring.player_details.dto.PlayerDetailsResponse;
 import com.example.tts_in_spring.category.*;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.player.dto.*;
 import com.example.tts_in_spring.tournament.TournamentFinder;
+import com.example.tts_in_spring.player_details.PlayerDetailsService;
 import com.example.tts_in_spring.tournament_contact.TournamentContactService;
 import com.example.tts_in_spring.user.UserFinder;
 import com.example.tts_in_spring.user.dto.UserResponseLite;
@@ -43,18 +45,18 @@ public class PlayerServiceTest {
     @Mock
     private TournamentContactService tournamentContactService;
 
+    @Mock
+    private PlayerDetailsService playerDetailsService;
+
     @InjectMocks
     private PlayerService playerService;
 
     private PlayerResponse buildPlayerResponse() {
         return new PlayerResponse(
                 1000L,
-                "Player",
-                false,
-                new UserResponseLite(2L, "John", "Doe"),
+                new PlayerDetailsResponse(500L, false, new UserResponseLite(2L, "John", "Doe")),
                 null,
-                new CategoryResponseLite(100L, CategoryType.MEN_SINGLES, "Mens Singles", Eligibility.MALE, false),
-                null
+                new CategoryResponseLite(100L, CategoryType.MEN_SINGLES, "Mens Singles", Eligibility.MALE, false)
         );
     }
 
@@ -93,7 +95,7 @@ public class PlayerServiceTest {
         when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
         when(playerMapper.toResponse(player)).thenReturn(response);
 
-        assertThat(playerService.getById(player.getId(), player.getUser().getId())).isEqualTo(response);
+        assertThat(playerService.getById(player.getId(), player.getPlayerDetails().getUser().getId())).isEqualTo(response);
     }
 
     @Test
@@ -118,64 +120,6 @@ public class PlayerServiceTest {
     }
 
     @Test
-    void updatePlayerRank_whenHost_savesAndReturnsMappedLite() {
-        Player player = PlayerTestBuilder.aPlayer().build();
-
-        PlayerUpdateRankRequest request = new PlayerUpdateRankRequest(1);
-
-        Player updatedPlayer = PlayerTestBuilder.aPlayer().build();
-        updatedPlayer.setRank(1);
-        PlayerHostResponseLite lite = new PlayerHostResponseLite(
-                1000L,
-                "Player",
-                true,
-                false,
-                1,
-                null
-        );
-
-        when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
-        when(playerRepository.save(any(Player.class))).thenReturn(updatedPlayer);
-        when(playerMapper.toHostResponseLite(updatedPlayer)).thenReturn(lite);
-
-        PlayerHostResponseLite result = playerService.updateRank(player.getId(), request, player.getCategory().getTournament().getHost().getId());
-        assertThat(result).isEqualTo(lite);
-
-        verify(playerMapper).updateRankEntity(request, player);
-        verify(playerRepository).save(player);
-        verify(playerMapper).toHostResponseLite(updatedPlayer);
-    }
-
-    @Test
-    void updatePlayerSeeded_whenHost_savesAndReturnsMappedLite() {
-        Player player = PlayerTestBuilder.aPlayer().build();
-
-        PlayerUpdateSeededRequest request = new PlayerUpdateSeededRequest(true);
-
-        Player updatedPlayer = PlayerTestBuilder.aPlayer().build();
-        updatedPlayer.setSeeded(true);
-        PlayerHostResponseLite lite = new PlayerHostResponseLite(
-                1000L,
-                "Player",
-                true,
-                true,
-                0,
-                null
-        );
-
-        when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
-        when(playerRepository.save(any(Player.class))).thenReturn(updatedPlayer);
-        when(playerMapper.toHostResponseLite(updatedPlayer)).thenReturn(lite);
-
-        PlayerHostResponseLite result = playerService.updateSeeded(player.getId(), request, player.getCategory().getTournament().getHost().getId());
-        assertThat(result).isEqualTo(lite);
-
-        verify(playerMapper).updateSeededEntity(request, player);
-        verify(playerRepository).save(player);
-        verify(playerMapper).toHostResponseLite(updatedPlayer);
-    }
-
-    @Test
     void delete_whenHost_deletesPlayer() {
         Player player = PlayerTestBuilder.aPlayer().build();
 
@@ -190,7 +134,7 @@ public class PlayerServiceTest {
     void delete_whenPlayersOnlyCategoryInTournament_removesTheirContact() {
         Player player = PlayerTestBuilder.aPlayer().build();
         Long tournamentId = player.getCategory().getTournament().getId();
-        Long playerUserId = player.getUser().getId();
+        Long playerUserId = player.getPlayerDetails().getUser().getId();
 
         when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
         when(playerFinder.isPlayerInOtherCategory(playerUserId, tournamentId, player.getCategory().getId())).thenReturn(false);
@@ -198,14 +142,14 @@ public class PlayerServiceTest {
         playerService.delete(player.getId(), player.getCategory().getTournament().getHost().getId());
 
         verify(playerRepository).delete(player);
-        verify(tournamentContactService).deleteAllByTournamentAndUsers(tournamentId, List.of(playerUserId));
+        verify(playerDetailsService).deleteAllByTournamentAndUsers(tournamentId, List.of(playerUserId));
     }
 
     @Test
     void delete_whenPlayerIsInAnotherCategory_keepsTheirContact() {
         Player player = PlayerTestBuilder.aPlayer().build();
         Long tournamentId = player.getCategory().getTournament().getId();
-        Long playerUserId = player.getUser().getId();
+        Long playerUserId = player.getPlayerDetails().getUser().getId();
 
         when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
         when(playerFinder.isPlayerInOtherCategory(playerUserId, tournamentId, player.getCategory().getId())).thenReturn(true);
@@ -213,6 +157,6 @@ public class PlayerServiceTest {
         playerService.delete(player.getId(), player.getCategory().getTournament().getHost().getId());
 
         verify(playerRepository).delete(player);
-        verify(tournamentContactService, never()).deleteAllByTournamentAndUsers(any(), any());
+        verify(playerDetailsService, never()).deleteAllByTournamentAndUsers(any(), any());
     }
 }

@@ -12,6 +12,9 @@ import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.notification.NotificationService;
 import com.example.tts_in_spring.observer.ObserverFinder;
 import com.example.tts_in_spring.player.dto.*;
+import com.example.tts_in_spring.player_details.PlayerDetails;
+import com.example.tts_in_spring.player_details.PlayerDetailsService;
+import com.example.tts_in_spring.player_details.dto.PlayerDetailsRequest;
 import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.tournament.TournamentFinder;
@@ -42,6 +45,7 @@ public class PlayerService {
     private final TournamentFinder tournamentFinder;
     private final EmailerService emailerService;
     private final TournamentContactService tournamentContactService;
+    private final PlayerDetailsService playerDetailsService;
 
 
     @Transactional(readOnly = true)
@@ -57,7 +61,7 @@ public class PlayerService {
         Player player = playerFinder.getPlayerOrThrow(id);
 
         if (
-                player.getUser().getId().equals(userId) ||
+                player.getPlayerDetails().getUser().getId().equals(userId) ||
                         player.getCategory().getTournament().getHost().getId().equals(userId)
         ) {
             return playerMapper.toResponse(player);
@@ -67,9 +71,10 @@ public class PlayerService {
     }
 
     @Transactional
-    public Player create(@Valid PlayerRequest request, Long tournamentId, Long userId) {
-        User user = userFinder.getUserOrThrow(userId);
-        Category category = categoryFinder.getCategoryByTournamentIdAndNameOrThrow(tournamentId, request.name());
+    public Player create(@Valid PlayerRequest request, PlayerDetails playerDetails) {
+        User user = playerDetails.getUser();
+        Long userId = user.getId();
+        Category category = categoryFinder.getCategoryByTournamentIdAndNameOrThrow(playerDetails.getTournament().getId(), request.name());
 
 	if (!category.getCategoryType().accepts(request.male())) {
 		throw new GenericBadRequestException(
@@ -87,20 +92,18 @@ public class PlayerService {
             );
 
         Player player = playerMapper.toEntity(request);
-        player.setUser(user);
         player.setCategory(category);
-        player.setRank(0);
-        player.setSeeded(false);
+        player.setPlayerDetails(playerDetails);
 
         return playerRepository.save(player);
     }
 
     @Transactional
-    public List<Player> joinTournament(JoinTournamentRequest request, Long userId) {
+    public List<Player> joinTournament(JoinTournamentRequest request, PlayerDetails playerDetails) {
         List<Player> players = new ArrayList<>();
 
 	for (CategoryType categoryType : EnumSet.copyOf(request.categories())) {
-		players.add(create(new PlayerRequest(request.male(), categoryType), request.tournamentId(), userId));
+		players.add(create(new PlayerRequest(request.male(), categoryType), playerDetails));
 	}
 
         return players;
@@ -116,27 +119,26 @@ public class PlayerService {
             throw new ConflictException("You are already an observer in this tournament");
         }
 
-	// If user has already signed up and is now joining more categories, this makes sure that they are not joining 
-	// incompatible categories - i.e. originally joined MEN_SINGLES and now attempt to join WOMEN_DOUBLES
-	if (playerFinder.hasDifferentGenderInTournament(userId, tournament.getId(), request.male())) {
-		throw new ConflictException("Gender must match your other categories in this tournament");
-	}
+        PlayerDetails playerDetails = playerDetailsService.create(new PlayerDetailsRequest(
+                tournament,
+                userFinder.getUserOrThrow(userId),
+                request.male()
+        ));
 
         if(tournament.isShowMobile()) {
             tournamentContactService.create(new TournamentContactRequest(
-                tournament,
-                userFinder.getUserOrThrow(userId),
-                request.mobCode().trim(),
-                request.mobile().trim()
+                playerDetails,
+                request.mobCode() == null ? null : request.mobCode().trim(),
+                request.mobile() == null ? null : request.mobile().trim()
             ));
         }
 
-        List<Player> players = joinTournament(new JoinTournamentRequest(
-                request.tournamentCode().trim(),
-                request.male(),
-		tournament.getId(),
-                request.categories()),
-                userId
+        List<Player> players = joinTournament(
+                new JoinTournamentRequest(
+                    request.male(),
+                    request.categories()
+                ),
+                playerDetails
         );
 
         notificationService.handleJoinTournamentNotification(players);
@@ -151,7 +153,7 @@ public class PlayerService {
     ) {
         Player player = playerFinder.getPlayerOrThrow(id);
         playerFinder.assertHost(player, userId);
-        User user = player.getUser();
+        User user = player.getPlayerDetails().getUser();
         Tournament tournament = player.getCategory().getTournament();
 
         emailerService.sendGenericHostEmail(new GenericHostEmail(
@@ -160,28 +162,6 @@ public class PlayerService {
                 user.getEmail(),
                 tournament.getHost().getFullName()
         ), request);
-    }
-
-    @Transactional
-    public PlayerHostResponseLite updateRank(Long id, PlayerUpdateRankRequest request, Long userId) {
-        Player player = playerFinder.getPlayerOrThrow(id);
-        playerFinder.assertHost(player, userId);
-
-        playerMapper.updateRankEntity(request, player);
-
-        Player savedPlayer = playerRepository.save(player);
-        return playerMapper.toHostResponseLite(savedPlayer);
-    }
-
-    @Transactional
-    public PlayerHostResponseLite updateSeeded(Long id, PlayerUpdateSeededRequest request, Long userId) {
-        Player player = playerFinder.getPlayerOrThrow(id);
-        playerFinder.assertHost(player, userId);
-
-        playerMapper.updateSeededEntity(request, player);
-
-        Player savedPlayer = playerRepository.save(player);
-        return playerMapper.toHostResponseLite(savedPlayer);
     }
 
     @Transactional
@@ -199,7 +179,7 @@ public class PlayerService {
         tournamentFinder.assertStage(player.getCategory().getTournament().getStage(), Stage.REGISTRATION_CLOSED);
 
         Long tournamentId = player.getCategory().getTournament().getId();
-        Long playerUserId = player.getUser().getId();
+        Long playerUserId = player.getPlayerDetails().getUser().getId();
 
         // If this is the user's only player entry in the tournament, removing it removes them from the tournament,
         // so their contact details for it go too.
@@ -208,7 +188,7 @@ public class PlayerService {
         playerRepository.delete(player);
 
         if (leavingTournament) {
-            tournamentContactService.deleteAllByTournamentAndUsers(tournamentId, List.of(playerUserId));
+            playerDetailsService.deleteAllByTournamentAndUsers(tournamentId, List.of(playerUserId));
         }
     }
 }

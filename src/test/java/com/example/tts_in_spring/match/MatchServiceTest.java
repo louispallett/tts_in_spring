@@ -106,10 +106,10 @@ public class MatchServiceTest {
         match.getParticipants().add(participant);
 
         when(matchFinder.getMatchOrThrow(match.getId())).thenReturn(match);
-        when(matchFinder.isParticipant(match, player.getUser().getId())).thenReturn(true);
+        when(matchFinder.isParticipant(match, player.getPlayerDetails().getUser().getId())).thenReturn(true);
         when(matchMapper.toResponse(match)).thenReturn(response);
 
-        assertThat(matchService.getById(match.getId(), player.getUser().getId())).isEqualTo(response);
+        assertThat(matchService.getById(match.getId(), player.getPlayerDetails().getUser().getId())).isEqualTo(response);
     }
 
     @Test

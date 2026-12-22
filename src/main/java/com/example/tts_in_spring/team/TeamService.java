@@ -6,6 +6,7 @@ import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.exception.TeamGenerationException;
 import com.example.tts_in_spring.player.Player;
+import com.example.tts_in_spring.player.PlayerFinder;
 import com.example.tts_in_spring.player.PlayerMapper;
 import com.example.tts_in_spring.player.PlayerService;
 import com.example.tts_in_spring.player.dto.AddTeamRequest;
@@ -16,8 +17,6 @@ import com.example.tts_in_spring.team.dto.TeamResponseLite;
 import com.example.tts_in_spring.team.dto.TeamsRequest;
 import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.TournamentFinder;
-import com.example.tts_in_spring.user.User;
-import com.example.tts_in_spring.user.UserFinder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +33,7 @@ public class TeamService {
     private final PlayerMapper playerMapper;
     private final PlayerService playerService;
     private final CategoryFinder categoryFinder;
-    private final UserFinder userFinder;
+    private final PlayerFinder playerFinder;
 
     @Transactional(readOnly = true)
     public List<TeamResponse> getAll() {
@@ -55,7 +54,7 @@ public class TeamService {
                 .equals(userId);
 
         boolean isTeamMember = team.getPlayers().stream()
-                .anyMatch(p -> p.getUser().getId().equals(userId));
+                .anyMatch(p -> p.getPlayerDetails().getUser().getId().equals(userId));
 
         if (isHost || isTeamMember) {
             return teamMapper.toResponse(team);
@@ -66,8 +65,7 @@ public class TeamService {
 
     @Transactional(readOnly = true)
     public List<TeamResponse> getUserTeamsByTournament(Long tournamentId, Long userId) {
-        User user = userFinder.getUserOrThrow(userId);
-        List<Player> players = user.getPlayers().stream().filter(p -> p.getCategory().getTournament().getId().equals(tournamentId)).toList();
+        List<Player> players = playerFinder.getUserPlayersInTournament(userId, tournamentId);
         List<Team> teams = players.stream()
                 .map(Player::getTeam)
                 .filter(Objects::nonNull)
@@ -79,10 +77,10 @@ public class TeamService {
     public List<List<Player>> generateMixed(List<Player> players) {
         if (players.size() % 2 != 0) throw new TeamGenerationException("Players are not an even number");
 
-        List<Player> maleSeeded = new ArrayList<>(players.stream().filter(p -> p.isMale() && p.isSeeded()).toList());
-        List<Player> maleNonSeeded = new ArrayList<>(players.stream().filter(p -> p.isMale() && !p.isSeeded()).toList());
-        List<Player> femaleSeeded = new ArrayList<>(players.stream().filter(p -> !p.isMale() && p.isSeeded()).toList());
-        List<Player> femaleNonSeeded = new ArrayList<>(players.stream().filter(p -> !p.isMale() && !p.isSeeded()).toList());
+        List<Player> maleSeeded = new ArrayList<>(players.stream().filter(p -> p.getPlayerDetails().isMale() && p.getPlayerDetails().isSeeded()).toList());
+        List<Player> maleNonSeeded = new ArrayList<>(players.stream().filter(p -> p.getPlayerDetails().isMale() && !p.getPlayerDetails().isSeeded()).toList());
+        List<Player> femaleSeeded = new ArrayList<>(players.stream().filter(p -> !p.getPlayerDetails().isMale() && p.getPlayerDetails().isSeeded()).toList());
+        List<Player> femaleNonSeeded = new ArrayList<>(players.stream().filter(p -> !p.getPlayerDetails().isMale() && !p.getPlayerDetails().isSeeded()).toList());
 
         Collections.shuffle(maleSeeded);
         Collections.shuffle(maleNonSeeded);
@@ -122,8 +120,8 @@ public class TeamService {
     public List<List<Player>> generateDoubles(List<Player> players) {
         if (players.size() % 2 != 0) throw new TeamGenerationException("Players are not an even number");
 
-        List<Player> seeded = new ArrayList<>(players.stream().filter(Player::isSeeded).toList());
-        List<Player> nonSeeded = new ArrayList<>(players.stream().filter(p -> !p.isSeeded()).toList());
+        List<Player> seeded = new ArrayList<>(players.stream().filter(p -> p.getPlayerDetails().isSeeded()).toList());
+        List<Player> nonSeeded = new ArrayList<>(players.stream().filter(p -> !p.getPlayerDetails().isSeeded()).toList());
 
         Collections.shuffle(seeded);
         Collections.shuffle(nonSeeded);
@@ -209,7 +207,7 @@ public class TeamService {
                 pair.add(player);
             }
 
-            if (category.getCategoryType().requiresGenderBalance() && pair.getFirst().isMale() == pair.getLast().isMale())
+            if (category.getCategoryType().requiresGenderBalance() && pair.getFirst().getPlayerDetails().isMale() == pair.getLast().getPlayerDetails().isMale())
                 throw new TeamGenerationException(
                         "Players " + pair.getFirst().getId() + " and " + pair.getLast().getId()
                                 + " must be one man and one woman for " + category.getCategoryType().getDisplayName()

@@ -51,24 +51,6 @@ public class PlayerController {
         return ResponseEntity.accepted().build();
     }
 
-    @PatchMapping("/{id}/update-rank")
-    public ResponseEntity<PlayerHostResponseLite> updateRank(
-            @PathVariable Long id,
-            @Valid @RequestBody PlayerUpdateRankRequest request,
-            @AuthenticationPrincipal UserPrincipal user
-    ) {
-        return ResponseEntity.ok(playerService.updateRank(id, request, user.userId()));
-    }
-
-    @PatchMapping("/{id}/update-seeded")
-    public ResponseEntity<PlayerHostResponseLite> updateSeeded(
-            @PathVariable Long id,
-            @Valid @RequestBody PlayerUpdateSeededRequest request,
-            @AuthenticationPrincipal UserPrincipal user
-    ) {
-        return ResponseEntity.ok(playerService.updateSeeded(id, request, user.userId()));
-    }
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @PathVariable Long id,

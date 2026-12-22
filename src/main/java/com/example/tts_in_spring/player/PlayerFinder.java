@@ -20,23 +20,24 @@ public class PlayerFinder {
     }
 
     public Optional<Player> getByUserIdAndCategoryId(Long userId, Long categoryId) {
-        return playerRepository.findByUserIdAndCategoryId(userId, categoryId);
+        return playerRepository.findByPlayerDetails_User_IdAndCategoryId(userId, categoryId);
     }
 
     public boolean isPlayerInCategory(Long userId, Long categoryId) {
-        return playerRepository.findByUserIdAndCategoryId(userId, categoryId).isPresent();
+        return playerRepository.findByPlayerDetails_User_IdAndCategoryId(userId, categoryId).isPresent();
     }
 
     public boolean isPlayerInTournament(Long userId, Long tournamentId) {
-        return playerRepository.existsByUserIdAndCategory_TournamentId(userId, tournamentId);
+        return playerRepository.existsByPlayerDetails_User_IdAndPlayerDetails_Tournament_Id(userId, tournamentId);
+    }
+
+    // All of a user's players (one per category entered) in a tournament.
+    public List<Player> getUserPlayersInTournament(Long userId, Long tournamentId) {
+        return playerRepository.findByPlayerDetails_User_IdAndPlayerDetails_Tournament_Id(userId, tournamentId);
     }
 
     public boolean isPlayerInOtherCategory(Long userId, Long tournamentId, Long excludedCategoryId) {
-        return playerRepository.existsByUserIdAndCategory_TournamentIdAndCategoryIdNot(userId, tournamentId, excludedCategoryId);
-    }
-
-    public boolean hasDifferentGenderInTournament(Long userId, Long tournamentId, boolean male) {
-	    return playerRepository.existsByUserIdAndCategory_TournamentIdAndMaleNot(userId, tournamentId, male);
+        return playerRepository.existsByPlayerDetails_User_IdAndPlayerDetails_Tournament_IdAndCategoryIdNot(userId, tournamentId, excludedCategoryId);
     }
 
     public void assertHost(Player player, Long userId) {

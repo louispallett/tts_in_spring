@@ -1,7 +1,8 @@
 package com.example.tts_in_spring.player;
 
 import com.example.tts_in_spring.category.Category;
-import com.example.tts_in_spring.user.User;
+import com.example.tts_in_spring.player_details.PlayerDetails;
+import com.example.tts_in_spring.team.Team;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -10,19 +11,18 @@ public class PlayerTest {
    @Test
     void settersAndGetters_workCorrectly() {
        Player player = new Player();
-       User user = new User();
+       PlayerDetails playerDetails = new PlayerDetails();
        Category category = new Category();
+       Team team = new Team();
 
-       player.setMale(true);
-       player.setRank(2);
-       player.setSeeded(false);
-       player.setUser(user);
+       player.setStatus(PlayerStatus.RESERVE);
+       player.setPlayerDetails(playerDetails);
        player.setCategory(category);
+       player.setTeam(team);
 
-       assertThat(player.isMale()).isTrue();
-       assertThat(player.getRank()).isEqualTo(2);
-       assertThat(player.isSeeded()).isFalse();
-       assertThat(player.getUser()).isSameAs(user);
+       assertThat(player.getStatus()).isEqualTo(PlayerStatus.RESERVE);
+       assertThat(player.getPlayerDetails()).isSameAs(playerDetails);
        assertThat(player.getCategory()).isSameAs(category);
+       assertThat(player.getTeam()).isSameAs(team);
    }
 }

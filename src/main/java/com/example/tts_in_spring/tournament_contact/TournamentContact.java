@@ -1,8 +1,7 @@
 package com.example.tts_in_spring.tournament_contact;
 
 import com.example.tts_in_spring.base.Base;
-import com.example.tts_in_spring.tournament.Tournament;
-import com.example.tts_in_spring.user.User;
+import com.example.tts_in_spring.player_details.PlayerDetails;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,8 +12,8 @@ import lombok.Setter;
         name = "tournament_contact",
         schema = "public",
         uniqueConstraints = @UniqueConstraint(
-                name = "uk_tournament_contact_user_tournament",
-                columnNames = {"user_id", "tournament_id"}
+                name = "uk_tournament_contact_player",
+                columnNames = {"player_details_id"}
         )
 )
 @Getter
@@ -27,13 +26,9 @@ public class TournamentContact extends Base {
     @Column(nullable = false)
     private String mobile;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "tournament_id", nullable = false)
-    private Tournament tournament;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "player_details_id", nullable = false)
+    private PlayerDetails playerDetails;
 
     public String getMobileNumber() {
         return mobCode + " " + mobile;

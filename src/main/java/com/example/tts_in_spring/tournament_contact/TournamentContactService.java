@@ -31,7 +31,6 @@ public class TournamentContactService {
     private final TournamentContactMapper tournamentContactMapper;
     private final TournamentContactFinder tournamentContactFinder;
     private final MatchFinder matchFinder;
-    private final UserMapper userMapper;
 
     @Transactional(readOnly = true)
     public List<TournamentContactResponse> getByMatch(Long matchId, Long userId) {
@@ -70,15 +69,14 @@ public class TournamentContactService {
         return new TournamentContactResponse(
                 contact.getId(),
                 contact.getMobCode(),
-                contact.getMobile(),
-                userMapper.toResponseLite(contact.getUser())
+                contact.getMobile()
         );
     }
 
     @Transactional
     public TournamentContact create(@Valid TournamentContactRequest request) {
         return tournamentContactRepository
-                .findByUserIdAndTournamentId(request.user().getId(), request.tournament().getId())
+                .findByPlayerDetailsId(request.playerDetails().getId())
                 .orElseGet(() -> tournamentContactRepository.save(
                         tournamentContactMapper.toEntity(request)
                 ));

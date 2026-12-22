@@ -7,6 +7,8 @@ import com.example.tts_in_spring.match.Match;
 import com.example.tts_in_spring.match.MatchRepository;
 import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.player.PlayerRepository;
+import com.example.tts_in_spring.player_details.PlayerDetails;
+import com.example.tts_in_spring.player_details.PlayerDetailsRepository;
 import com.example.tts_in_spring.team.Team;
 import com.example.tts_in_spring.team.TeamRepository;
 import com.example.tts_in_spring.tournament.Stage;
@@ -32,6 +34,9 @@ class ParticipantRepositoryTest {
 
     @Autowired
     private PlayerRepository playerRepository;
+
+    @Autowired
+    private PlayerDetailsRepository playerDetailsRepository;
 
     @Autowired
     private TeamRepository teamRepository;
@@ -79,11 +84,16 @@ class ParticipantRepositoryTest {
         team.setCategory(category);
         teamRepository.save(team);
 
+        PlayerDetails playerDetails = new PlayerDetails();
+        playerDetails.setMale(true);
+        playerDetails.setSeeded(false);
+        playerDetails.setRank(3);
+        playerDetails.setUser(user);
+        playerDetails.setTournament(tournament);
+        playerDetailsRepository.save(playerDetails);
+
         player = new Player();
-        player.setMale(true);
-        player.setSeeded(false);
-        player.setRank(3);
-        player.setUser(user);
+        player.setPlayerDetails(playerDetails);
         player.setCategory(category);
         player.setTeam(team);
         playerRepository.save(player);

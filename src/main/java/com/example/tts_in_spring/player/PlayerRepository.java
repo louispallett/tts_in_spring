@@ -10,17 +10,17 @@ import java.util.List;
 import java.util.Optional;
 
 public interface PlayerRepository extends JpaRepository<Player, Long> {
-    Optional<Player> findByUserIdAndCategoryId(Long userId, Long categoryId);
-    boolean existsByUserIdAndCategory_TournamentId(Long userId, Long tournamentId);
-    boolean existsByUserIdAndCategory_TournamentIdAndCategoryIdNot(Long userId, Long tournamentId, Long categoryId);
-    boolean existsByUserIdAndCategory_TournamentIdAndMaleNot(Long userId, Long tournamentId, boolean male);
-    List<Player> findByUserIdAndCategory_Tournament_Stage(Long userId, Stage stage);
+    Optional<Player> findByPlayerDetails_User_IdAndCategoryId(Long userId, Long categoryId);
+    boolean existsByPlayerDetails_User_IdAndPlayerDetails_Tournament_Id(Long userId, Long tournamentId);
+    boolean existsByPlayerDetails_User_IdAndPlayerDetails_Tournament_IdAndCategoryIdNot(Long userId, Long tournamentId, Long categoryId);
+    List<Player> findByPlayerDetails_User_IdAndPlayerDetails_Tournament_Id(Long userId, Long tournamentId);
+    List<Player> findByPlayerDetails_User_IdAndPlayerDetails_Tournament_Stage(Long userId, Stage stage);
     @Query("""
         select distinct t
             from Player p
-                join p.category c
-                    join c.tournament t
-                        where p.user.id = :userId
+                join p.playerDetails pd
+                    join pd.tournament t
+                        where pd.user.id = :userId
     """)
     List<Tournament> findPlayingTournaments(@Param("userId") Long userId);
 }

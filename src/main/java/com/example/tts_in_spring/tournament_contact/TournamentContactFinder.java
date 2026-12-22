@@ -19,11 +19,11 @@ public class TournamentContactFinder {
     }
 
     public Optional<TournamentContact> findByPlayer(Player player, Long tournamentId) {
-        return tournamentContactRepository.findByUserIdAndTournamentId(player.getUser().getId(), tournamentId);
+        return tournamentContactRepository.findByPlayerDetails_User_IdAndPlayerDetails_Tournament_Id(player.getPlayerDetails().getUser().getId(), tournamentId);
     }
 
     public void assertOwner(TournamentContact tournamentContact, Long userId) {
-        if (!tournamentContact.getUser().getId().equals(userId)) {
+        if (!tournamentContact.getPlayerDetails().getUser().getId().equals(userId)) {
             throw new ForbiddenException(
                     "Not player associated with contact"
             );

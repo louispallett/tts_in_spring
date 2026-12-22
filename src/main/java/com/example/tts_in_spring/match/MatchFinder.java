@@ -32,10 +32,10 @@ public class MatchFinder {
                     .map(Participant::getTeam)
                     .filter(Objects::nonNull)
                     .anyMatch(team -> team.getPlayers().stream()
-                            .anyMatch(player -> player.getUser().getId().equals(userId)));
+                            .anyMatch(player -> player.getPlayerDetails().getUser().getId().equals(userId)));
         } else {
             return match.getParticipants().stream()
-                    .anyMatch(p -> p.getPlayer().getUser().getId().equals(userId));
+                    .anyMatch(p -> p.getPlayer().getPlayerDetails().getUser().getId().equals(userId));
         }
     }
 

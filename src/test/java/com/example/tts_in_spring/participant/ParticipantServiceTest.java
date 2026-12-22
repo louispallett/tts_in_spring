@@ -1,5 +1,6 @@
 package com.example.tts_in_spring.participant;
 
+import com.example.tts_in_spring.player_details.dto.PlayerDetailsResponse;
 import com.example.tts_in_spring.match.MatchFinder;
 import com.example.tts_in_spring.match.State;
 import com.example.tts_in_spring.match.dto.MatchResponseLite;
@@ -84,7 +85,7 @@ public class ParticipantServiceTest {
     void getAllParticipants_returnsMappedResponse() {
         Participant participant = ParticipantTestBuilder.aParticipant().build();
         ParticipantResponse response = buildParticipantResponse(
-                new PlayerResponseLite(1000L, "Player", true, null),
+                new PlayerResponseLite(1000L, null, new PlayerDetailsResponse(500L, true, null)),
                 null
         );
 
@@ -108,7 +109,7 @@ public class ParticipantServiceTest {
         Player player = PlayerTestBuilder.aPlayer().build();
         Participant participant = ParticipantTestBuilder.aParticipant().withPlayer(player).build();
         ParticipantResponse response = buildParticipantResponse(
-                new PlayerResponseLite(player.getId(), "Player", player.isMale(), null),
+                new PlayerResponseLite(player.getId(), null, new PlayerDetailsResponse(player.getPlayerDetails().getId(), player.getPlayerDetails().isMale(), null)),
                 null
         );
 
@@ -127,17 +128,17 @@ public class ParticipantServiceTest {
         Player player = PlayerTestBuilder.aPlayer().build();
         Participant participant = ParticipantTestBuilder.aParticipant().withPlayer(player).build();
         ParticipantResponse response = buildParticipantResponse(
-                new PlayerResponseLite(player.getId(), "Player", player.isMale(), null),
+                new PlayerResponseLite(player.getId(), null, new PlayerDetailsResponse(player.getPlayerDetails().getId(), player.getPlayerDetails().isMale(), null)),
                 null
         );
 
         when(participantFinder.getParticipantOrThrow(participant.getId())).thenReturn(participant);
-        when(participantFinder.isParticipant(participant, participant.getPlayer().getUser().getId())).thenReturn(true);
+        when(participantFinder.isParticipant(participant, participant.getPlayer().getPlayerDetails().getUser().getId())).thenReturn(true);
         when(participantMapper.toResponse(participant)).thenReturn(response);
 
         assertThat(participantService.getParticipantById(
                 participant.getId(),
-                participant.getPlayer().getUser().getId()
+                participant.getPlayer().getPlayerDetails().getUser().getId()
         )).isEqualTo(response);
     }
 
@@ -150,7 +151,7 @@ public class ParticipantServiceTest {
         ParticipantResponseLite lite = buildParticipantResponseLite(
                 "",
                 false,
-                player.getUser().getFirstName() + " " + player.getUser().getLastName()
+                player.getPlayerDetails().getUser().getFirstName() + " " + player.getPlayerDetails().getUser().getLastName()
         );
 
         when(matchFinder.getMatchOrThrow(request.matchId())).thenReturn(saved.getMatch());
@@ -198,7 +199,7 @@ public class ParticipantServiceTest {
                 1000000L,
                 "6-2",
                 true,
-                participant.getPlayer().getUser().getFirstName() + " " + participant.getPlayer().getUser().getLastName()
+                participant.getPlayer().getPlayerDetails().getUser().getFirstName() + " " + participant.getPlayer().getPlayerDetails().getUser().getLastName()
         );
 
         when(participantFinder.getParticipantOrThrow(participant.getId())).thenReturn(participant);
@@ -227,7 +228,7 @@ public class ParticipantServiceTest {
                 1000000L,
                 "6-2",
                 true,
-                participant.getPlayer().getUser().getFirstName() + " " + participant.getPlayer().getUser().getLastName()
+                participant.getPlayer().getPlayerDetails().getUser().getFirstName() + " " + participant.getPlayer().getPlayerDetails().getUser().getLastName()
         );
 
         when(participantFinder.getParticipantOrThrow(participant.getId())).thenReturn(participant);

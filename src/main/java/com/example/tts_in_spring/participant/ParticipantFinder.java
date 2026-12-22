@@ -31,10 +31,10 @@ public class ParticipantFinder {
         boolean isTeam = participant.getTeam() != null;
         if (isTeam) {
             return participant.getTeam().getPlayers().stream()
-                    .anyMatch(p -> p.getUser().getId().equals(userId));
+                    .anyMatch(p -> p.getPlayerDetails().getUser().getId().equals(userId));
         }
 
-        return participant.getPlayer().getUser().getId().equals(userId);
+        return participant.getPlayer().getPlayerDetails().getUser().getId().equals(userId);
     }
 
     public boolean isHost(Participant participant, Long userId) {

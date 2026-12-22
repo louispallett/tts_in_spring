@@ -2,12 +2,9 @@ package com.example.tts_in_spring.player;
 
 import com.example.tts_in_spring.match.MatchMapperImpl;
 import com.example.tts_in_spring.participant.ParticipantMapperImpl;
-import com.example.tts_in_spring.participant.ParticipantTestBuilder;
 import com.example.tts_in_spring.player.dto.PlayerResponse;
 import com.example.tts_in_spring.team.TeamMapperImpl;
 import com.example.tts_in_spring.team.TeamTestBuilder;
-import com.example.tts_in_spring.participant.dto.ParticipantResponseLite;
-import com.example.tts_in_spring.participant.Participant;
 import com.example.tts_in_spring.team.Team;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,9 +29,9 @@ public class PlayerMappingIntegrationTest {
         PlayerResponse response = playerMapper.toResponse(PlayerTestBuilder.aPlayer().build());
 
         assertThat(response.id()).isEqualTo(1000L);
-        assertThat(response.male()).isTrue();
-        assertThat(response.user()).isNotNull();
-        assertThat(response.user().id()).isEqualTo(2L);
+        assertThat(response.playerDetails().male()).isTrue();
+        assertThat(response.playerDetails().user()).isNotNull();
+        assertThat(response.playerDetails().user().id()).isEqualTo(2L);
         assertThat(response.category()).isNotNull();
         assertThat(response.category().id()).isEqualTo(100L);
         assertThat(response.team()).isNull();
@@ -47,28 +44,5 @@ public class PlayerMappingIntegrationTest {
 
         assertThat(response.team()).isNotNull();
         assertThat(response.team().id()).isEqualTo(10000L);
-    }
-
-    @Test
-    void toResponse_withNoParticipants_returnsEmptyList() {
-        PlayerResponse response = playerMapper.toResponse(PlayerTestBuilder.aPlayer().build());
-
-        assertThat(response.participants()).isNotNull().isEmpty();
-    }
-
-    @Test
-    void toResponse_withPlayerParticipant_mapsFullChain() {
-        Player player = PlayerTestBuilder.aPlayer().build();
-        Participant participant = ParticipantTestBuilder.aParticipant().withPlayer(player).build();
-        player.getParticipants().add(participant);
-
-        PlayerResponse response = playerMapper.toResponse(player);
-
-        assertThat(response.participants()).hasSize(1);
-
-        ParticipantResponseLite mapped = response.participants().getFirst();
-        assertThat(mapped.id()).isEqualTo(1000000L);
-        assertThat(mapped.resultText()).isEmpty();
-        assertThat(mapped.winner()).isFalse();
     }
 }

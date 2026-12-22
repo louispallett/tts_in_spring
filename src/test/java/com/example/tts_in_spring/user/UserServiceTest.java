@@ -17,6 +17,7 @@ import com.example.tts_in_spring.tournament.TournamentMapper;
 import com.example.tts_in_spring.tournament.TournamentRepository;
 import com.example.tts_in_spring.tournament.TournamentTestBuilder;
 import com.example.tts_in_spring.tournament.dto.TournamentResponseLite;
+import com.example.tts_in_spring.player_details.PlayerDetailsService;
 import com.example.tts_in_spring.tournament_contact.TournamentContactService;
 import com.example.tts_in_spring.user.dto.*;
 import org.junit.jupiter.api.Test;
@@ -61,6 +62,9 @@ public class UserServiceTest {
     private TournamentContactService tournamentContactService;
 
     @Mock
+    private PlayerDetailsService playerDetailsService;
+
+    @Mock
     private PasswordResetTokenRepository passwordResetTokenRepository;
 
     @Mock
@@ -85,10 +89,7 @@ public class UserServiceTest {
                 "Doe",
                 "john.doe@example.com",
                 true,
-                Role.USER,
-                null,
-                null,
-                null
+                Role.USER
         );
     }
 
@@ -285,7 +286,7 @@ public class UserServiceTest {
 
         assertThat(user.getDeletedAt()).isNull();
         assertThat(user.getFirstName()).isEqualTo("John");
-        verifyNoInteractions(playerRepository, observerRepository, tournamentContactService);
+        verifyNoInteractions(playerRepository, observerRepository, tournamentContactService, playerDetailsService);
         verify(userRepository, never()).save(any());
     }
 
@@ -298,7 +299,7 @@ public class UserServiceTest {
 
         when(userFinder.getUserByIdWithPasswordOrThrow(user.getId(), request.password())).thenReturn(user);
         when(tournamentRepository.findByHostIdAndStageNot(user.getId(), Stage.FINISHED)).thenReturn(List.of());
-        when(playerRepository.findByUserIdAndCategory_Tournament_Stage(user.getId(), Stage.REGISTRATION))
+        when(playerRepository.findByPlayerDetails_User_IdAndPlayerDetails_Tournament_Stage(user.getId(), Stage.REGISTRATION))
                 .thenReturn(registrationPlayers);
         when(observerRepository.findByUserId(user.getId())).thenReturn(observers);
 
@@ -307,6 +308,7 @@ public class UserServiceTest {
         verify(playerRepository).deleteAll(registrationPlayers);
         verify(observerRepository).deleteAll(observers);
         verify(tournamentContactService).deleteAllByUser(user.getId());
+        verify(playerDetailsService).deleteAllByUserAndStages(user.getId(), List.of(Stage.REGISTRATION, Stage.REGISTRATION_CLOSED));
         verify(passwordResetTokenRepository).invalidateAllForUser(user.getId());
         verify(userRepository).save(user);
         assertThat(user.getDeletedAt()).isNotNull();

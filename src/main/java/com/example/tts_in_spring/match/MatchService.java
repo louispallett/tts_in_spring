@@ -8,9 +8,8 @@ import com.example.tts_in_spring.exception.ResourceNotFoundException;
 import com.example.tts_in_spring.match.dto.*;
 import com.example.tts_in_spring.participant.Participant;
 import com.example.tts_in_spring.player.Player;
+import com.example.tts_in_spring.player.PlayerFinder;
 import com.example.tts_in_spring.tournament.Stage;
-import com.example.tts_in_spring.user.User;
-import com.example.tts_in_spring.user.UserFinder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +27,7 @@ public class MatchService {
     private final MatchMapper matchMapper;
     private final MatchFinder matchFinder;
     private final CategoryFinder categoryFinder;
-    private final UserFinder userFinder;
+    private final PlayerFinder playerFinder;
 
     @Transactional(readOnly = true)
     public List<MatchResponse> getAll() {
@@ -62,8 +61,7 @@ public class MatchService {
     }
 
     public List<MatchResponse> getUserMatchesByCategory(Long tournamentId, Long userId) {
-        User user = userFinder.getUserOrThrow(userId);
-        List<Player> players = user.getPlayers().stream().filter(p -> p.getCategory().getTournament().getId().equals(tournamentId)).toList();
+        List<Player> players = playerFinder.getUserPlayersInTournament(userId, tournamentId);
         List<Match> matches = new ArrayList<>();
 
         for (Player player : players) {

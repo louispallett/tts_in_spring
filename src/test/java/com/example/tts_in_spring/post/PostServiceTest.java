@@ -110,7 +110,7 @@ public class PostServiceTest {
         when(postFinder.getPostOrThrow(post.getId())).thenReturn(post);
         when(postMapper.toResponse(post)).thenReturn(response);
 
-        assertThat(postService.getPostById(post.getId(), player.getUser().getId())).isEqualTo(response);
+        assertThat(postService.getPostById(post.getId(), player.getPlayerDetails().getUser().getId())).isEqualTo(response);
     }
 
     @Test
