@@ -160,6 +160,7 @@ public class UserServiceTest {
         assertThat(captor.getValue().getPassword()).isEqualTo("hashed_password");
         assertThat(captor.getValue().getEmail()).isEqualTo("john.doe@example.com");
         verify(passwordEncoder).encode("Hello123!");
+        verify(emailVerificationTokenService).send(saved, "john.doe@example.com");
     }
 
     @Test
@@ -171,6 +172,7 @@ public class UserServiceTest {
                 .isInstanceOf(ConflictException.class);
 
         verify(userRepository, never()).save(any());
+        verifyNoInteractions(emailVerificationTokenService);
     }
 
     @Test
@@ -203,14 +205,49 @@ public class UserServiceTest {
 
         assertThat(result).isEqualTo(lite);
 
-        // The service passes a trimmed copy with a lower-cased email to the mapper
+        // The service passes trimmed names to the mapper, but keeps the current email until the new one is verified
         verify(userMapper).updateEntity(
-                new UserUpdateRequest("Simon", "Smith", "simon.smith@example.com"),
+                new UserUpdateRequest("Simon", "Smith", "john.doe@example.com"),
                 user
         );
+        verify(emailVerificationTokenService).send(user, "simon.smith@example.com");
         verify(userRepository).save(user);
         verify(userRepository).findByEmail("simon.smith@example.com");
         verify(userMapper).toResponseLite(updatedUser);
+    }
+
+    @Test
+    void updateUserDetails_whenEmailUnchanged_doesNotSendVerification() {
+        User user = UserTestBuilder.aUser().build();
+        UserUpdateRequest request = new UserUpdateRequest(" Simon ", " Smith ", " John.Doe@example.com ");
+
+        when(userFinder.getUserOrThrow(user.getId())).thenReturn(user);
+        when(userRepository.save(user)).thenReturn(user);
+
+        userService.updateDetails(user.getId(), request);
+
+        verify(userMapper).updateEntity(
+                new UserUpdateRequest("Simon", "Smith", "john.doe@example.com"),
+                user
+        );
+        verify(userRepository, never()).findByEmail(any());
+        verifyNoInteractions(emailVerificationTokenService);
+    }
+
+    @Test
+    void updateUserDetails_whenNewEmailTaken_throws409AndSendsNoVerification() {
+        User user = UserTestBuilder.aUser().build();
+        UserUpdateRequest request = new UserUpdateRequest("John", "Doe", "taken@example.com");
+
+        when(userFinder.getUserOrThrow(user.getId())).thenReturn(user);
+        when(userRepository.findByEmail("taken@example.com"))
+                .thenReturn(Optional.of(UserTestBuilder.aUser().withId(3L).withEmail("taken@example.com").build()));
+
+        assertThatThrownBy(() -> userService.updateDetails(user.getId(), request))
+                .isInstanceOf(ConflictException.class);
+
+        verifyNoInteractions(emailVerificationTokenService);
+        verify(userRepository, never()).save(any());
     }
 
     @Test
