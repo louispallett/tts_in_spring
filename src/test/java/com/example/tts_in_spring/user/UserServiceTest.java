@@ -1,6 +1,7 @@
 package com.example.tts_in_spring.user;
 
 import com.example.tts_in_spring.config.CompromisedPasswordService;
+import com.example.tts_in_spring.email_verification_token.EmailVerificationTokenService;
 import com.example.tts_in_spring.exception.ConflictException;
 import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.exception.HostingActiveTournamentsException;
@@ -57,6 +58,9 @@ public class UserServiceTest {
 
     @Mock
     private CompromisedPasswordService compromisedPasswordService;
+
+    @Mock
+    private EmailVerificationTokenService emailVerificationTokenService;
 
     @Mock
     private TournamentContactService tournamentContactService;

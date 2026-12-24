@@ -37,6 +37,9 @@ public class User extends Base {
     @Column(nullable = false)
     private boolean receivesEmails = true;
 
+    @Column(nullable = false)
+    private boolean emailVerified = false;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     @ColumnDefault("'USER'")

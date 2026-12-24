@@ -51,6 +51,8 @@ public class SecurityConfig {
                                 "/api/user",
                                 "/api/auth",
                                 "/api/auth/token",
+                                "/api/auth/verify-email",
+                                "/api/auth/resend-verification",
                                 "/api/auth/forgot-password",
                                 "/api/auth/reset-password"
                         ).permitAll()

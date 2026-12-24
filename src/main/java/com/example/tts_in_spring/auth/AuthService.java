@@ -4,6 +4,7 @@ import com.example.tts_in_spring.auth.dto.LoginRequest;
 import com.example.tts_in_spring.config.AppProperties;
 import com.example.tts_in_spring.config.CompromisedPasswordService;
 import com.example.tts_in_spring.emailer.EmailerService;
+import com.example.tts_in_spring.exception.EmailNotVerifiedException;
 import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.exception.InvalidTokenException;
 import com.example.tts_in_spring.exception.TooManyRequestsException;
@@ -60,6 +61,9 @@ public class AuthService {
 
         User user = userFinder.getUserByEmailWithPasswordOrThrow(email, loginRequest.password());
         loginLimiter.reset(email);
+
+        if (!user.isEmailVerified())
+            throw new EmailNotVerifiedException();
 
         return jwtUtil.generateToken(user.getId(), user.getTokenVersion());
     }
@@ -139,6 +143,7 @@ public class AuthService {
         user.invalidateSessions();
         userRepository.save(user);
         loginLimiter.reset(user.getEmail());
+        user.setEmailVerified(true);
 
         token.setUsed(true);
         passwordResetTokenRepository.save(token);

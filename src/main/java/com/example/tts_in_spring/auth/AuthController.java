@@ -1,9 +1,7 @@
 package com.example.tts_in_spring.auth;
 
-import com.example.tts_in_spring.auth.dto.AuthResponse;
-import com.example.tts_in_spring.auth.dto.ForgotPasswordRequest;
-import com.example.tts_in_spring.auth.dto.LoginRequest;
-import com.example.tts_in_spring.auth.dto.ResetPasswordRequest;
+import com.example.tts_in_spring.auth.dto.*;
+import com.example.tts_in_spring.email_verification_token.EmailVerificationTokenService;
 import com.example.tts_in_spring.security.JwtUtil;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -25,6 +23,7 @@ public class AuthController {
     private final JwtUtil jwtUtil;
     @Value("${cookie.secure}")
     private boolean secureCookie;
+    private final EmailVerificationTokenService emailVerificationTokenService;
 
     // For browser requests
     @PostMapping
@@ -48,12 +47,28 @@ public class AuthController {
                 .body(new AuthResponse(token));
     }
 
+    @PostMapping("/verify-email")
+    public ResponseEntity<Void> verifyEmail(
+            @Valid @RequestBody VerifyEmailRequest request
+    ) {
+        emailVerificationTokenService.verify(request.token());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/resend-verification")
+    public ResponseEntity<Void> resendVerification(
+            @Valid @RequestBody EmailOnlyRequest request
+    ) {
+        emailVerificationTokenService.resend(request.email());
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/forgot-password")
     public ResponseEntity<Void> forgotPassword(
-            @Valid @RequestBody ForgotPasswordRequest request
+            @Valid @RequestBody EmailOnlyRequest request
     ) {
         authService.requestPasswordReset(request.email());
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/reset-password")
@@ -63,7 +78,7 @@ public class AuthController {
     ) {
         authService.resetPassword(request.token(), request.newPassword());
         authService.logout(response);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/logout")

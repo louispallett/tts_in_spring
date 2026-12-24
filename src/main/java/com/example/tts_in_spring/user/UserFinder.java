@@ -7,6 +7,8 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 public class UserFinder {
@@ -16,6 +18,14 @@ public class UserFinder {
     public User getUserOrThrow(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User " + id + " not found"));
+    }
+
+    public Optional<User> findByEmail(String email) {
+        return userRepository.findByEmail(email);
+    }
+
+    public Optional<User> findByEmailAndDeletedAtIsNull(String email) {
+        return userRepository.findByEmailAndDeletedAtIsNull(email);
     }
 
     // For confirming the password of a user who is already logged in (e.g. deleting their account).

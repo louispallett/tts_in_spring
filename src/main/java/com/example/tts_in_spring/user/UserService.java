@@ -1,10 +1,10 @@
 package com.example.tts_in_spring.user;
 
 import com.example.tts_in_spring.config.CompromisedPasswordService;
+import com.example.tts_in_spring.email_verification_token.EmailVerificationTokenService;
 import com.example.tts_in_spring.exception.ConflictException;
 import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.exception.HostingActiveTournamentsException;
-import com.example.tts_in_spring.notification.NotificationService;
 import com.example.tts_in_spring.observer.ObserverRepository;
 import com.example.tts_in_spring.password_reset_token.PasswordResetTokenRepository;
 import com.example.tts_in_spring.player.PlayerRepository;
@@ -32,7 +32,6 @@ public class UserService {
     private final BCryptPasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
     private final UserFinder userFinder;
-    private final NotificationService notificationService;
     private final CompromisedPasswordService compromisedPasswordService;
     private final TournamentContactService tournamentContactService;
     private final PlayerDetailsService playerDetailsService;
@@ -41,6 +40,7 @@ public class UserService {
     private final TournamentMapper tournamentMapper;
     private final PlayerRepository playerRepository;
     private final ObserverRepository observerRepository;
+    private final EmailVerificationTokenService emailVerificationTokenService;
 
     @Transactional(readOnly = true)
     public List<UserResponse> getAll() {
@@ -84,7 +84,7 @@ public class UserService {
         newUser.setPassword(hashedPassword);
 
         User savedUser = userRepository.save(newUser);
-        notificationService.handleWelcomeNotification(savedUser);
+        emailVerificationTokenService.send(savedUser, email);
         return userMapper.toResponseLite(savedUser);
     }
 
@@ -100,12 +100,11 @@ public class UserService {
             throw new ConflictException("Email " + email + " is already registered");
         }
 
+        boolean emailChanged = !email.equals(existingUser.getEmail());
         userMapper.updateEntity(new UserUpdateRequest(
-                request.firstName().trim(),
-                request.lastName().trim(),
-                email
+                request.firstName().trim(), request.lastName().trim(), existingUser.getEmail()
         ), existingUser);
-        existingUser.setEmail(email);
+        if (emailChanged) emailVerificationTokenService.send(existingUser, email);
 
         User savedUser = userRepository.save(existingUser);
         return userMapper.toResponseLite(savedUser);
