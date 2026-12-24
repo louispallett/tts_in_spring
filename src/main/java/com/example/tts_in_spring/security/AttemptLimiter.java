@@ -1,4 +1,4 @@
-package com.example.tts_in_spring.auth;
+package com.example.tts_in_spring.security;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -9,7 +9,7 @@ import java.util.Map;
  * Allows a set number of attempts per key within a time window.
  * Counts are held in memory, so they reset on restart and aren't shared between instances.
  */
-class AttemptLimiter {
+public class AttemptLimiter {
     // Stops someone filling the memory by trying endless different emails
     private static final int MAX_KEYS = 10_000;
 
@@ -24,13 +24,13 @@ class AttemptLimiter {
         }
     };
 
-    AttemptLimiter(int maxAttempts, Duration window) {
+    public AttemptLimiter(int maxAttempts, Duration window) {
         this.maxAttempts = maxAttempts;
         this.window = window;
     }
 
     /** Counts an attempt. Returns false if the key has none left. */
-    synchronized boolean tryAttempt(String key) {
+    public synchronized boolean tryAttempt(String key) {
         Instant now = Instant.now();
         Attempts current = attemptsByKey.get(key);
 
@@ -48,7 +48,7 @@ class AttemptLimiter {
         return true;
     }
 
-    synchronized void reset(String key) {
+    public synchronized void reset(String key) {
         attemptsByKey.remove(key);
     }
 }

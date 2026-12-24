@@ -11,6 +11,7 @@ import com.example.tts_in_spring.notification.NotificationService;
 import com.example.tts_in_spring.password_reset_token.PasswordResetToken;
 import com.example.tts_in_spring.password_reset_token.PasswordResetTokenRepository;
 import com.example.tts_in_spring.password_reset_token.PasswordResetTokenService;
+import com.example.tts_in_spring.security.AttemptLimiter;
 import com.example.tts_in_spring.security.JwtUtil;
 import com.example.tts_in_spring.user.User;
 import com.example.tts_in_spring.user.UserFinder;
