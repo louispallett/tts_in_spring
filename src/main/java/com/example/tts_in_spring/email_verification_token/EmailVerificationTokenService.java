@@ -75,7 +75,7 @@ public class EmailVerificationTokenService {
         userFinder.findByEmail(token.getEmail())
                 .filter(other -> !other.getId().equals(user.getId()))
                 .ifPresent(other -> {
-                    throw new ConflictException("Email is already registered");
+                    throw new ConflictException("Email" + other.getEmail() + " is already registered");
                 });
 
         boolean firstVerification = !user.isEmailVerified();
