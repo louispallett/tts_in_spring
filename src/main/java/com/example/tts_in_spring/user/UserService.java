@@ -5,9 +5,11 @@ import com.example.tts_in_spring.email_verification_token.EmailVerificationToken
 import com.example.tts_in_spring.exception.ConflictException;
 import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.exception.HostingActiveTournamentsException;
+import com.example.tts_in_spring.exception.TooManyRequestsException;
 import com.example.tts_in_spring.observer.ObserverRepository;
 import com.example.tts_in_spring.password_reset_token.PasswordResetTokenRepository;
 import com.example.tts_in_spring.player.PlayerRepository;
+import com.example.tts_in_spring.security.AttemptLimiter;
 import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.tournament.TournamentMapper;
@@ -20,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
@@ -41,6 +44,7 @@ public class UserService {
     private final PlayerRepository playerRepository;
     private final ObserverRepository observerRepository;
     private final EmailVerificationTokenService emailVerificationTokenService;
+    private final AttemptLimiter signUpLimiter = new AttemptLimiter(10, Duration.ofHours(1));
 
     @Transactional(readOnly = true)
     public List<UserResponse> getAll() {
@@ -57,7 +61,11 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponseLite create(UserRequest request) {
+    public UserResponseLite create(UserRequest request, String clientIp) {
+        if (!signUpLimiter.tryAttempt(clientIp)) {
+            throw new TooManyRequestsException("Too many sign-up attempts. Please try again later.");
+        }
+
         String email = request.email().trim().toLowerCase(Locale.ROOT);
 
         if (userRepository.findByEmail(email).isPresent()) {

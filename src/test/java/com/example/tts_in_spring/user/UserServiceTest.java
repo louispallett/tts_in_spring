@@ -5,6 +5,7 @@ import com.example.tts_in_spring.email_verification_token.EmailVerificationToken
 import com.example.tts_in_spring.exception.ConflictException;
 import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.exception.HostingActiveTournamentsException;
+import com.example.tts_in_spring.exception.TooManyRequestsException;
 import com.example.tts_in_spring.notification.NotificationService;
 import com.example.tts_in_spring.observer.Observer;
 import com.example.tts_in_spring.observer.ObserverRepository;
@@ -41,6 +42,8 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
+    private static final String CLIENT_IP = "203.0.113.1";
+
     @Mock
     private UserRepository userRepository;
 
@@ -153,7 +156,7 @@ public class UserServiceTest {
                 .thenReturn(mappedUser);
 
 
-        assertThat(userService.create(request)).isEqualTo(lite);
+        assertThat(userService.create(request, CLIENT_IP)).isEqualTo(lite);
 
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());
@@ -168,11 +171,30 @@ public class UserServiceTest {
         UserRequest request = buildUserRequest();
         when(userRepository.findByEmail("john.doe@example.com")).thenReturn(Optional.of(new User()));
 
-        assertThatThrownBy(() -> userService.create(request))
+        assertThatThrownBy(() -> userService.create(request, CLIENT_IP))
                 .isInstanceOf(ConflictException.class);
 
         verify(userRepository, never()).save(any());
         verifyNoInteractions(emailVerificationTokenService);
+    }
+
+    @Test
+    void create_whenIpExceedsLimit_throws429() {
+        UserRequest request = buildUserRequest();
+        when(userRepository.findByEmail("john.doe@example.com")).thenReturn(Optional.of(new User()));
+
+        for (int i = 0; i < 10; i++) {
+            assertThatThrownBy(() -> userService.create(request, CLIENT_IP))
+                    .isInstanceOf(ConflictException.class);
+        }
+
+        assertThatThrownBy(() -> userService.create(request, CLIENT_IP))
+                .isInstanceOf(TooManyRequestsException.class);
+        verify(userRepository, times(10)).findByEmail("john.doe@example.com");
+
+        // A different IP still has its own allowance
+        assertThatThrownBy(() -> userService.create(request, "198.51.100.2"))
+                .isInstanceOf(ConflictException.class);
     }
 
     @Test

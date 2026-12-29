@@ -119,7 +119,7 @@ public class AuthService {
 
         emailerService.sendEmail(
                 email,
-                "Bootham Politics Site: Password Reset Request",
+                "Tennis Tournament Creator: Password Reset Request",
                 html
         );
     }

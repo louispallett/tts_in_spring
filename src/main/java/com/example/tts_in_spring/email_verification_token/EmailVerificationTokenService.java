@@ -46,7 +46,7 @@ public class EmailVerificationTokenService {
                 email,
                 "TTS: Confirm your email",
                 """
-                    <p>Please <a href="%s/auth/verify-email?token=%s"> confirm your email address</a>.</p>
+                    <p>Please <a ses:no-track href="%s/auth/verify-email?token=%s">confirm your email address</a>.</p>
                     <p>This link expires in 24 hours. If you didn't request this, ignore this email.</p>
                 """.formatted(appProperties.frontendUrl(), rawToken)
         );

@@ -3,6 +3,7 @@ package com.example.tts_in_spring.user;
 import com.example.tts_in_spring.auth.AuthService;
 import com.example.tts_in_spring.security.UserPrincipal;
 import com.example.tts_in_spring.user.dto.*;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -33,8 +34,13 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<?> create(@Valid @RequestBody UserRequest userRequest) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(userService.create(userRequest));
+    public ResponseEntity<UserResponseLite> create(
+            @Valid @RequestBody UserRequest userRequest,
+            @RequestHeader(value = "X-Real-IP", required = false) String realIp,
+            HttpServletRequest httpServletRequest
+    ) {
+        String clientIp = realIp != null ? realIp : httpServletRequest.getRemoteAddr();
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.create(userRequest, clientIp));
     }
 
     @PutMapping("/update-details")
