@@ -3,7 +3,9 @@ package com.example.tts_in_spring.participant;
 import com.example.tts_in_spring.exception.ConflictException;
 import com.example.tts_in_spring.exception.ResourceNotFoundException;
 import com.example.tts_in_spring.exception.ForbiddenException;
+import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.match.Match;
+import com.example.tts_in_spring.participant.dto.ParticipantSubmitScoreRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -52,5 +54,15 @@ public class ParticipantFinder {
 
         if (hasInvalidPlayer)
             throw new ConflictException("Participant in request is not part of this match");
+    }
+
+    public void assertValidResult(List<ParticipantSubmitScoreRequest> participants) {
+        long distinctParticipants = participants.stream().map(ParticipantSubmitScoreRequest::id).distinct().count();
+        if (distinctParticipants != 2)
+            throw new GenericBadRequestException("A result must include both participants of the match");
+
+        long winners = participants.stream().filter(ParticipantSubmitScoreRequest::winner).count();
+        if (winners != 1)
+            throw new GenericBadRequestException("A result must have exactly one winner");
     }
 }

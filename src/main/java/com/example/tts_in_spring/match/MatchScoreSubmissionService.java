@@ -47,14 +47,7 @@ public class MatchScoreSubmissionService {
             );
 
             if (participant.winner()) {
-                Participant existingParticipant = participantFinder.getParticipantOrThrow(participant.id());
-                participantService.createParticipant(
-                        new ParticipantRequest(
-                                existingParticipant.getTeam() == null ? null : existingParticipant.getTeam().getId(),
-                                existingParticipant.getPlayer() == null ? null : existingParticipant.getPlayer().getId(),
-                                match.getNextMatch() == null ? null : match.getNextMatch().getId()
-                        )
-                );
+                participantService.advanceWinner(participantFinder.getParticipantOrThrow(participant.id()), match);
             }
         }
     }
@@ -81,6 +74,8 @@ public class MatchScoreSubmissionService {
                             + ") or participant in match " + match.getId()
             );
         }
+
+        participantFinder.assertValidResult(request.participants());
 
         List<Participant> participants = new ArrayList<>();
         for (var participantRequest : request.participants()) {

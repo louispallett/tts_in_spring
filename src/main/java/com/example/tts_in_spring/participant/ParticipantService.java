@@ -70,6 +70,17 @@ public class ParticipantService {
         return participantMapper.toResponseLite(savedParticipant);
     }
 
+    @Transactional
+    public void advanceWinner(Participant winner, Match match) {
+        if (match.getNextMatch() == null) return;
+
+        createParticipant(new ParticipantRequest(
+                winner.getTeam() == null ? null : winner.getTeam().getId(),
+                winner.getPlayer() == null ? null : winner.getPlayer().getId(),
+                match.getNextMatch().getId()
+        ));
+    }
+
     private Participant createDefaultParticipant() {
         Participant participant = new Participant();
         participant.setResultText("");
