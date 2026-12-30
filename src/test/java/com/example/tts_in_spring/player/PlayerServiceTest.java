@@ -54,6 +54,7 @@ public class PlayerServiceTest {
     private PlayerResponse buildPlayerResponse() {
         return new PlayerResponse(
                 1000L,
+                PlayerStatus.ACTIVE,
                 new PlayerDetailsResponse(500L, false, new UserResponseLite(2L, "John", "Doe")),
                 null,
                 new CategoryResponseLite(100L, CategoryType.MEN_SINGLES, "Mens Singles", Eligibility.MALE, false)

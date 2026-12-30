@@ -43,7 +43,7 @@ public class MatchServiceTest {
                 false,
                 new CategoryResponseLite(100L, CategoryType.MEN_SINGLES, "Mens Singles", Eligibility.MALE, false),
                 null,
-                new ScoreResponse(10L, Instant.now(), new UserResponseLite(1L, "John", "Doe")),
+                new ScoreResponse(10L, Instant.now(), new UserResponseLite(1L, "John", "Doe"), null, null),
                 List.of(),
                 List.of()
         );

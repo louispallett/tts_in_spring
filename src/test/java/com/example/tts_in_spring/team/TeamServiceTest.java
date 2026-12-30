@@ -59,6 +59,7 @@ public class TeamServiceTest {
     private TeamResponse buildTeamResponse() {
         return new TeamResponse(
                 10000L,
+                TeamStatus.ACTIVE,
                 new CategoryResponseLite(100L, CategoryType.MEN_SINGLES, "Mens Singles", Eligibility.MALE, false),
                 null,
                 null
@@ -116,7 +117,7 @@ public class TeamServiceTest {
         TeamRequest request = buildTeamRequest();
 
         Team saved = TeamTestBuilder.aTeam().build();
-        TeamResponseLite lite = new TeamResponseLite(10000L);
+        TeamResponseLite lite = new TeamResponseLite(10000L, TeamStatus.ACTIVE);
 
         when(categoryFinder.getCategoryOrThrow(request.categoryId())).thenReturn(saved.getCategory());
         when(teamMapper.toEntity(request)).thenReturn(saved);
@@ -147,6 +148,7 @@ public class TeamServiceTest {
                     Player player = invocation.getArgument(0);
                     return new PlayerHostResponse(
                             player.getId(),
+                            player.getStatus(),
                             new PlayerDetailsHostResponse(
                                     player.getPlayerDetails().getId(),
                                     player.getPlayerDetails().isMale(),
@@ -295,7 +297,7 @@ public class TeamServiceTest {
                 category.getId(),
                 new TeamsRequest(List.of(List.of(1L, 2L), List.of(3L, 99L))),
                 category.getTournament().getHost().getId()
-        )).isInstanceOf(TeamGenerationException.class).hasMessage("Player 99 is not in this category");
+        )).isInstanceOf(TeamGenerationException.class).hasMessage("Player 99 is not an active player in this category");
 
         verify(teamRepository, never()).save(any());
         verifyNoInteractions(playerService);
