@@ -88,17 +88,6 @@ public class PlayerServiceTest {
     }
 
     @Test
-    void getById_withPlayer_returnsMappedResponse() {
-        Player player = PlayerTestBuilder.aPlayer().build();
-        PlayerResponse response = buildPlayerResponse();
-
-        when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
-        when(playerMapper.toResponse(player)).thenReturn(response);
-
-        assertThat(playerService.getById(player.getId(), player.getPlayerDetails().getUser().getId())).isEqualTo(response);
-    }
-
-    @Test
     void getById_withHost_returnsMappedResponse() {
         Player player = PlayerTestBuilder.aPlayer().build();
         PlayerResponse response = buildPlayerResponse();
@@ -110,10 +99,11 @@ public class PlayerServiceTest {
     }
 
     @Test
-    void getById_whenNotAuthorised_throws403() {
+    void getById_whenNotHost_throws403() {
         Player player = PlayerTestBuilder.aPlayer().build();
 
         when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
+        doThrow(new ForbiddenException()).when(playerFinder).assertHost(player, 3L);
 
         assertThatThrownBy(() -> playerService.getById(player.getId(), 3L))
                 .isInstanceOf(ForbiddenException.class);

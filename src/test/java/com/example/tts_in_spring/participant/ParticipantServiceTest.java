@@ -1,5 +1,6 @@
 package com.example.tts_in_spring.participant;
 
+import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.match.Match;
 import com.example.tts_in_spring.player_details.dto.PlayerDetailsResponse;
 import com.example.tts_in_spring.match.MatchFinder;
@@ -25,6 +26,7 @@ import java.util.function.Function;
 
 import static org.mockito.Mockito.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @ExtendWith(MockitoExtension.class)
 public class ParticipantServiceTest {
@@ -115,7 +117,6 @@ public class ParticipantServiceTest {
         );
 
         when(participantFinder.getParticipantOrThrow(participant.getId())).thenReturn(participant);
-        when(participantFinder.isHost(participant, participant.getMatch().getCategory().getTournament().getHost().getId())).thenReturn(true);
         when(participantMapper.toResponse(participant)).thenReturn(response);
 
         assertThat(participantService.getParticipantById(
@@ -125,22 +126,14 @@ public class ParticipantServiceTest {
     }
 
     @Test
-    void getParticipantById_whenParticipant_returnsMappedResponse() {
-        Player player = PlayerTestBuilder.aPlayer().build();
-        Participant participant = ParticipantTestBuilder.aParticipant().withPlayer(player).build();
-        ParticipantResponse response = buildParticipantResponse(
-                new PlayerResponseLite(player.getId(), null, new PlayerDetailsResponse(player.getPlayerDetails().getId(), player.getPlayerDetails().isMale(), null)),
-                null
-        );
+    void getParticipantById_whenNotHost_throws403() {
+        Participant participant = ParticipantTestBuilder.aParticipant().build();
 
         when(participantFinder.getParticipantOrThrow(participant.getId())).thenReturn(participant);
-        when(participantFinder.isParticipant(participant, participant.getPlayer().getPlayerDetails().getUser().getId())).thenReturn(true);
-        when(participantMapper.toResponse(participant)).thenReturn(response);
+        doThrow(new ForbiddenException()).when(participantFinder).assertHost(participant, 3L);
 
-        assertThat(participantService.getParticipantById(
-                participant.getId(),
-                participant.getPlayer().getPlayerDetails().getUser().getId()
-        )).isEqualTo(response);
+        assertThatThrownBy(() -> participantService.getParticipantById(participant.getId(), 3L))
+                .isInstanceOf(ForbiddenException.class);
     }
 
     @Test

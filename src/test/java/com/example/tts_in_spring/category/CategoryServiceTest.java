@@ -6,7 +6,6 @@ import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.exception.IllegalStageException;
-import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.player.PlayerFinder;
 import com.example.tts_in_spring.player.PlayerTestBuilder;
 import com.example.tts_in_spring.tournament.Stage;
@@ -71,15 +70,6 @@ public class CategoryServiceTest {
         return new CategoryRequest(CategoryType.MEN_SINGLES, TournamentTestBuilder.aTournament().build().getId());
     }
 
-    private Category buildCategoryWithTournamentAndPlayers(Tournament tournament, User user) {
-        Player player = PlayerTestBuilder.aPlayer().withUser(user).build();
-
-        Category category = CategoryTestBuilder.aCategory().withTournament(tournament).build();
-        category.setPlayers(List.of(player));
-
-        return category;
-    }
-
     @Test
     void getAll_returnsMappedList() {
         Category category = CategoryTestBuilder.aCategory().build();
@@ -98,33 +88,6 @@ public class CategoryServiceTest {
         when(categoryRepository.findAll()).thenReturn(List.of());
 
         assertThat(categoryService.getAll()).isEmpty();
-    }
-
-    @Test
-    void getById_withPlayer_returnsMappedResponse() {
-        User currentUser = UserTestBuilder.aUser().build();
-
-        Tournament tournament = TournamentTestBuilder.aTournament().build();
-        Category category = buildCategoryWithTournamentAndPlayers(tournament, currentUser);
-        CategoryResponse response = buildCategoryResponse();
-
-        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
-        when(categoryFinder.canView(category, category.getTournament().getHost().getId())).thenReturn(true);
-        when(categoryMapper.toResponse(category)).thenReturn(response);
-
-        assertThat(categoryService.getById(category.getId(), currentUser.getId())).isEqualTo(response);
-    }
-
-    @Test
-    void getById_withHost_returnsMappedResponse() {
-        Category category = CategoryTestBuilder.aCategory().build();
-        CategoryResponse response = buildCategoryResponse();
-
-        when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
-        when(categoryFinder.canView(category, category.getTournament().getHost().getId())).thenReturn(true);
-        when(categoryMapper.toResponse(category)).thenReturn(response);
-
-        assertThat(categoryService.getById(category.getId(), category.getTournament().getHost().getId())).isEqualTo(response);
     }
 
     @Test
@@ -247,7 +210,7 @@ public class CategoryServiceTest {
     }
 
     @Test
-    void getByIdForHost_whenHost_returnsHostResponse() {
+    void getById_whenHost_returnsHostResponse() {
         Category category = CategoryTestBuilder.aCategory().build();
         Long hostId = category.getTournament().getHost().getId();
         CategoryHostResponse response = new CategoryHostResponse(
@@ -257,18 +220,18 @@ public class CategoryServiceTest {
         when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
         when(categoryMapper.toHostResponse(category)).thenReturn(response);
 
-        assertThat(categoryService.getByIdForHost(category.getId(), hostId)).isEqualTo(response);
+        assertThat(categoryService.getById(category.getId(), hostId)).isEqualTo(response);
         verify(categoryFinder).assertHost(category, hostId);
     }
 
     @Test
-    void getByIdForHost_whenNotHost_throwsAndDoesNotMap() {
+    void getById_whenNotHost_throwsAndDoesNotMap() {
         Category category = CategoryTestBuilder.aCategory().build();
 
         when(categoryFinder.getCategoryOrThrow(category.getId())).thenReturn(category);
         doThrow(new ForbiddenException()).when(categoryFinder).assertHost(category, 999L);
 
-        assertThatThrownBy(() -> categoryService.getByIdForHost(category.getId(), 999L))
+        assertThatThrownBy(() -> categoryService.getById(category.getId(), 999L))
                 .isInstanceOf(ForbiddenException.class);
         verify(categoryMapper, never()).toHostResponse(any());
     }

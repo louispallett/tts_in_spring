@@ -16,8 +16,6 @@ import com.example.tts_in_spring.team.dto.TeamResponse;
 import com.example.tts_in_spring.team.dto.TeamResponseLite;
 import com.example.tts_in_spring.team.dto.TeamsRequest;
 import com.example.tts_in_spring.tournament.TournamentFinder;
-import com.example.tts_in_spring.user.User;
-import com.example.tts_in_spring.user.UserTestBuilder;
 import com.example.tts_in_spring.user.dto.UserResponseLite;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -103,25 +101,11 @@ public class TeamServiceTest {
     }
 
     @Test
-    void getById_whenPlayer_returnsMappedResponse() {
-        Team team = TeamTestBuilder.aTeam().build();
-        User user = UserTestBuilder.aUser().withId(2L).build();
-        Player player = PlayerTestBuilder.aPlayer().withUser(user).build();
-        team.setPlayers(List.of(player, PlayerTestBuilder.aPlayer().build()));
-
-        TeamResponse response = buildTeamResponse();
-
-        when(teamFinder.getTeamOrThrow(team.getId())).thenReturn(team);
-        when(teamMapper.toResponse(team)).thenReturn(response);
-
-        assertThat(teamService.getById(team.getId(), 2L)).isEqualTo(response);
-    }
-
-    @Test
-    void getById_whenNotAuthorized_returns403() {
+    void getById_whenNotHost_returns403() {
         Team team = TeamTestBuilder.aTeam().build();
 
         when(teamFinder.getTeamOrThrow(team.getId())).thenReturn(team);
+        doThrow(new ForbiddenException()).when(teamFinder).assertHost(team, 3L);
 
         assertThatThrownBy(() -> teamService.getById(team.getId(), 3L))
                 .isInstanceOf(ForbiddenException.class);

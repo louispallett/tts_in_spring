@@ -90,33 +90,17 @@ public class MatchServiceTest {
         Long hostId = match.getCategory().getTournament().getHost().getId();
 
         when(matchFinder.getMatchOrThrow(match.getId())).thenReturn(match);
-        when(matchFinder.isHost(match, hostId)).thenReturn(true);
         when(matchMapper.toResponse(match)).thenReturn(response);
 
         assertThat(matchService.getById(match.getId(), hostId)).isEqualTo(response);
     }
 
-
     @Test
-    void getById_whenParticipant_returnsMappedResponse() {
-        Match match = MatchTestBuilder.aMatch().build();
-        MatchResponse response = buildMatchResponse();
-        Player player = PlayerTestBuilder.aPlayer().build();
-        Participant participant = ParticipantTestBuilder.aParticipant().withPlayer(player).build();
-        match.getParticipants().add(participant);
-
-        when(matchFinder.getMatchOrThrow(match.getId())).thenReturn(match);
-        when(matchFinder.isParticipant(match, player.getPlayerDetails().getUser().getId())).thenReturn(true);
-        when(matchMapper.toResponse(match)).thenReturn(response);
-
-        assertThat(matchService.getById(match.getId(), player.getPlayerDetails().getUser().getId())).isEqualTo(response);
-    }
-
-    @Test
-    void getById_whenNotAuthorized_returns403() {
+    void getById_whenNotHost_returns403() {
         Match match = MatchTestBuilder.aMatch().build();
 
         when(matchFinder.getMatchOrThrow(match.getId())).thenReturn(match);
+        doThrow(new ForbiddenException()).when(matchFinder).assertHost(match, 3L);
 
         assertThatThrownBy(() -> matchService.getById(match.getId(), 3L))
                 .isInstanceOf(ForbiddenException.class);
