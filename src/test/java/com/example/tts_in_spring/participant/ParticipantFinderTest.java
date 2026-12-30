@@ -1,5 +1,8 @@
 package com.example.tts_in_spring.participant;
 
+import java.util.List;
+import com.example.tts_in_spring.participant.dto.ParticipantSubmitScoreRequest;
+import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.exception.ResourceNotFoundException;
 import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.player.Player;
@@ -93,5 +96,33 @@ public class ParticipantFinderTest {
     @Test
     void isHost_whenNotHost_returnsFalse() {
         assertThat(participantFinder.isHost(ParticipantTestBuilder.aParticipant().build(), 3L)).isFalse();
+    }
+
+    private ParticipantSubmitScoreRequest score(Long id, boolean winner) {
+        return new ParticipantSubmitScoreRequest(id, "", winner);
+    }
+
+    @Test
+    void assertValidResult_withOneWinner_doesNotThrow() {
+        assertThatCode(() -> participantFinder.assertValidResult(List.of(score(1L, true), score(2L, false))))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void assertValidResult_withNoWinner_throws400() {
+        assertThatThrownBy(() -> participantFinder.assertValidResult(List.of(score(1L, false), score(2L, false))))
+                .isInstanceOf(GenericBadRequestException.class);
+    }
+
+    @Test
+    void assertValidResult_withTwoWinners_throws400() {
+        assertThatThrownBy(() -> participantFinder.assertValidResult(List.of(score(1L, true), score(2L, true))))
+                .isInstanceOf(GenericBadRequestException.class);
+    }
+
+    @Test
+    void assertValidResult_withSameParticipantTwice_throws400() {
+        assertThatThrownBy(() -> participantFinder.assertValidResult(List.of(score(1L, true), score(1L, false))))
+                .isInstanceOf(GenericBadRequestException.class);
     }
 }

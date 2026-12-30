@@ -1,5 +1,6 @@
 package com.example.tts_in_spring.participant;
 
+import com.example.tts_in_spring.match.Match;
 import com.example.tts_in_spring.player_details.dto.PlayerDetailsResponse;
 import com.example.tts_in_spring.match.MatchFinder;
 import com.example.tts_in_spring.match.State;
@@ -242,5 +243,34 @@ public class ParticipantServiceTest {
 
         assertThat(result).isEqualTo(lite);
         verify(participantMapper).updateWinner(request, participant);
+    }
+
+    @Test
+    void advanceWinner_whenThereIsANextMatch_createsParticipantInIt() {
+        Player player = PlayerTestBuilder.aPlayer().build();
+        Match nextMatch = MatchTestBuilder.aMatch().withId(200000L).build();
+        Match match = MatchTestBuilder.aMatch().withNextMatch(nextMatch).build();
+        Participant winner = ParticipantTestBuilder.aParticipant().withPlayer(player).withMatch(match).build();
+        Participant created = new Participant();
+
+        when(playerFinder.getPlayerOrThrow(player.getId())).thenReturn(player);
+        when(matchFinder.getMatchOrThrow(200000L)).thenReturn(nextMatch);
+        when(participantMapper.toEntity(any(ParticipantRequest.class))).thenReturn(created);
+
+        participantService.advanceWinner(winner, match);
+
+        verify(participantRepository).save(created);
+        assertThat(created.getMatch()).isSameAs(nextMatch);
+        assertThat(created.getPlayer()).isSameAs(player);
+    }
+
+    @Test
+    void advanceWinner_whenFinal_createsNothing() {
+        Match finalMatch = MatchTestBuilder.aMatch().build();
+        Participant winner = ParticipantTestBuilder.aParticipant().withMatch(finalMatch).build();
+
+        participantService.advanceWinner(winner, finalMatch);
+
+        verifyNoInteractions(participantRepository);
     }
 }
