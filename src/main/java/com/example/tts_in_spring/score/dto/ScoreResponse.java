@@ -7,5 +7,7 @@ import java.time.Instant;
 public record ScoreResponse(
         Long id,
         Instant dateCreated,
-        UserResponseLite submittedBy
+        UserResponseLite submittedBy,
+        Instant correctedAt,
+        UserResponseLite correctedBy
 ) {}

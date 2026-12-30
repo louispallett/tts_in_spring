@@ -1,6 +1,7 @@
 package com.example.tts_in_spring.match;
 
 import com.example.tts_in_spring.match.dto.*;
+import com.example.tts_in_spring.participant.ParticipantAlterationService;
 import com.example.tts_in_spring.security.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ public class MatchController {
     private final MatchService matchService;
     private final MatchGenerationService matchGenerationService;
     private final MatchScoreSubmissionService matchScoreSubmissionService;
+    private final ParticipantAlterationService participantAlterationService;
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
@@ -81,6 +83,15 @@ public class MatchController {
             @AuthenticationPrincipal UserPrincipal user
     ) {
         return ResponseEntity.ok(matchScoreSubmissionService.submitScore(id, request, user.userId()));
+    }
+
+    @PatchMapping("/{id}/correct-score")
+    public ResponseEntity<MatchResponse> correctScore(
+            @PathVariable Long id,
+            @Valid @RequestBody SubmitScoreRequest request,
+            @AuthenticationPrincipal UserPrincipal user
+    ) {
+        return ResponseEntity.ok(participantAlterationService.correctResult(id, request, user.userId()));
     }
 
     @PatchMapping("/{id}/update-deadline")

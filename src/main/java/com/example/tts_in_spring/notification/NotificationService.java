@@ -5,8 +5,8 @@ import com.example.tts_in_spring.match.Match;
 import com.example.tts_in_spring.notification.dto.NotificationRequest;
 import com.example.tts_in_spring.notification.dto.NotificationResponse;
 import com.example.tts_in_spring.observer.Observer;
-import com.example.tts_in_spring.participant.Participant;
 import com.example.tts_in_spring.player.Player;
+import com.example.tts_in_spring.player.PlayerStatus;
 import com.example.tts_in_spring.post.Post;
 import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.user.User;
@@ -22,6 +22,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -221,14 +222,82 @@ public class NotificationService {
                 match.getId()
         );
 
-        for (Participant participant : match.getParticipants()) {
-            if (match.getCategory().isDoubles()) {
-                for (Player player : participant.getTeam().getPlayers()) {
-                    create(request, player.getPlayerDetails().getUser());
-                }
-            } else {
-                create(request, participant.getPlayer().getPlayerDetails().getUser());
-            }
+        notifyMatchPlayers(match, request);
+    }
+
+    @Transactional
+    public void handleScoreCorrectionNotification(Match match, Long userId) {
+        User user = userFinder.getUserOrThrow(userId);
+        NotificationRequest request = new NotificationRequest(
+                user.getFullName() + " has corrected the score for your "
+                        + match.getCategory().getCategoryType().getDisplayName() + " match in the tournament "
+                        + match.getCategory().getTournament().getName(),
+                NotificationType.RESULT_SUBMITTED,
+                match.getCategory().getTournament().getId(),
+                match.getCategory().getId(),
+                match.getId()
+        );
+
+        notifyMatchPlayers(match, request);
+    }
+
+    // A player has been put in reserve, or taken back out of it
+    @Transactional
+    public void handlePlayerStatusNotification(Player player) {
+        String text = player.getStatus() == PlayerStatus.RESERVE
+                ? "You have been placed in reserve for "
+                : "You are no longer in reserve, and will be playing in ";
+
+        create(playerStatusRequest(player, text + describeCategory(player), null), player.getPlayerDetails().getUser());
+    }
+
+    // Tells the outgoing player, the reserve replacing them, and everyone else in the match
+    @Transactional
+    public void handleSubstitutionNotification(Player outgoing, Player reserve, Match match) {
+        String outgoingName = outgoing.getPlayerDetails().getUser().getFullName();
+        String reserveName = reserve.getPlayerDetails().getUser().getFullName();
+        String category = describeCategory(outgoing);
+
+        create(
+                playerStatusRequest(outgoing, "You have been withdrawn from " + category + ", and replaced by " + reserveName, null),
+                outgoing.getPlayerDetails().getUser()
+        );
+
+        for (Player player : playersOf(match)) {
+            String text = player.getId().equals(reserve.getId())
+                    ? "You have been brought in from reserve to replace " + outgoingName + " in " + category
+                    : reserveName + " has replaced " + outgoingName + " in your match in " + category;
+
+            create(playerStatusRequest(player, text, match.getId()), player.getPlayerDetails().getUser());
+        }
+    }
+
+    private static NotificationRequest playerStatusRequest(Player player, String text, Long matchId) {
+        return new NotificationRequest(
+                text,
+                NotificationType.PLAYER_STATUS,
+                player.getCategory().getTournament().getId(),
+                player.getCategory().getId(),
+                matchId
+        );
+    }
+
+    private static String describeCategory(Player player) {
+        return player.getCategory().getCategoryType().getDisplayName()
+                + " in the tournament " + player.getCategory().getTournament().getName();
+    }
+
+    private static List<Player> playersOf(Match match) {
+        return match.getParticipants().stream()
+                .flatMap(participant -> participant.getTeam() != null
+                        ? participant.getTeam().getPlayers().stream()
+                        : Stream.of(participant.getPlayer()))
+                .toList();
+    }
+
+    private void notifyMatchPlayers(Match match, NotificationRequest request) {
+        for (Player player : playersOf(match)) {
+            create(request, player.getPlayerDetails().getUser());
         }
     }
 

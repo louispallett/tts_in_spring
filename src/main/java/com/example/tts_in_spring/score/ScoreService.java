@@ -1,6 +1,7 @@
 package com.example.tts_in_spring.score;
 
 import com.example.tts_in_spring.exception.ForbiddenException;
+import com.example.tts_in_spring.exception.ResourceNotFoundException;
 import com.example.tts_in_spring.match.Match;
 import com.example.tts_in_spring.score.dto.ScoreResponse;
 import com.example.tts_in_spring.user.UserFinder;
@@ -42,6 +43,15 @@ public class ScoreService {
         scoreFinder.getScoreByMatch(match).ifPresent(this::delete);
 
         scoreRepository.save(new Score(match, userFinder.getUserOrThrow(userId)));
+    }
+
+    // Keeps who first submitted the score, and records the host as the last to correct it
+    @Transactional
+    public void recordCorrection(Match match, Long userId) {
+        Score score = scoreFinder.getScoreByMatch(match)
+                .orElseThrow(() -> new ResourceNotFoundException("Score for match " + match.getId() + " not found"));
+
+        score.recordCorrection(userFinder.getUserOrThrow(userId));
     }
 
     @Transactional

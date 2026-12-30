@@ -2,13 +2,20 @@ package com.example.tts_in_spring.participant;
 
 import com.example.tts_in_spring.exception.ConflictException;
 import com.example.tts_in_spring.exception.GenericBadRequestException;
+import com.example.tts_in_spring.exception.ResourceNotFoundException;
 import com.example.tts_in_spring.match.Match;
 import com.example.tts_in_spring.match.MatchFinder;
+import com.example.tts_in_spring.match.MatchMapper;
 import com.example.tts_in_spring.match.State;
-import com.example.tts_in_spring.participant.dto.ChangeWinningParticipantRequest;
-import com.example.tts_in_spring.participant.dto.ParticipantRequest;
-import com.example.tts_in_spring.participant.dto.ParticipantResponseLite;
+import com.example.tts_in_spring.match.dto.MatchResponse;
+import com.example.tts_in_spring.match.dto.SubmitScoreRequest;
+import com.example.tts_in_spring.notification.NotificationService;
+import com.example.tts_in_spring.participant.dto.ParticipantSubmitScoreRequest;
 import com.example.tts_in_spring.participant.dto.ParticipantUpdateWinnerRequest;
+import com.example.tts_in_spring.participant.dto.UpdateResultTextRequest;
+import com.example.tts_in_spring.score.ScoreService;
+import com.example.tts_in_spring.tournament.Stage;
+import com.example.tts_in_spring.tournament.TournamentFinder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,58 +26,70 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ParticipantAlterationService {
     private final MatchFinder matchFinder;
+    private final MatchMapper matchMapper;
     private final ParticipantFinder participantFinder;
     private final ParticipantService participantService;
+    private final TournamentFinder tournamentFinder;
+    private final ScoreService scoreService;
+    private final NotificationService notificationService;
 
+    // Lets the host replace a submitted result with the correct one. If the winner changes, the new winner also takes the
+    // old winner's place in the next match, which is only possible until that match has been played.
     @Transactional
-    public ParticipantResponseLite changeWinningParticipant(
-            Long matchId,
-            ChangeWinningParticipantRequest request,
-            Long userId
-    ) {
+    public MatchResponse correctResult(Long matchId, SubmitScoreRequest request, Long userId) {
         Match match = matchFinder.getMatchOrThrow(matchId);
         matchFinder.assertHost(match, userId);
-        Participant newWinningParticipant = participantFinder.getParticipantOrThrow(request.newWinningParticipant());
+        tournamentFinder.assertStage(match.getCategory().getTournament().getStage(), Stage.PLAY);
 
-        // Check match score hasn't yet been submitted
-        if (!match.getState().equals(State.SCORE_DONE))
+        if (match.getState() != State.SCORE_DONE)
             throw new GenericBadRequestException("Match score not submitted. Please submit score through standard procedure.");
 
-        // Ensure that participant is in match
-        participantFinder.assertParticipants(List.of(newWinningParticipant), match);
+        participantFinder.assertValidResult(request.participants());
 
-        // Check participant is actually not winner
-        if (newWinningParticipant.isWinner())
-            throw new GenericBadRequestException("Selected participant is already the winner of this match");
+        List<Participant> participants = request.participants().stream()
+                .map(p -> participantFinder.getParticipantOrThrow(p.id()))
+                .toList();
+        participantFinder.assertParticipants(participants, match);
 
-        List<Participant> newLosingParticipantFilter = match.getParticipants().stream()
-                .filter(p -> !p.getId().equals(newWinningParticipant.getId())).toList();
-        if (newLosingParticipantFilter.size() != 1)
-            throw new ConflictException("Current winner not found");
+        // A valid result has exactly two participants, one of them the winner
+        int winnerIndex = request.participants().getFirst().winner() ? 0 : 1;
+        Participant winner = participants.get(winnerIndex);
+        Participant loser = participants.get(1 - winnerIndex);
 
-        Participant newLosingParticipant = newLosingParticipantFilter.getFirst();
+        if (!winner.isWinner()) replaceInNextMatch(loser, winner, match);
 
-        List<Participant> newLosingParticipantListInNextMatch = match.getNextMatch().getParticipants().stream()
-                .filter(p ->
-                        p.getPlayer().equals(newLosingParticipant.getPlayer())
-                        && p.getTeam().equals(newLosingParticipant.getTeam())
-                ).toList();
+        for (ParticipantSubmitScoreRequest participant : request.participants()) {
+            participantService.updateResultText(participant.id(), new UpdateResultTextRequest(participant.resultText()), userId);
+            participantService.updateWinner(participant.id(), new ParticipantUpdateWinnerRequest(participant.winner()), userId);
+        }
 
-        if (newLosingParticipantListInNextMatch.isEmpty())
-            throw new GenericBadRequestException("Losing player is not in next match");
+        scoreService.recordCorrection(match, userId);
+        notificationService.handleScoreCorrectionNotification(match, userId);
 
-        // Delete relevant participant in next match
-        participantService.delete(newLosingParticipantListInNextMatch.getFirst().getId(), userId);
+        return matchMapper.toResponse(match);
+    }
 
-        // Update winner status
-        participantService.updateWinner(newWinningParticipant.getId(), new ParticipantUpdateWinnerRequest(true), userId);
-        participantService.updateWinner(newLosingParticipant.getId(), new ParticipantUpdateWinnerRequest(false), userId);
+    private void replaceInNextMatch(Participant oldWinner, Participant newWinner, Match match) {
+        Match nextMatch = match.getNextMatch();
+        if (nextMatch == null) return; // The final
 
-        // Create new participant in nextMatch (from winning participant of current match) and return
-        return participantService.createParticipant(new ParticipantRequest(
-                newWinningParticipant.getTeam().getId(),
-                newWinningParticipant.getPlayer().getId(),
-                match.getNextMatch().getId()
-        ));
+        if (nextMatch.getState() != State.SCHEDULED)
+            throw new ConflictException("The next match has already been played, so the winner of this match can no longer be changed");
+
+        // Not found if a reserve has since replaced the old winner
+        Participant oldWinnerInNextMatch = nextMatch.getParticipants().stream()
+                .filter(p -> isSamePlayerOrTeam(p, oldWinner))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("The previous winner was not found in the next match"));
+
+        oldWinnerInNextMatch.setPlayer(newWinner.getPlayer());
+        oldWinnerInNextMatch.setTeam(newWinner.getTeam());
+    }
+
+    // A participant has either a team (doubles) or a player (singles)
+    private static boolean isSamePlayerOrTeam(Participant a, Participant b) {
+        if (a.getTeam() != null && b.getTeam() != null) return a.getTeam().getId().equals(b.getTeam().getId());
+        if (a.getPlayer() != null && b.getPlayer() != null) return a.getPlayer().getId().equals(b.getPlayer().getId());
+        return false;
     }
 }
