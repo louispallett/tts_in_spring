@@ -6,5 +6,6 @@ public enum NotificationType {
     TOURNAMENT_STAGE,
     RESULT_SUBMITTED,
     POST_CREATED,
-    PASSWORD_RESET
+    PASSWORD_RESET,
+    PLAYER_STATUS
 }

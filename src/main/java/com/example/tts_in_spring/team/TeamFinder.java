@@ -18,6 +18,11 @@ public class TeamFinder {
                 .orElseThrow(() -> new ResourceNotFoundException("Team " + id + " not found"));
     }
 
+    // Every team the player has been in, including one they have since left
+    public List<Team> getTeamsByPlayer(Long playerId) {
+        return teamRepository.findByPlayers_IdOrderById(playerId);
+    }
+
     public void assertHost(Team team, Long userId) {
         if (!team.getCategory().getTournament().getHost().getId().equals(userId)) {
             throw new ForbiddenException(

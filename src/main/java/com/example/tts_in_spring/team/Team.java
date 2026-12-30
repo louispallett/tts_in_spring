@@ -8,6 +8,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +32,20 @@ public class Team extends Base {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
-    @OneToMany(mappedBy = "team", fetch = FetchType.LAZY)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @ColumnDefault("'ACTIVE'")
+    private TeamStatus status = TeamStatus.ACTIVE;
+
+    // The two players this team was made with, which never changes, so results it has played stay correct. If one of them
+    // is replaced, the other also joins a new team. Player.team is the player's current team.
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "team_player",
+            schema = "public",
+            joinColumns = @JoinColumn(name = "team_id"),
+            inverseJoinColumns = @JoinColumn(name = "player_id")
+    )
     private List<Player> players = new ArrayList<>();
 
     @OneToMany(mappedBy = "team", fetch = FetchType.LAZY)

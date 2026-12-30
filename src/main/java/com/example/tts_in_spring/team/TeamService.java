@@ -16,6 +16,7 @@ import com.example.tts_in_spring.team.dto.TeamResponse;
 import com.example.tts_in_spring.team.dto.TeamResponseLite;
 import com.example.tts_in_spring.team.dto.TeamsRequest;
 import com.example.tts_in_spring.tournament.Stage;
+import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.tournament.TournamentFinder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -150,9 +151,9 @@ public class TeamService {
         List<List<Player>> teams;
 
         if (category.getCategoryType().requiresGenderBalance()) {
-            teams = generateMixed(category.getPlayers());
+            teams = generateMixed(category.getActivePlayers());
         } else {
-            teams = generateDoubles(category.getPlayers());
+            teams = generateDoubles(category.getActivePlayers());
         }
 
         return teams.stream().map(
@@ -169,12 +170,12 @@ public class TeamService {
         tournamentFinder.assertStage(category.getTournament().getStage(), Stage.DRAW);
         List<List<Long>> teams = request.teams();
 
-        if (teams.size() != category.getPlayers().size() / 2) throw new TeamGenerationException("Incorrect number of teams");
+        if (teams.size() != category.getActivePlayers().size() / 2) throw new TeamGenerationException("Incorrect number of teams");
 
         // Players come from the category as stored, never from the request, so a host can only pair this
-        // category's players. Every pair is checked before anything is written.
+        // category's active players. Every pair is checked before anything is written.
         Map<Long, Player> categoryPlayers = new HashMap<>();
-        for (Player player : category.getPlayers()) {
+        for (Player player : category.getActivePlayers()) {
             categoryPlayers.put(player.getId(), player);
         }
 
@@ -191,7 +192,7 @@ public class TeamService {
                 Player player = categoryPlayers.get(playerId);
 
                 if (player == null)
-                    throw new TeamGenerationException("Player " + playerId + " is not in this category");
+                    throw new TeamGenerationException("Player " + playerId + " is not an active player in this category");
                 if (player.getTeam() != null)
                     throw new TeamGenerationException("Player " + playerId + " is already part of a team");
 

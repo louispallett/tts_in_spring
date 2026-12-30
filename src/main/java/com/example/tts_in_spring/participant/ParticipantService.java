@@ -2,7 +2,6 @@ package com.example.tts_in_spring.participant;
 
 import com.example.tts_in_spring.category.Category;
 import com.example.tts_in_spring.exception.GenericBadRequestException;
-import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.exception.TeamGenerationException;
 import com.example.tts_in_spring.match.Match;
 import com.example.tts_in_spring.match.MatchFinder;
@@ -11,6 +10,7 @@ import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.player.PlayerFinder;
 import com.example.tts_in_spring.team.Team;
 import com.example.tts_in_spring.team.TeamFinder;
+import com.example.tts_in_spring.team.TeamStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -86,16 +86,20 @@ public class ParticipantService {
     }
 
     public List<Participant> generateParticipants(Category category) {
-        if (category.getPlayers().isEmpty())
+        if (category.getActivePlayers().isEmpty())
             throw new GenericBadRequestException("No players");
 
         List<Participant> participants = new ArrayList<>();
 
         if (category.isDoubles()) {
-            if (category.getTeams().isEmpty())
+            List<Team> activeTeams = category.getTeams().stream()
+                    .filter(team -> team.getStatus() == TeamStatus.ACTIVE)
+                    .toList();
+
+            if (activeTeams.isEmpty())
                 throw new TeamGenerationException("No teams in doubles category");
 
-            List<Team> teams = category.getTeams().stream().sorted(
+            List<Team> teams = activeTeams.stream().sorted(
                     Comparator.comparingInt(team ->
                             team.getPlayers().stream()
                                     .mapToInt(player -> player.getPlayerDetails().getRank())
@@ -110,7 +114,7 @@ public class ParticipantService {
                 participants.add(newParticipant);
             }
         } else {
-            List<Player> players = category.getPlayers().stream().sorted(
+            List<Player> players = category.getActivePlayers().stream().sorted(
                             Comparator.comparingInt(player -> player.getPlayerDetails().getRank()))
                     .toList();
 

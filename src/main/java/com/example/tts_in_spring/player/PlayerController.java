@@ -18,6 +18,7 @@ import java.util.List;
 @RequestMapping("/api/player")
 public class PlayerController {
     private final PlayerService playerService;
+    private final PlayerReserveService playerReserveService;
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
@@ -57,6 +58,24 @@ public class PlayerController {
     ) {
         playerService.email(id, request, user.userId());
         return ResponseEntity.accepted().build();
+    }
+
+    @PatchMapping("/{id}/update-status")
+    public ResponseEntity<PlayerHostResponse> updateStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody PlayerUpdateStatusRequest request,
+            @AuthenticationPrincipal UserPrincipal user
+    ) {
+        return ResponseEntity.ok(playerReserveService.updateStatus(id, request, user.userId()));
+    }
+
+    @PostMapping("/{id}/substitute")
+    public ResponseEntity<PlayerHostResponse> substitute(
+            @PathVariable Long id,
+            @Valid @RequestBody PlayerSubstituteRequest request,
+            @AuthenticationPrincipal UserPrincipal user
+    ) {
+        return ResponseEntity.ok(playerReserveService.substitute(id, request, user.userId()));
     }
 
     @DeleteMapping("/{id}")
