@@ -5,17 +5,12 @@ import com.example.tts_in_spring.exception.ForbiddenException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import com.example.tts_in_spring.player.PlayerFinder;
-import com.example.tts_in_spring.observer.ObserverFinder;
-
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class CategoryFinder {
     private final CategoryRepository categoryRepository;
-    private final PlayerFinder playerFinder;
-    private final ObserverFinder observerFinder;
 
     public Category getCategoryOrThrow(Long id) {
         return categoryRepository.findById(id)
@@ -45,21 +40,5 @@ public class CategoryFinder {
                             + ")"
             );
         }
-    }
-
-    private boolean isHost(Category category, Long userId) {
-        return category.getTournament().getHost().getId().equals(userId);
-    }
-
-    private boolean isPlayer(Category category, Long userId) {
-	return playerFinder.isPlayerInTournament(userId, category.getTournament().getId());
-    }
-
-    private boolean isObserver(Category category, Long userId) {
-	return observerFinder.isObserver(userId, category.getTournament().getId());
-    }
-
-    public boolean canView(Category category, Long userId) {
-        return isHost(category, userId) || isPlayer(category, userId) || isObserver(category, userId);
     }
 }

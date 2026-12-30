@@ -33,6 +33,14 @@ public class PlayerController {
         return ResponseEntity.ok(playerService.getById(id, user.userId()));
     }
 
+    @GetMapping("/{tournamentId}/me")
+    public ResponseEntity<List<PlayerCategoryResponse>> getUserPlayersByTournament(
+            @PathVariable Long tournamentId,
+            @AuthenticationPrincipal UserPrincipal user
+    ) {
+        return ResponseEntity.ok(playerService.getUserPlayersByTournament(tournamentId, user.userId()));
+    }
+
     @PostMapping("/join-tournament")
     public ResponseEntity<?> joinTournament(
             @Valid @RequestBody JoinTournamentRequestParent request,

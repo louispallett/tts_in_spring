@@ -29,20 +29,6 @@ public class ParticipantFinder {
         }
     }
 
-    public boolean isParticipant(Participant participant, Long userId) {
-        boolean isTeam = participant.getTeam() != null;
-        if (isTeam) {
-            return participant.getTeam().getPlayers().stream()
-                    .anyMatch(p -> p.getPlayerDetails().getUser().getId().equals(userId));
-        }
-
-        return participant.getPlayer().getPlayerDetails().getUser().getId().equals(userId);
-    }
-
-    public boolean isHost(Participant participant, Long userId) {
-        return participant.getMatch().getCategory().getTournament().getHost().getId().equals(userId);
-    }
-
     public void assertParticipants(List<Participant> participants, Match match) {
         Set<Long> matchParticipantIds = match.getParticipants().stream()
                 .map(Participant::getId)

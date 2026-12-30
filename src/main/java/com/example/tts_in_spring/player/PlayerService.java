@@ -59,15 +59,17 @@ public class PlayerService {
     @Transactional(readOnly = true)
     public PlayerResponse getById(Long id, Long userId) {
         Player player = playerFinder.getPlayerOrThrow(id);
+        playerFinder.assertHost(player, userId);
 
-        if (
-                player.getPlayerDetails().getUser().getId().equals(userId) ||
-                        player.getCategory().getTournament().getHost().getId().equals(userId)
-        ) {
-            return playerMapper.toResponse(player);
-        }
+        return playerMapper.toResponse(player);
+    }
 
-        throw new ForbiddenException();
+    @Transactional(readOnly = true)
+    public List<PlayerCategoryResponse> getUserPlayersByTournament(Long tournamentId, Long userId) {
+        return playerFinder.getUserPlayersInTournament(userId, tournamentId)
+                .stream()
+                .map(playerMapper::toCategoryResponse)
+                .toList();
     }
 
     @Transactional

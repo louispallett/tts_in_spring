@@ -6,10 +6,15 @@ import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.exception.GenericBadRequestException;
 import com.example.tts_in_spring.exception.ResourceNotFoundException;
 import com.example.tts_in_spring.match.dto.*;
+import com.example.tts_in_spring.observer.ObserverFinder;
 import com.example.tts_in_spring.participant.Participant;
 import com.example.tts_in_spring.player.Player;
 import com.example.tts_in_spring.player.PlayerFinder;
+import com.example.tts_in_spring.team.Team;
+import com.example.tts_in_spring.team.TeamFinder;
 import com.example.tts_in_spring.tournament.Stage;
+import com.example.tts_in_spring.tournament.Tournament;
+import com.example.tts_in_spring.tournament.TournamentFinder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +33,9 @@ public class MatchService {
     private final MatchFinder matchFinder;
     private final CategoryFinder categoryFinder;
     private final PlayerFinder playerFinder;
+    private final TeamFinder teamFinder;
+    private final TournamentFinder tournamentFinder;
+    private final ObserverFinder observerFinder;
 
     @Transactional(readOnly = true)
     public List<MatchResponse> getAll() {
@@ -40,39 +48,53 @@ public class MatchService {
     @Transactional(readOnly = true)
     public MatchResponse getById(Long id, Long userId) {
         Match match = matchFinder.getMatchOrThrow(id);
-        if (matchFinder.isHost(match, userId)) {
-            return matchMapper.toResponse(match);
-        }
+        matchFinder.assertHost(match, userId);
 
-        if (!match.getCategory().getTournament().getStage().equals(Stage.DRAW) && matchFinder.isParticipant(match, userId)) {
-            return matchMapper.toResponse(match);
-        }
-
-        throw new ForbiddenException("Not host of tournament or participant in match");
+        return matchMapper.toResponse(match);
     }
 
+    @Transactional(readOnly = true)
     public List<MatchResponse> getByCategory(Long categoryId, Long userId) {
         Category category = categoryFinder.getCategoryOrThrow(categoryId);
-        if (categoryFinder.canView(category, userId)) {
-            return category.getMatches().stream().map(matchMapper::toResponse).toList();
-        }
+        categoryFinder.assertHost(category, userId);
 
-        throw new ForbiddenException();
+        return category.getMatches().stream().map(matchMapper::toResponse).toList();
     }
 
-    public List<MatchResponse> getUserMatchesByCategory(Long tournamentId, Long userId) {
+    @Transactional(readOnly = true)
+    public List<MatchResponse> getByTournament(Long tournamentId, Long userId) {
+        Tournament tournament = tournamentFinder.getTournamentOrThrow(tournamentId);
+
+        if (!tournament.getHost().getId().equals(userId)) {
+            if (!playerFinder.isPlayerInTournament(userId, tournamentId) && !observerFinder.isObserver(userId, tournamentId))
+                throw new ForbiddenException("You are not a host, player, or observer of this tournament");
+
+            tournamentFinder.assertStageIn(tournament.getStage(), Stage.PLAY, Stage.FINISHED);
+        }
+
+        return matchRepository.findByCategory_Tournament_IdOrderById(tournamentId)
+                .stream()
+                .map(matchMapper::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<MatchResponse> getUserMatchesByTournament(Long tournamentId, Long userId) {
+        Tournament tournament = tournamentFinder.getTournamentOrThrow(tournamentId);
+        tournamentFinder.assertStageIn(tournament.getStage(), Stage.PLAY, Stage.FINISHED);
+
         List<Player> players = playerFinder.getUserPlayersInTournament(userId, tournamentId);
         List<Match> matches = new ArrayList<>();
 
         for (Player player : players) {
-            if (player.getTeam() == null) {
-                List<Participant> participants = player.getParticipants();
-                for (Participant participant : participants) {
-                    matches.add(participant.getMatch());
+            if (player.getCategory().isDoubles()) {
+                for (Team team : teamFinder.getTeamsByPlayer(player.getId())) {
+                    for (Participant participant : team.getParticipants()) {
+                        matches.add(participant.getMatch());
+                    }
                 }
             } else {
-                List<Participant> participants = player.getTeam().getParticipants();
-                for (Participant participant : participants) {
+                for (Participant participant : player.getParticipants()) {
                     matches.add(participant.getMatch());
                 }
             }

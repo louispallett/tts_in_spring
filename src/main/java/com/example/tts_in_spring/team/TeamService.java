@@ -46,25 +46,16 @@ public class TeamService {
     @Transactional(readOnly = true)
     public TeamResponse getById(Long id, Long userId) {
         Team team = teamFinder.getTeamOrThrow(id);
+        teamFinder.assertHost(team, userId);
 
-        boolean isHost = team.getCategory()
-                .getTournament()
-                .getHost()
-                .getId()
-                .equals(userId);
-
-        boolean isTeamMember = team.getPlayers().stream()
-                .anyMatch(p -> p.getPlayerDetails().getUser().getId().equals(userId));
-
-        if (isHost || isTeamMember) {
-            return teamMapper.toResponse(team);
-        }
-
-        throw new ForbiddenException();
+        return teamMapper.toResponse(team);
     }
 
     @Transactional(readOnly = true)
     public List<TeamResponse> getUserTeamsByTournament(Long tournamentId, Long userId) {
+        Tournament tournament = tournamentFinder.getTournamentOrThrow(tournamentId);
+        tournamentFinder.assertStageIn(tournament.getStage(), Stage.PLAY, Stage.FINISHED);
+
         List<Player> players = playerFinder.getUserPlayersInTournament(userId, tournamentId);
         List<Team> teams = players.stream()
                 .map(Player::getTeam)

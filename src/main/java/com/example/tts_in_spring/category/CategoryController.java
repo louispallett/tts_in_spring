@@ -28,19 +28,11 @@ public class CategoryController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CategoryResponse> getById(
+    public ResponseEntity<CategoryHostResponse> getById(
             @PathVariable Long id,
             @AuthenticationPrincipal UserPrincipal user
     ) {
         return ResponseEntity.ok(categoryService.getById(id, user.userId()));
-    }
-
-    @GetMapping("/{id}/host")
-    public ResponseEntity<CategoryHostResponse> getByIdForHost(
-            @PathVariable Long id,
-            @AuthenticationPrincipal UserPrincipal user
-    ) {
-        return ResponseEntity.ok(categoryService.getByIdForHost(id, user.userId()));
     }
 
     @PostMapping

@@ -5,7 +5,6 @@ import com.example.tts_in_spring.category.dto.CategoryRequest;
 import com.example.tts_in_spring.category.dto.CategoryResponse;
 import com.example.tts_in_spring.category.dto.CategoryResponseLite;
 import com.example.tts_in_spring.exception.ConflictException;
-import com.example.tts_in_spring.exception.ForbiddenException;
 import com.example.tts_in_spring.tournament.Tournament;
 import com.example.tts_in_spring.tournament.Stage;
 import com.example.tts_in_spring.tournament.TournamentFinder;
@@ -37,18 +36,7 @@ public class CategoryService {
     }
 
     @Transactional(readOnly = true)
-    public CategoryResponse getById(Long id, Long userId) {
-        Category category = categoryFinder.getCategoryOrThrow(id);
-
-        if (categoryFinder.canView(category, userId)) {
-            return categoryMapper.toResponse(category);
-        }
-
-        throw new ForbiddenException();
-    }
-
-    @Transactional(readOnly = true)
-    public CategoryHostResponse getByIdForHost(Long id, Long userId) {
+    public CategoryHostResponse getById(Long id, Long userId) {
         Category category = categoryFinder.getCategoryOrThrow(id);
         categoryFinder.assertHost(category, userId);
 

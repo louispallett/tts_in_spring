@@ -10,6 +10,8 @@ import org.mapstruct.MappingTarget;
 public interface PlayerMapper {
     PlayerResponse toResponse(Player player);
 
+    PlayerCategoryResponse toCategoryResponse(Player player);
+
     PlayerHostResponse toHostResponse(Player player);
 
     @Mapping(target = "teamId", source = "team.id")

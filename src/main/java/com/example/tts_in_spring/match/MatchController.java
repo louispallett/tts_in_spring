@@ -41,12 +41,20 @@ public class MatchController {
         return ResponseEntity.ok(matchService.getByCategory(categoryId, user.userId()));
     }
 
-    @GetMapping("/{categoryId}/me")
-    public ResponseEntity<List<MatchResponse>> getUserMatchesByCategory(
-            @PathVariable Long categoryId,
+    @GetMapping("/tournament/{tournamentId}")
+    public ResponseEntity<List<MatchResponse>> getByTournament(
+            @PathVariable Long tournamentId,
             @AuthenticationPrincipal UserPrincipal user
     ) {
-        return ResponseEntity.ok(matchService.getUserMatchesByCategory(categoryId, user.userId()));
+        return ResponseEntity.ok(matchService.getByTournament(tournamentId, user.userId()));
+    }
+
+    @GetMapping("/{tournamentId}/me")
+    public ResponseEntity<List<MatchResponse>> getUserMatchesByTournament(
+            @PathVariable Long tournamentId,
+            @AuthenticationPrincipal UserPrincipal user
+    ) {
+        return ResponseEntity.ok(matchService.getUserMatchesByTournament(tournamentId, user.userId()));
     }
 
     @PostMapping("/{categoryId}/generate")

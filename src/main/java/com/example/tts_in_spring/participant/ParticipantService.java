@@ -40,12 +40,9 @@ public class ParticipantService {
     @Transactional(readOnly = true)
     public ParticipantResponse getParticipantById(Long id, Long userId) {
         Participant participant = participantFinder.getParticipantOrThrow(id);
+        participantFinder.assertHost(participant, userId);
 
-        if (participantFinder.isParticipant(participant, userId) || participantFinder.isHost(participant, userId)) {
-            return participantMapper.toResponse(participant);
-        }
-
-        throw new ForbiddenException();
+        return participantMapper.toResponse(participant);
     }
 
     // This is only used when creating matches, so is only called by matchService, which already authorizes the user
